@@ -9,9 +9,13 @@
 #'
 #' @details
 #' [dseams_example()] names the dumps shipped with the package.
-#' [read_frame()] loads one frame. [chill_plus()], [primitive_rings()],
+#' [read_frame()] loads one frame. [dseams_features()] reports which
+#' readers this build compiled. [chill_plus()], [primitive_rings()],
 #' [cages()], [signature_cages()], [symmetry()], [steinhardt()],
-#' [q4_q6()], and [jump_tau90()] analyse that frame.
+#' [q4_q6()], and [jump_tau90()] analyse that frame. The `seams_*`
+#' functions are the same analyses on a system handle, plus hydrogen
+#' bonds, radial distribution, coordination, density, prisms, domains,
+#' monolayers, and fingerprints.
 #'
 #' Cite Goswami, Goswami and Singh (2020), Journal of Chemical Information
 #' and Modeling. `citation("dseams")` prints the record.

@@ -294,8 +294,10 @@ author (`aut`) and Ruhila Goswami a contributor (`ctb`) in the DESCRIPTION.
 -   Who is the target audience and what are scientific applications of this package?
 
   People who analyse molecular-dynamics trajectories of water, ice, and
-  clathrate hydrates in R. The functions identify hexagonal ice, cubic ice,
-  clathrate cages, and the hydrogen-bond ring network in a frame.
+  clathrate hydrates in R. The functions label hexagonal and cubic ice,
+  count rings and cages, and report hydrogen-bond, density, coordination,
+  and order-parameter summaries for a frame read from LAMMPS or XYZ, or
+  from a chemfiles or readcon file when that reader is compiled in.
 
 -   Are there other R packages that accomplish the same thing? If so, how does yours differ or meet [our criteria for best-in-category](https://ropensci.github.io/dev_guide/policies.html#overlap)?
 

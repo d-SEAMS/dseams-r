@@ -27,7 +27,7 @@ the VMD molfile readers chemfiles can compile, so files such as
 
 \item{frame}{1-based frame index.}
 
-\item{type}{LAMMPS type filter.}
+\item{type}{Species filter. See the description.}
 
 \item{x}{A \code{dseams_frame}, for \code{print()}.}
 
@@ -42,9 +42,20 @@ counts as one. \code{print()} and \code{summary()} return the frame, invisibly.
 }
 \description{
 \code{type = 0} guesses oxygen (LAMMPS type 2, otherwise type 1). A positive
-type keeps that species. A negative type keeps every atom.
+type keeps that species. A negative type keeps every atom. On a
+chemfiles or readcon frame the species number is the atomic number
+when the file names an element.
 }
 \details{
+LAMMPS dumps (\code{.lammpstrj}, \code{.dump}) and XYZ files are read on every
+build. When \code{\link[=dseams_features]{dseams_features()}} reports \code{chemfiles}, the path may be
+any format chemfiles 0.10 reads: PDB, GRO, DCD, XTC, TRR, TNG, NetCDF,
+SDF, CML, CSSR, MOL2, CIF, mmCIF, LAMMPS data, Tinker ARC, and MMTF.
+When it reports \code{readcon}, a readcon \code{.con} file is read. readcon-core
+also defines \code{.convel}. \code{nframes()} asks the engine for both extensions.
+\code{read_frame()} and \code{\link[=seams_system_read]{seams_system_read()}} pass a path to readcon when
+the extension is \code{.con}, which is the extension this engine routes.
+
 \code{print()} reports the frame index and the atom count. \code{summary()} also
 reports the file and the type filter. Both return the frame, invisibly.
 }

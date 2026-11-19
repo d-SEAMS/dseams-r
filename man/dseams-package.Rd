@@ -14,9 +14,13 @@ and Steinhardt bond-orientational order parameters.
 }
 \details{
 \code{\link[=dseams_example]{dseams_example()}} names the dumps shipped with the package.
-\code{\link[=read_frame]{read_frame()}} loads one frame. \code{\link[=chill_plus]{chill_plus()}}, \code{\link[=primitive_rings]{primitive_rings()}},
+\code{\link[=read_frame]{read_frame()}} loads one frame. \code{\link[=dseams_features]{dseams_features()}} reports which
+readers this build compiled. \code{\link[=chill_plus]{chill_plus()}}, \code{\link[=primitive_rings]{primitive_rings()}},
 \code{\link[=cages]{cages()}}, \code{\link[=signature_cages]{signature_cages()}}, \code{\link[=symmetry]{symmetry()}}, \code{\link[=steinhardt]{steinhardt()}},
-\code{\link[=q4_q6]{q4_q6()}}, and \code{\link[=jump_tau90]{jump_tau90()}} analyse that frame.
+\code{\link[=q4_q6]{q4_q6()}}, and \code{\link[=jump_tau90]{jump_tau90()}} analyse that frame. The \code{seams_*}
+functions are the same analyses on a system handle, plus hydrogen
+bonds, radial distribution, coordination, density, prisms, domains,
+monolayers, and fingerprints.
 
 Cite Goswami, Goswami and Singh (2020), Journal of Chemical Information
 and Modeling. \code{citation("dseams")} prints the record.

@@ -31,7 +31,18 @@ dseams_example <- function(name = NULL) {
 #' Read one trajectory frame
 #'
 #' `type = 0` guesses oxygen (LAMMPS type 2, otherwise type 1). A positive
-#' type keeps that species. A negative type keeps every atom.
+#' type keeps that species. A negative type keeps every atom. On a
+#' chemfiles or readcon frame the species number is the atomic number
+#' when the file names an element.
+#'
+#' LAMMPS dumps (`.lammpstrj`, `.dump`) and XYZ files are read on every
+#' build. When [dseams_features()] reports `chemfiles`, the path may be
+#' any format chemfiles 0.10 reads: PDB, GRO, DCD, XTC, TRR, TNG, NetCDF,
+#' SDF, CML, CSSR, MOL2, CIF, mmCIF, LAMMPS data, Tinker ARC, and MMTF.
+#' When it reports `readcon`, a readcon `.con` file is read. readcon-core
+#' also defines `.convel`. `nframes()` asks the engine for both extensions.
+#' `read_frame()` and [seams_system_read()] pass a path to readcon when
+#' the extension is `.con`, which is the extension this engine routes.
 #'
 #' `print()` reports the frame index and the atom count. `summary()` also
 #' reports the file and the type filter. Both return the frame, invisibly.
@@ -45,7 +56,7 @@ dseams_example <- function(name = NULL) {
 #'   `.bgf`, `.vtf`, `.binpos`, `.dtr`, `.dms`, `.g96`, `.POSCAR` and
 #'   `.OUTCAR` are read too. The format is chosen from the extension.
 #' @param frame 1-based frame index.
-#' @param type LAMMPS type filter.
+#' @param type Species filter. See the description.
 #' @param x A `dseams_frame`, for `print()`.
 #' @param object A `dseams_frame`, for `summary()`.
 #' @param ... Ignored.
@@ -416,4 +427,22 @@ dseams_threads <- function(n = NULL) {
 #' @export
 dseams_version <- function() {
   lang_version_()
+}
+
+#' Readers compiled into this build
+#'
+#' LAMMPS dumps and XYZ files are always compiled in. `chemfiles` is
+#' `TRUE` when PDB, GRO, DCD, and the other chemfiles 0.10 formats are
+#' read. `readcon` is `TRUE` when readcon-core is compiled in, which
+#' reads `.con` files and `.convel` files the engine routes. A build
+#' with neither library has both flags `FALSE` and still reads LAMMPS
+#' dumps and XYZ files.
+#'
+#' @return A named logical vector with elements `lammps`, `xyz`,
+#'   `chemfiles`, and `readcon`.
+#' @examples
+#' dseams_features()
+#' @export
+dseams_features <- function() {
+  readers_()
 }
