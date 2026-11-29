@@ -225,7 +225,7 @@ runnable example.
 `dseams_threads()` reports the OpenMP thread count, and
 `dseams_threads(n)` sets it for later calls from this R session.
 `dseams_version()` is the engine version this package was built with.
-`dseams_features()` reports the readers compiled into that build.
+`dseams_features()` reports the readers of the engine this build calls.
 
 ## Ownership
 

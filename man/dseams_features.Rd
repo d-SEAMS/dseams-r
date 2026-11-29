@@ -2,7 +2,7 @@
 % Please edit documentation in R/dseams.R
 \name{dseams_features}
 \alias{dseams_features}
-\title{Readers compiled into this build}
+\title{Readers available to this build}
 \usage{
 dseams_features()
 }
@@ -11,12 +11,13 @@ A named logical vector with elements \code{lammps}, \code{xyz},
 \code{chemfiles}, and \code{readcon}.
 }
 \description{
-LAMMPS dumps and XYZ files are always compiled in. \code{chemfiles} is
-\code{TRUE} when PDB, GRO, DCD, and the other chemfiles 0.10 formats are
-read. \code{readcon} is \code{TRUE} when readcon-core is compiled in, which
-reads \code{.con} files and \code{.convel} files the engine routes. A build
-with neither library has both flags \code{FALSE} and still reads LAMMPS
-dumps and XYZ files.
+LAMMPS dumps and XYZ files are always available. \code{chemfiles} is
+\code{TRUE} when the engine this build calls reads PDB, GRO, DCD, and the
+other chemfiles 0.10 formats. \code{readcon} is \code{TRUE} when that engine
+reads \code{.con} files. A bundled build compiles both libraries in. A
+linked build reports the readers in the library it is linked to. A
+build with neither library has both flags \code{FALSE} and still reads
+LAMMPS dumps and XYZ files.
 }
 \examples{
 dseams_features()

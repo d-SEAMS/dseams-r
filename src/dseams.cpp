@@ -11,6 +11,13 @@
 #include "dseams_r_io.h"
 #include "seams_lang.h"
 
+#ifndef SEAMS_STATIC
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <unistd.h>
+#endif
+
 #ifdef _OPENMP
 #include <omp.h>
 #endif
@@ -38,6 +45,54 @@ bool path_ext_is(const std::string &path, const char *ext) {
   }
   return path.compare(dot + 1, std::string::npos, ext) == 0;
 }
+
+#ifndef SEAMS_STATIC
+/* A linked build does not receive the engine's reader macros. One frame
+ * of each family tells us whether that library was built with the reader.
+ * An engine without it says the reader is "not in this build". */
+bool linked_reader(const char *suffix, const char *body) {
+  const char *dir = std::getenv("TMPDIR");
+  if (dir == nullptr || dir[0] == '\0') {
+    dir = "/tmp";
+  }
+  std::string pattern = std::string(dir) + "/dseamsXXXXXX";
+  std::vector<char> name(pattern.begin(), pattern.end());
+  name.push_back('\0');
+  const int fd = mkstemp(name.data());
+  if (fd < 0) {
+    cpp11::stop("cannot create a temporary file to identify readers");
+  }
+  if (close(fd) != 0) {
+    std::remove(name.data());
+    cpp11::stop("cannot create a temporary file to identify readers");
+  }
+  std::string path = std::string(name.data()) + suffix;
+  if (std::rename(name.data(), path.c_str()) != 0) {
+    std::remove(name.data());
+    cpp11::stop("cannot name a temporary file to identify readers");
+  }
+  FILE *out = std::fopen(path.c_str(), "w");
+  if (out == nullptr) {
+    std::remove(path.c_str());
+    cpp11::stop("cannot write a temporary file to identify readers");
+  }
+  const std::size_t bytes = std::strlen(body);
+  const bool wrote = std::fwrite(body, 1, bytes, out) == bytes;
+  const bool closed = std::fclose(out) == 0;
+  if (!wrote || !closed) {
+    std::remove(path.c_str());
+    cpp11::stop("cannot write a temporary file to identify readers");
+  }
+  seams_frame *held = seams_frame_read(path.c_str(), 1, -1);
+  std::remove(path.c_str());
+  if (held != nullptr) {
+    seams_frame_free(held);
+    return true;
+  }
+  const char *err = seams_last_error();
+  return err == nullptr || std::strstr(err, "not in this build") == nullptr;
+}
+#endif
 
 seams_frame *need(SEXP ptr) {
   frame_ptr xp(ptr);
@@ -84,19 +139,48 @@ int nframes_(std::string path) {
 
 [[cpp11::register]]
 cpp11::logicals readers_() {
+  bool chemfiles = false;
+  bool readcon = false;
+#ifdef SEAMS_STATIC
+#ifdef SEAMS_HAS_CHEMFILES
+  chemfiles = true;
+#endif
+#ifdef SEAMS_HAS_READCON
+  readcon = true;
+#endif
+#else
+  static int known = 0;
+  static bool chem_cached = false;
+  static bool con_cached = false;
+  if (known == 0) {
+    chem_cached = linked_reader(
+        ".pdb",
+        "ATOM      1  O   HOH     1       1.000   2.000   3.000  1.00  0.00           O\n"
+        "END\n");
+    con_cached = linked_reader(
+        ".con",
+        "Random Number Seed\n"
+        "{\"con_spec_version\":2}\n"
+        "20.0\t20.0\t20.0\n"
+        "90.0\t90.0\t90.0\n"
+        "0 0\n"
+        "218 0 1\n"
+        "1\n"
+        "1\n"
+        "15.999000\n"
+        "O\n"
+        "Coordinates of Component 1\n"
+        "   1.000    2.000    3.000 0    1\n");
+    known = 1;
+  }
+  chemfiles = chem_cached;
+  readcon = con_cached;
+#endif
   cpp11::writable::logicals out(4);
   out[0] = true;
   out[1] = true;
-#ifdef SEAMS_HAS_CHEMFILES
-  out[2] = true;
-#else
-  out[2] = false;
-#endif
-#ifdef SEAMS_HAS_READCON
-  out[3] = true;
-#else
-  out[3] = false;
-#endif
+  out[2] = chemfiles;
+  out[3] = readcon;
   cpp11::writable::strings names(4);
   names[0] = "lammps";
   names[1] = "xyz";

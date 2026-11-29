@@ -429,14 +429,15 @@ dseams_version <- function() {
   lang_version_()
 }
 
-#' Readers compiled into this build
+#' Readers available to this build
 #'
-#' LAMMPS dumps and XYZ files are always compiled in. `chemfiles` is
-#' `TRUE` when PDB, GRO, DCD, and the other chemfiles 0.10 formats are
-#' read. `readcon` is `TRUE` when readcon-core is compiled in, which
-#' reads `.con` files and `.convel` files the engine routes. A build
-#' with neither library has both flags `FALSE` and still reads LAMMPS
-#' dumps and XYZ files.
+#' LAMMPS dumps and XYZ files are always available. `chemfiles` is
+#' `TRUE` when the engine this build calls reads PDB, GRO, DCD, and the
+#' other chemfiles 0.10 formats. `readcon` is `TRUE` when that engine
+#' reads `.con` files. A bundled build compiles both libraries in. A
+#' linked build reports the readers in the library it is linked to. A
+#' build with neither library has both flags `FALSE` and still reads
+#' LAMMPS dumps and XYZ files.
 #'
 #' @return A named logical vector with elements `lammps`, `xyz`,
 #'   `chemfiles`, and `readcon`.

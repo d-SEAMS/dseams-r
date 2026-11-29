@@ -68,3 +68,9 @@ test_that("every extension of an enabled molfile reader reaches it", {
   file.create(unknown)
   expect_error(read_frame(unknown, type = -1L), "can not find a format")
 })
+
+test_that("this build reports chemfiles and readcon", {
+  feat <- dseams_features()
+  expect_true(isTRUE(feat[["chemfiles"]]))
+  expect_true(isTRUE(feat[["readcon"]]))
+})

@@ -1,7 +1,8 @@
 # dseams (development version)
 
-* `dseams_features()` reports which trajectory readers this build
-  compiled.
+* `dseams_features()` reports the readers of the engine this build
+  calls. A linked build asks that library, so the flags follow the
+  engine it was linked to.
 * `nframes()` counts `.con` and `.convel` frames through the C API
   library. A linked build no longer binds that call to the language
   counter, which reports no frames for a readcon file.
