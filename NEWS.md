@@ -1,5 +1,8 @@
 # dseams (development version)
 
+* `nframes()` counts `.con` and `.convel` frames through the C API
+  library. A linked build no longer binds that call to the language
+  counter, which reports no frames for a readcon file.
 * Install-hardening tests find the package source from the srcref of
   `nframes` when the walk from the test directory and from `00_pkg_src`
   finds neither `configure` nor that copy. covr's installed run has

@@ -19,8 +19,6 @@ using namespace cpp11::literals;
 
 using frame_ptr = cpp11::external_pointer<seams_frame, seams_frame_free>;
 
-extern "C" const char *dseams_count_con_frames(const char *path, int *frames);
-
 namespace {
 
 const char *ice_name(int label) {
@@ -61,19 +59,21 @@ cpp11::sexp read_frame_(std::string path, int frame, int type_filter) {
   return cpp11::sexp(static_cast<SEXP>(frame_ptr(held)));
 }
 
-// seams_call.c. The language counter does not ask readcon how many
-// frames a .con file holds; the C API does, when the engine was built
-// with it.
+// seams_call.c. The language counter returns 0 for a readcon file.
+// seams_capi_nframes asks the C API library instead.
 extern "C" int seams_capi_nframes(const char *path, const char **message);
 
 [[cpp11::register]]
 int nframes_(std::string path) {
-  if (path.ends_with(".con")) {
-    int count = 0;
-    if (const char *message = dseams_count_con_frames(path.c_str(), &count)) {
-      cpp11::stop("%s", message);
+  // .con is the extension seams-core hands to readcon-core. .convel is
+  // the same family's velocity file.
+  if (path_ext_is(path, "con") || path_ext_is(path, "convel")) {
+    const char *message = nullptr;
+    const int n = seams_capi_nframes(path.c_str(), &message);
+    if (n < 0) {
+      cpp11::stop("%s", message == nullptr ? "unreadable trajectory" : message);
     }
-    return count;
+    return n;
   }
   const int n = seams_path_nframes(path.c_str());
   if (n < 0) {

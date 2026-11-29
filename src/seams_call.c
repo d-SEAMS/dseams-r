@@ -102,31 +102,30 @@ SEXP seams_r_read(SEXP ext, SEXP path, SEXP frame, SEXP type) {
 
 SEXP seams_r_count(SEXP ext) { return ScalarInteger(seams_system_count(sys_of(ext))); }
 
-/* Frame count through the C API. The language counter does not report
- * a readcon file. message receives the engine text and stays valid
- * until the next C API call on this thread. */
+/* Frame count through the C API. libseams_lang exports seams_path_nframes
+ * as a one-argument counter that returns 0 for a readcon file and does
+ * not write a count. A direct call from this file binds that symbol when
+ * the package is linked against both libraries. dseams_count_con_frames
+ * takes the two-argument counter from the library that owns the C API.
+ * message receives the engine text and stays valid until the next C API
+ * call on this thread. */
 int seams_capi_nframes(const char *path, const char **message) {
-  size_t n = 0;
+  int frames = 0;
+  const char *err;
   if (path == NULL) {
     if (message != NULL) {
       *message = "path is null";
     }
     return -1;
   }
-  if (seams_path_nframes(path, &n) != SEAMS_OK) {
+  err = dseams_count_con_frames(path, &frames);
+  if (err != NULL) {
     if (message != NULL) {
-      const char *text = seams_last_error_message();
-      *message = (text == NULL || text[0] == '\0') ? "unreadable trajectory" : text;
+      *message = err;
     }
     return -1;
   }
-  if (n > (size_t)INT_MAX) {
-    if (message != NULL) {
-      *message = "frame count does not fit in an integer";
-    }
-    return -1;
-  }
-  return (int)n;
+  return frames;
 }
 
 SEXP seams_r_threads(SEXP n) {
