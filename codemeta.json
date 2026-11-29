@@ -8,8 +8,9 @@
   "codeRepository": "https://github.com/d-SEAMS/dseams-r",
   "issueTracker": "https://github.com/d-SEAMS/dseams-r/issues",
   "license": "MIT + file LICENSE",
-  "version": "2.14.2",
-  "datePublished": "2026-11-17",
+  "version": "2.15.0",
+  "datePublished": "2026-11-29",
+  "dateModified": "2026-11-29",
   "programmingLanguage": {
     "@type": "ComputerLanguage",
     "name": "R",
@@ -471,7 +472,7 @@
     },
     {
       "@type": "SoftwareSourceCode",
-      "datePublished": "2026-11-17",
+      "datePublished": "2026-11-29",
       "author": [
         {
           "@type": "Person",
@@ -489,7 +490,7 @@
       ],
       "name": "dseams: Ice Classification and Ring Statistics for Molecular Simulations",
       "url": "https://github.com/d-SEAMS/dseams-r",
-      "description": "R package version 2.14.2"
+      "description": "R package version 2.15.0"
     }
   ],
   "releaseNotes": "https://github.com/d-SEAMS/dseams-r/blob/main/NEWS.md",

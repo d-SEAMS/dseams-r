@@ -1,5 +1,11 @@
-# dseams (development version)
+# dseams 2.15.0 (2026-11-29)
 
+* The bundled engine is now seams-core 2.15.0 (smooth collective
+  variables in the engine; a linked build links an installed linkcell
+  directly).
+* The bundled compile lists `pore`, `smooth_cv` and
+  `exception_typeinfo` with the other engine objects, so the C API
+  pore and collective-variable entry points link.
 * `dseams_features()` reports the readers of the engine this build
   calls. A linked build asks that library, so the flags follow the
   engine it was linked to.

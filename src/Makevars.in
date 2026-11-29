@@ -31,6 +31,7 @@ SEAMS_OBJECTS = \
   seams/cutoff_csr.o \
   seams/density.o \
   seams/diamond_cna.o \
+  seams/exception_typeinfo.o \
   seams/franzblau.o \
   seams/generic.o \
   seams/ira_sofi.o \
@@ -41,6 +42,7 @@ SEAMS_OBJECTS = \
   seams/order_parameter.o \
   seams/ozaki.o \
   seams/pntCorrespondence.o \
+  seams/pore.o \
   seams/rdf.o \
   seams/rdf2d.o \
   seams/ring.o \
@@ -53,6 +55,7 @@ SEAMS_OBJECTS = \
   seams/shell_classify.o \
   seams/shell_kernel.o \
   seams/site.o \
+  seams/smooth_cv.o \
   seams/steinhardt_parallel.o \
   seams/topo_bulk.o \
   seams/topo_fingerprint.o \

@@ -1,6 +1,6 @@
 CXX_STD = CXX20
 
-PKG_CPPFLAGS = -I. -Iseams -Iseams/include -Ireadcon-core/include -Ireadcon-core/vendor/linkcell/include -Ichemfiles-install/include -DSEAMS_STATIC -DSEAMS_HAS_LINKCELL=1 -DSEAMS_LANG_VERSION='"2.14.2"' -DSEAMS_HAS_OPENMP=1 -DSEAMS_HAS_READCON=1 -DSEAMS_HAS_CHEMFILES=1 -DSEAMS_CHEMFILES_PATCHED=1
+PKG_CPPFLAGS = -I. -Iseams -Iseams/include -Ireadcon-core/include -Ireadcon-core/vendor/linkcell/include -Ichemfiles-install/include -DSEAMS_STATIC -DSEAMS_HAS_LINKCELL=1 -DSEAMS_LANG_VERSION='"2.15.0"' -DSEAMS_HAS_OPENMP=1 -DSEAMS_HAS_READCON=1 -DSEAMS_HAS_CHEMFILES=1 -DSEAMS_CHEMFILES_PATCHED=1
 PKG_CXXFLAGS = $(SHLIB_OPENMP_CXXFLAGS)
 PKG_LIBS = $(SHLIB_OPENMP_CXXFLAGS) $(READER_DEPS) -lsqlite3 -lws2_32 -luserenv -lbcrypt -lntdll -ldbghelp -lsynchronization -lpthread
 
@@ -39,6 +39,7 @@ SEAMS_OBJECTS = \
   seams/cutoff_csr.o \
   seams/density.o \
   seams/diamond_cna.o \
+  seams/exception_typeinfo.o \
   seams/franzblau.o \
   seams/generic.o \
   seams/ira_sofi.o \
@@ -49,6 +50,7 @@ SEAMS_OBJECTS = \
   seams/order_parameter.o \
   seams/ozaki.o \
   seams/pntCorrespondence.o \
+  seams/pore.o \
   seams/rdf.o \
   seams/rdf2d.o \
   seams/ring.o \
@@ -61,6 +63,7 @@ SEAMS_OBJECTS = \
   seams/shell_classify.o \
   seams/shell_kernel.o \
   seams/site.o \
+  seams/smooth_cv.o \
   seams/steinhardt_parallel.o \
   seams/topo_bulk.o \
   seams/topo_fingerprint.o \

@@ -1,6 +1,6 @@
 # Large trajectories live in the d-SEAMS/seams-core-inputs dataset, not in
 # git. These pins are the ones input/fetch.py carries at the seams-core
-# revision in tools/seams-core.ref (v2.14.2). seams_input() checks a
+# revision in tools/seams-core.ref (v2.15.0). seams_input() checks a
 # DSEAMS_ROOT fetch.py against them and stops on a difference.
 seams_inputs_revision <- "163ca2d8dfcb7ef21d88aea1c67381d841f63641"
 seams_inputs_sha256 <- c(
