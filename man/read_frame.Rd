@@ -52,7 +52,8 @@ build. When \code{\link[=dseams_features]{dseams_features()}} reports \code{chem
 any format chemfiles 0.10 reads: PDB, GRO, DCD, XTC, TRR, TNG, NetCDF,
 SDF, CML, CSSR, MOL2, CIF, mmCIF, LAMMPS data, Tinker ARC, and MMTF.
 When it reports \code{readcon}, a readcon \code{.con} file is read. readcon-core
-also defines \code{.convel}. \code{nframes()} asks the engine for both extensions.
+also defines \code{.convel}. \code{nframes()} counts \code{.con} through the engine and
+\code{.convel} through readcon-core. The engine counter accepts \code{.con} only.
 \code{read_frame()} and \code{\link[=seams_system_read]{seams_system_read()}} pass a path to readcon when
 the extension is \code{.con}, which is the extension this engine routes.
 

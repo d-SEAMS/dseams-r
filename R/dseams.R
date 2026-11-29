@@ -40,7 +40,8 @@ dseams_example <- function(name = NULL) {
 #' any format chemfiles 0.10 reads: PDB, GRO, DCD, XTC, TRR, TNG, NetCDF,
 #' SDF, CML, CSSR, MOL2, CIF, mmCIF, LAMMPS data, Tinker ARC, and MMTF.
 #' When it reports `readcon`, a readcon `.con` file is read. readcon-core
-#' also defines `.convel`. `nframes()` asks the engine for both extensions.
+#' also defines `.convel`. `nframes()` counts `.con` through the engine and
+#' `.convel` through readcon-core. The engine counter accepts `.con` only.
 #' `read_frame()` and [seams_system_read()] pass a path to readcon when
 #' the extension is `.con`, which is the extension this engine routes.
 #'

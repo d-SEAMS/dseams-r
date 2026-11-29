@@ -74,3 +74,19 @@ test_that("this build reports chemfiles and readcon", {
   expect_true(isTRUE(feat[["chemfiles"]]))
   expect_true(isTRUE(feat[["readcon"]]))
 })
+
+test_that("the water3 fixtures are one frame of the same three atoms", {
+  xyz <- positions(read_frame(dseams_example("water3.xyz"), type = -1L))
+  expect_identical(nrow(xyz), 3L)
+  for (name in c("water3.lammpstrj", "water3.pdb", "water3.gro", "water3.con")) {
+    path <- dseams_example(name)
+    expect_identical(nframes(path), 1L, label = name)
+    got <- positions(read_frame(path, type = -1L))
+    expect_equal(got, xyz, label = name)
+  }
+})
+
+test_that("water3.convel has two frames", {
+  path <- dseams_example("water3.convel")
+  expect_identical(nframes(path), 2L)
+})

@@ -69,8 +69,9 @@ matrix with columns `x`, `y`, and `z` in the units of the file.
 `nframes()` is the frame count. A LAMMPS dump counts timesteps. An XYZ
 file is counted from its header. With chemfiles compiled in, PDB, GRO,
 DCD, and the other chemfiles 0.10 formats use the chemfiles step count.
-With readcon-core compiled in, a `.con` file, and a `.convel` file the
-engine routes, is counted through readcon.
+With readcon-core compiled in, a `.con` file is counted through the
+engine and a `.convel` file is counted through readcon-core. The engine
+counter accepts `.con` only.
 
 `dseams_features()` is a named logical vector, `lammps`, `xyz`,
 `chemfiles`, and `readcon`. The first two are always `TRUE`.

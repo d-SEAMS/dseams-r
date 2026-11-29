@@ -3,9 +3,12 @@
 * `dseams_features()` reports the readers of the engine this build
   calls. A linked build asks that library, so the flags follow the
   engine it was linked to.
-* `nframes()` counts `.con` and `.convel` frames through the C API
-  library. A linked build no longer binds that call to the language
-  counter, which reports no frames for a readcon file.
+* `nframes()` counts `.con` frames through the C API library. A linked
+  build no longer binds that call to the language counter, which
+  reports no frames for a readcon file.
+* `nframes()` counts a `.convel` file with readcon-core. The engine
+  counter accepts `.con` only, and a file it cannot count stops
+  instead of returning zero.
 * Install-hardening tests find the package source from the srcref of
   `nframes` when the walk from the test directory and from `00_pkg_src`
   finds neither `configure` nor that copy. covr's installed run has

@@ -5,6 +5,7 @@
 #define _GNU_SOURCE
 #endif
 #include <limits.h>
+#include <stdint.h>
 #include <stdio.h>
 #ifndef SEAMS_STATIC
 #include <dlfcn.h>
@@ -80,6 +81,48 @@ const char *dseams_count_con_frames(const char *path, int *frames) {
   return NULL;
 }
 
+#ifdef SEAMS_STATIC
+/* readcon-core counts .con and .convel. The engine counter accepts con. */
+extern uintptr_t rkr_count_frames(const char *filename_c);
+#endif
+
+const char *dseams_count_convel_frames(const char *path, int *frames) {
+  uintptr_t count;
+#ifdef SEAMS_STATIC
+  count = rkr_count_frames(path);
+#else
+  /* libseams does not export this symbol. It is in libreadcon_core, which
+   * libseams needs, and dlsym on that library searches its dependencies. */
+  Dl_info info;
+  if (!dladdr((const void *)seams_system_create, &info) || !info.dli_fname) {
+    return "cannot locate the d-SEAMS C API library";
+  }
+  void *library = dlopen(info.dli_fname, RTLD_LAZY | RTLD_LOCAL);
+  if (!library) {
+    return "cannot open the d-SEAMS C API library";
+  }
+  typedef uintptr_t (*count_fn)(const char *);
+  count_fn count_frames = (count_fn)dlsym(library, "rkr_count_frames");
+  if (!count_frames) {
+    dlclose(library);
+    return "the linked engine has no readcon frame counter";
+  }
+  count = count_frames(path);
+  dlclose(library);
+#endif
+  if (count == UINTPTR_MAX) {
+    return "unreadable trajectory";
+  }
+  if (count == 0) {
+    return "file has no frames";
+  }
+  if (count > INT_MAX) {
+    return "frame count exceeds the R integer range";
+  }
+  *frames = (int)count;
+  return NULL;
+}
+
 SEXP seams_r_system(void) {
   seams_system *sys = seams_system_create();
   if (sys == NULL) {
@@ -119,6 +162,26 @@ int seams_capi_nframes(const char *path, const char **message) {
     return -1;
   }
   err = dseams_count_con_frames(path, &frames);
+  if (err != NULL) {
+    if (message != NULL) {
+      *message = err;
+    }
+    return -1;
+  }
+  return frames;
+}
+
+/* .convel count. seams_path_nframes accepts the extension con only. */
+int seams_capi_convel_frames(const char *path, const char **message) {
+  int frames = 0;
+  const char *err;
+  if (path == NULL) {
+    if (message != NULL) {
+      *message = "path is null";
+    }
+    return -1;
+  }
+  err = dseams_count_convel_frames(path, &frames);
   if (err != NULL) {
     if (message != NULL) {
       *message = err;
