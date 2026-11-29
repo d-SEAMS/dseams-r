@@ -29,7 +29,7 @@ Submitting Author Name: Rohit Goswami
 Submitting Author Github Handle: <!--author1-->@HaoZeke<!--end-author1-->
 Other Package Authors Github handles: (comma separated, delete if none) <!--author-others-->@amritagos, @RuhiRG<!--end-author-others-->
 Repository:  <!--repourl-->https://github.com/d-SEAMS/dseams-r<!--end-repourl-->
-Version submitted: 2.14.2
+Version submitted: 2.15.0
 Submission type: <!--submission-type-->Standard<!--end-submission-type-->
 Editor: <!--editor--> TBD <!--end-editor-->
 Reviewers: <!--reviewers-list--> TBD <!--end-reviewers-list-->
@@ -46,8 +46,8 @@ Language: <!--language-->en<!--end-language-->
 Package: dseams
 Type: Package
 Title: Ice Classification and Ring Statistics for Molecular Simulations
-Version: 2.14.2
-Date: 2026-11-24
+Version: 2.15.0
+Date: 2026-11-29
 Authors@R: c(
     person("Rohit", "Goswami", email = "rgoswami@ieee.org",
            role = c("aut", "cre"),
@@ -510,22 +510,24 @@ Olaf Lenz for `vtfplugin.c` as well as Henri Menke.
 `pkgcheck` was not run for this revision.
 
 `R CMD check --as-cran --no-manual` ran on Ubuntu 24.04.5 LTS with
-Ubuntu's R 4.3.3 (`r-base-core` 4.3.3-2build2, compiled by gcc 13.2.0),
-with qpdf 11.9.0 and checkbashisms on `PATH`. The CRAN incoming checks
-were on, and no `_R_CHECK_*` variable was set except
-`_R_CHECK_FORCE_SUGGESTS_=true`. `DSEAMS_ROOT` was a seams-core v2.14.2
-tree and `DSEAMS_REQUIRE_DATA=1`. The install printed
-`rustc 1.100.0 (0ef1bc386 2026-11-09)`,
-`cargo 1.100.0 (3acc79c0c 2026-11-05)` and cmake 3.28.3. R prints curly
+pixi R 4.5.3 (conda-forge, compiled by gcc 14.4.0), with qpdf 11.9.0
+and checkbashisms on `PATH`. The CRAN incoming checks were on.
+`_R_CHECK_FORCE_SUGGESTS_=true` and
+`_R_CHECK_COMPILATION_FLAGS_KNOWN_=-march=nocona` were set (the latter
+names the conda-forge toolchain flag). `DSEAMS_ROOT` was a seams-core
+v2.15.0 tree and `DSEAMS_REQUIRE_DATA=1`. `SEAMS_LIBDIR` was unset, so
+the check compiled the bundled engine. The install printed
+`rustc 1.100.1 (20ddd0171 2026-11-25)`,
+`cargo 1.100.1 (3acc79c0c 2026-11-05)` and cmake 3.28.3. R prints curly
 quotes; they are written as ASCII apostrophes below.
 
 The bundled check, which compiles the engine copy as CRAN does, finished:
 
 ```
-Status: 4 NOTEs
+Status: 1 NOTE
 ```
 
-0 errors | 0 warnings | 4 notes
+0 errors | 0 warnings | 1 note
 
 ```
 * checking CRAN incoming feasibility ... NOTE
@@ -533,16 +535,7 @@ Maintainer: 'Rohit Goswami <rgoswami@ieee.org>'
 
 New submission
 
-Size of tarball: 9498395 bytes
-* checking installed package size ... NOTE
-  installed size is 14.4Mb
-  sub-directories of 1Mb or more:
-    libs  13.7Mb
-* checking for future file timestamps ... NOTE
-unable to verify current time
-* checking compilation flags used ... NOTE
-Compilation used the following non-portable flag(s):
-  '-mno-omit-leaf-frame-pointer'
+Size of tarball: 9583382 bytes
 ```
 
 Where each note comes from:
@@ -551,75 +544,36 @@ Where each note comes from:
   carries the engine, readcon-core with its vendored crates, and
   chemfiles with every reader and format it builds, so installing needs
   no network. No reader, format or licence file is left out to make it
-  smaller. Both checks in this run read one tarball, so both incoming
-  notes quote the same size. Rebuilds of the same tree on the same
-  toolchain gave 9491496 to 9501629 bytes, so the size is not fixed.
-- Installed size: the package. `libs` is the one shared library, which
-  holds the engine and the chemfiles and readcon-core readers. After
-  linking, `src/Makevars` removes its debug sections with the debug-only
-  strip command in R's `Makeconf` (`strip --strip-debug` here). The
-  symbol table that the compiled-code check reads stays. With the debug
-  sections kept (`DSEAMS_KEEP_DEBUG=1`) the same check, run again on the
-  same host, reports `installed size is 75.6Mb` with `libs  74.8Mb`. That
-  figure varies with the host compiler and its debug flags.
-- Future file timestamps: the check host. R could not get the current
-  time from the web service it asks, so it could not compare the file
-  times to it.
-- `-mno-omit-leaf-frame-pointer`: the check host. Ubuntu builds R with
-  that flag in `CXXFLAGS` (`R CMD config CXXFLAGS` prints it), and R
-  passes it to every compile. The package's `Makevars` does not add it.
+  smaller. Rebuilds of the same tree on the same toolchain may differ
+  by a few kilobytes, so the size is not fixed.
+
+Installed size was INFO (15.1Mb, libs 14.4Mb) from this toolchain
+(R 4.5.3, rustc 1.100.1, Ubuntu 24.04.5 LTS). Future file timestamps
+were OK and the compilation-flags check was OK.
 
 Without qpdf on `PATH` the same R also reports
 `'qpdf' is needed for checks on size reduction of PDFs` as a WARNING;
 that comes from the host, not the package.
 
-The check linked against a seams-core v2.14.2 build (`SEAMS_LIBDIR`)
-finished with `Status: 3 NOTEs`: the same incoming feasibility note
-(`Size of tarball: 9498395 bytes`), the same timestamp note and the
-same compilation flag note. Its installed size check is OK.
+A linked check against a seams-core v2.15.0 build (`SEAMS_LIBDIR`) was
+not re-run for this revision.
 
 The testthat run inside the bundled check printed:
 
 ```
-[ FAIL 0 | WARN 0 | SKIP 2 | PASS 625 ]
+[ FAIL 0 | WARN 0 | SKIP 2 | PASS 917 ]
 ```
 
 The two skips are `SEAMS_BIN is not set` (`test-ice.R` line 77) and
 `SEAMS_CPP_ORACLE is not set` (`test-doc-examples.R` line 99): those
 tests compare against the seams-core executable and the C++ oracle of
-the build the package links, and a bundled build links none. The linked
-check, with `SEAMS_BIN` and `SEAMS_CPP_ORACLE` from that build, printed:
+the build the package links, and a bundled build links none.
 
-```
-[ FAIL 0 | WARN 0 | SKIP 0 | PASS 629 ]
-```
-
-A bundled check of this tree, with `DSEAMS_ROOT` unset, used pixi
-R 4.5.3 and rustc 1.88.0 (6b00bc388 2025-06-23) on Ubuntu 24.04.5 LTS,
-and `_R_CHECK_COMPILATION_FLAGS_KNOWN_=-march=nocona`. It finished
-with 0 errors, 0 warnings and 1 NOTE (CRAN incoming feasibility, new
-submission). The tarball on that run was 9501511 bytes, from that
-toolchain (R 4.5.3, rustc 1.88.0, Ubuntu 24.04.5 LTS). Rebuilds of
-the same tree on the same toolchain gave 9491496 to 9501629 bytes. Installed size was INFO (14.0Mb, libs
-13.3Mb) from the same toolchain (R 4.5.3, rustc 1.88.0, Ubuntu
-24.04.5 LTS). Future file timestamps were OK and the compilation-flags
-check was OK. testthat printed:
-
-```
-[ FAIL 0 | WARN 0 | SKIP 8 | PASS 884 ]
-```
-
-Five skips are `DSEAMS_ROOT is not set` in `test-doc-examples.R`.
-One is `DSEAMS_ROOT is not set; SEAMS_CPP_ORACLE is not set`
-(`test-doc-examples.R` line 99), one is `SEAMS_BIN is not set`
-(`test-ice.R` line 77), and one is the cubic-ice file missing from
-the cache (`test-ice.R` line 95), because network tests do not run
-on CRAN. The linked check above was not re-run.
 This tree lists `codemeta.json` in `.Rbuildignore`, so the built source
 has no top-level copy and a check of this tree does not report that NOTE.
 The install test parses `tests/testthat/codemeta.json`.
 
-In the Ubuntu bundled check and the linked check, the cubic-ice test read `mW_cubic.lammpstrj` with SHA-256
+In the Ubuntu bundled check, the cubic-ice test read `mW_cubic.lammpstrj` with SHA-256
 `66d854880bb9431abc9eb25d68b0622d94a0160dd03e1ac7d636343d9830485d`.
 That 1.4 MB file is not in the package. With no copy in
 `$DSEAMS_ROOT/input/traj` or `DSEAMS_INPUT_CACHE` and no
