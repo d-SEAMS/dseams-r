@@ -8,6 +8,10 @@ nframes_ <- function(path) {
   .Call(`_dseams_nframes_`, path)
 }
 
+readers_ <- function() {
+  .Call(`_dseams_readers_`)
+}
+
 nop_ <- function(ptr) {
   .Call(`_dseams_nop_`, ptr)
 }
