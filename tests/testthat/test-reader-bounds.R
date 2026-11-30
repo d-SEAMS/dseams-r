@@ -145,11 +145,15 @@ run_vendor_readers <- function(script, core, pkg, stubs, marker, readcon_src = N
   log <- tempfile("dseams-vreaders-")
   wrapper <- tempfile("dseams-vreaders-run-")
   on.exit(unlink(c(log, wrapper)), add = TRUE)
-  path <- paste(stubs, Sys.getenv("PATH"), sep = .Platform$path.sep)
+  stub_path <- paste0("stubs=", shell_quote(stubs))
+  if (.Platform$OS.type == "windows") {
+    stub_path <- c(stub_path, 'stubs=$(cygpath -u "$stubs") || exit $?')
+  }
   lines <- c(
     "#!/bin/sh",
     "unset READCON_SRC CHEMFILES_TARBALL DSEAMS_NO_DOWNLOAD",
-    paste0("export PATH=", shell_quote(path)),
+    stub_path,
+    'export PATH="$stubs:$PATH"',
     paste0("export CARGO_MARKER=", shell_quote(marker)),
     paste0("export TMPDIR=", shell_quote(dirname(marker)))
   )
