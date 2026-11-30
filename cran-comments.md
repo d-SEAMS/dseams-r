@@ -127,3 +127,7 @@ and no test skipped for want of it. A `v*` tag on d-SEAMS/dseams-r runs
 `R CMD check --as-cran --no-manual` and exits if the `Status:` line
 contains `ERROR` or `WARNING`. Those workflow runs are not results
 recorded here.
+
+There are no reverse dependencies because this is a new submission. The
+examples and tests run with at most two threads when
+`_R_CHECK_LIMIT_CORES_` is set.

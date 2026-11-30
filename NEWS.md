@@ -245,6 +245,7 @@
   mismatches.
 * Name Ruhila Goswami (`ctb`, ORCID 0000-0002-5443-9356) in the README,
   with the same role and ORCID as DESCRIPTION.
+* Set the contributor name in package metadata to Ruhila Goswami.
 * Rewrite vendored crate checksums after the hidden files are removed.
   Cargo hashes every path named in those checksums, and a missing path
   stops the offline build of readcon-core.
