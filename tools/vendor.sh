@@ -156,6 +156,46 @@ patch=${rest#*.}
 sed -e "s/@MAJOR@/$major/" -e "s/@MINOR@/$minor/" -e "s/@PATCH@/$patch/" \
   -e "s/@STRING@/$version/" "$root/include/seams_version.h.in" > "$dest/include/seams_version.h"
 
+# seams-core v2.15.0 dllimports RangeError and BoxError unless the
+# translation unit defines SEAMS_EH_EXPORT, the flag libyodaLib is built
+# with. This package compiles exception_typeinfo.cpp into the same shared
+# library as its callers, so those classes stay in this module.
+# SEAMS_EH_STATIC is that branch. Upstream adds the same branch to
+# compiler_compat.hpp; this edit is that branch until the pin has it.
+compat="$dest/include/compiler_compat.hpp"
+if [ ! -f "$compat" ]; then
+  echo "vendor.sh: compiler_compat.hpp was not copied" >&2
+  exit 1
+fi
+if ! grep -q 'SEAMS_EH_STATIC' "$compat"; then
+  awk '
+    {
+      line = $0
+      if (line == "// libyodaLib and every other translation unit dllimports it. MSVC matches") {
+        print "// libyodaLib and every other translation unit dllimports it."
+        print "// SEAMS_EH_STATIC keeps the class in this module, with neither"
+        print "// dllimport nor dllexport. MSVC matches"
+        next
+      }
+      if (line == "#if defined(SEAMS_EH_EXPORT)") {
+        in_eh = 1
+      }
+      if (in_eh && !inserted && line == "#else") {
+        print "#elif defined(SEAMS_EH_STATIC)"
+        print "#define SEAMS_EH_API"
+        inserted = 1
+      }
+      print
+    }
+  ' "$compat" > "$compat.tmp"
+  if ! grep -q 'SEAMS_EH_STATIC' "$compat.tmp"; then
+    echo "vendor.sh: compiler_compat.hpp has no SEAMS_EH_EXPORT branch to extend" >&2
+    rm -f "$compat.tmp"
+    exit 1
+  fi
+  mv "$compat.tmp" "$compat"
+fi
+
 # A tree unpacked by tools/fetch-engine.R is not a git checkout; its
 # revision is the pin.
 rev=${SEAMS_CORE_REV:-unknown}

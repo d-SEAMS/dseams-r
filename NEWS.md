@@ -1,3 +1,9 @@
+# dseams (development version)
+
+* The bundled compile defines `SEAMS_EH_STATIC`. `gen::mic::RangeError`
+  and `pore::BoxError` are then part of this package, so the Windows
+  link no longer looks for their vtables in a separate libyodaLib.
+
 # dseams 2.15.0 (2026-11-29)
 
 * The bundled engine is now seams-core 2.15.0 (smooth collective
