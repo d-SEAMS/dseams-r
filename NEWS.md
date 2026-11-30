@@ -1,4 +1,4 @@
-# dseams (development version)
+# dseams 2.15.0 (2026-11-30)
 
 * `tools/vendor-readers.sh` refuses a readcon-core tree older than
   0.16.2. The manifest it installs is `tools/readcon-Cargo.toml`, which
@@ -14,8 +14,6 @@
   link no longer looks for their vtables in a separate libyodaLib.
 * `tools/vendor.sh` requires the `#elif defined(SEAMS_EH_STATIC)`
   directive followed by `#define SEAMS_EH_API` in `compiler_compat.hpp`.
-
-# dseams 2.15.0 (2026-11-29)
 
 * The bundled engine is now seams-core 2.15.0 (smooth collective
   variables in the engine; a linked build links an installed linkcell
