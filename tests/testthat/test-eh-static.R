@@ -50,6 +50,40 @@ eh_text <- function(path) {
   paste(readLines(path, warn = FALSE), collapse = "\n")
 }
 
+eh_vendor_block <- function(vendor) {
+  lines <- readLines(vendor, warn = FALSE)
+  start <- which(lines == "compat=\"$dest/include/compiler_compat.hpp\"")
+  end <- which(startsWith(lines, "# A tree unpacked"))
+  if (length(start) != 1L || length(end) != 1L || end[[1L]] <= start[[1L]]) {
+    stop("vendor.sh EH static block markers moved", call. = FALSE)
+  }
+  lines[start[[1L]]:(end[[1L]] - 1L)]
+}
+
+# Run the vendor.sh compiler_compat.hpp edit against one header, in a
+# temp tree, so the directive check can be tried without copying the engine.
+eh_run_vendor_block <- function(vendor, header) {
+  dest <- tempfile("eh-vendor-")
+  dir.create(file.path(dest, "include"), recursive = TRUE)
+  writeLines(
+    header,
+    file.path(dest, "include", "compiler_compat.hpp"),
+    useBytes = TRUE
+  )
+  body <- file.path(dest, "body.sh")
+  writeLines(eh_vendor_block(vendor), body, useBytes = TRUE)
+  run <- file.path(dest, "run.sh")
+  writeLines(c("#!/bin/sh", "dest=$1", ". \"$2\""), run, useBytes = TRUE)
+  log <- file.path(dest, "log.txt")
+  status <- system2("sh", c(run, dest, body), stdout = log, stderr = log)
+  kept <- file.path(dest, "include", "compiler_compat.hpp")
+  list(
+    status = as.integer(status),
+    header = readLines(kept, warn = FALSE),
+    log = if (file.exists(log)) readLines(log, warn = FALSE) else character()
+  )
+}
+
 test_that("the bundled build keeps exception types in this module", {
   root <- eh_root()
   expect_false(is.null(root))
@@ -63,14 +97,34 @@ test_that("the bundled build keeps exception types in this module", {
   vendor <- eh_text(file.path(root, "tools", "vendor.sh"))
   expect_true(grepl("SEAMS_EH_STATIC", vendor, fixed = TRUE))
   compat <- file.path(root, "src", "seams", "include", "compiler_compat.hpp")
-  if (file.exists(compat)) {
-    header <- eh_text(compat)
-    expect_true(grepl(
-      "#elif defined(SEAMS_EH_STATIC)\n#define SEAMS_EH_API\n#else",
-      header,
-      fixed = TRUE
-    ))
-  } else {
-    expect_false(file.exists(compat))
+  if (!file.exists(compat)) {
+    testthat::skip("vendored compiler_compat.hpp is absent")
   }
+  lines <- readLines(compat, warn = FALSE)
+  elif_hit <- grepl("^#elif defined\\(SEAMS_EH_STATIC\\)$", lines)
+  api_hit <- grepl("^#define SEAMS_EH_API$", lines)
+  expect_true(any(elif_hit))
+  expect_true(any(api_hit))
+  idx <- which(elif_hit)
+  if (length(idx) >= 1L) {
+    expect_identical(lines[idx[[1L]] + 1L], "#define SEAMS_EH_API")
+    expect_identical(lines[idx[[1L]] + 2L], "#else")
+  }
+})
+
+test_that("vendor.sh rejects a header that keeps the comment and drops the SEAMS_EH_EXPORT #else", {
+  root <- eh_root()
+  expect_false(is.null(root))
+  if (is.null(root)) {
+    return(invisible())
+  }
+  header <- c(
+    "// libyodaLib and every other translation unit dllimports it. MSVC matches",
+    "#if defined(_WIN32)",
+    "#define SEAMS_EH_API __declspec(dllimport)",
+    "#endif"
+  )
+  got <- eh_run_vendor_block(file.path(root, "tools", "vendor.sh"), header)
+  expect_true(length(got$status) == 1L && got$status != 0L)
+  expect_false(any(grepl("^#elif defined\\(SEAMS_EH_STATIC\\)$", got$header)))
 })

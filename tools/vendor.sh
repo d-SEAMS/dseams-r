@@ -163,11 +163,23 @@ sed -e "s/@MAJOR@/$major/" -e "s/@MINOR@/$minor/" -e "s/@PATCH@/$patch/" \
 # SEAMS_EH_STATIC is that branch. Upstream adds the same branch to
 # compiler_compat.hpp; this edit is that branch until the pin has it.
 compat="$dest/include/compiler_compat.hpp"
+# The branch is this directive and the SEAMS_EH_API line that follows it.
+compiler_compat_has_eh_static() {
+  awk '
+    BEGIN { found = 0; pending = 0 }
+    $0 == "#elif defined(SEAMS_EH_STATIC)" { pending = 1; next }
+    pending {
+      if ($0 == "#define SEAMS_EH_API") found = 1
+      pending = 0
+    }
+    END { exit(found ? 0 : 1) }
+  ' "$1"
+}
 if [ ! -f "$compat" ]; then
   echo "vendor.sh: compiler_compat.hpp was not copied" >&2
   exit 1
 fi
-if ! grep -q 'SEAMS_EH_STATIC' "$compat"; then
+if ! compiler_compat_has_eh_static "$compat"; then
   awk '
     {
       line = $0
@@ -188,7 +200,7 @@ if ! grep -q 'SEAMS_EH_STATIC' "$compat"; then
       print
     }
   ' "$compat" > "$compat.tmp"
-  if ! grep -q 'SEAMS_EH_STATIC' "$compat.tmp"; then
+  if ! compiler_compat_has_eh_static "$compat.tmp"; then
     echo "vendor.sh: compiler_compat.hpp has no SEAMS_EH_EXPORT branch to extend" >&2
     rm -f "$compat.tmp"
     exit 1

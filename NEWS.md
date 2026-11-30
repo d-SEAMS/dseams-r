@@ -3,6 +3,8 @@
 * The bundled compile defines `SEAMS_EH_STATIC`. `gen::mic::RangeError`
   and `pore::BoxError` are then part of this package, so the Windows
   link no longer looks for their vtables in a separate libyodaLib.
+* `tools/vendor.sh` requires the `#elif defined(SEAMS_EH_STATIC)`
+  directive followed by `#define SEAMS_EH_API` in `compiler_compat.hpp`.
 
 # dseams 2.15.0 (2026-11-29)
 
