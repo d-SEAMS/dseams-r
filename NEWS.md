@@ -1,5 +1,10 @@
 # dseams (development version)
 
+* `tools/vendor-readers.sh` refuses a readcon-core tree older than
+  0.16.2. The manifest it installs is `tools/readcon-Cargo.toml`, which
+  always records 0.16.2, so the version is taken from that tree's own
+  Cargo.toml first. The wrap revision and `READCON_SRC` both go through
+  this check.
 * The comment-only `compiler_compat.hpp` rejection test writes that
   header and the generated shell script with LF line endings. It passes
   only when `vendor.sh` exits 1, reports that the header has no

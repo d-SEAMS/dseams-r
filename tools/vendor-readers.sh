@@ -96,6 +96,47 @@ if [ ! -f "$readcon_src/src/lib.rs" ] || [ ! -f "$readcon_src/include/readcon-co
   echo "vendor-readers.sh: $readcon_src is not a readcon-core tree" >&2
   exit 1
 fi
+# The engine wraps readcon-core 0.16.2 or newer. tools/readcon-Cargo.toml
+# replaces this tree's manifest and always records 0.16.2, so the version
+# is read here, from the tree's own Cargo.toml. The wrap revision and
+# READCON_SRC both reach this check.
+if [ ! -f "$readcon_src/Cargo.toml" ]; then
+  echo "vendor-readers.sh: $readcon_src Cargo.toml has no package version" >&2
+  exit 1
+fi
+readcon_ver=$(awk '
+  {
+    line = $0
+    sub(/\r$/, "", line)
+  }
+  line ~ /^\[package\][[:space:]]*$/ { in_pkg = 1; next }
+  in_pkg && line ~ /^\[/ { exit }
+  in_pkg && line ~ /^version[[:space:]]*=/ {
+    sub(/^version[[:space:]]*=[[:space:]]*/, "", line)
+    gsub(/["[:space:]]/, "", line)
+    print line
+    exit
+  }
+' "$readcon_src/Cargo.toml")
+if [ -z "$readcon_ver" ]; then
+  echo "vendor-readers.sh: $readcon_src Cargo.toml has no package version" >&2
+  exit 1
+fi
+readcon_ok=$(awk -v have="$readcon_ver" 'BEGIN {
+  split(have, A, ".")
+  split("0.16.2", B, ".")
+  for (i = 1; i <= 3; i++) {
+    ai = A[i] + 0
+    bi = B[i] + 0
+    if (ai > bi) { print 1; exit }
+    if (ai < bi) { print 0; exit }
+  }
+  print 1
+}')
+if [ "$readcon_ok" != 1 ]; then
+  echo "vendor-readers.sh: readcon-core $readcon_ver is older than 0.16.2" >&2
+  exit 1
+fi
 
 dest=$pkg/src/readcon-core
 rm -rf "$dest"
