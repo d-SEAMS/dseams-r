@@ -106,6 +106,11 @@ test_that("the engine version is the package version", {
   )
 })
 
+# DESCRIPTION, src/Makevars.win and tools/seams-core.ref require 2.15.0.
+test_that("the engine version is the pinned seams-core version", {
+  expect_identical(dseams_version(), "2.15.0")
+})
+
 test_that(".onLoad honours the thread option and the core limit", {
   ns <- asNamespace("dseams")
   lib <- find.package("dseams")
