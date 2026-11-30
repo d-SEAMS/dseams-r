@@ -60,20 +60,25 @@ eh_vendor_block <- function(vendor) {
   lines[start[[1L]]:(end[[1L]] - 1L)]
 }
 
+# Binary mode and an LF separator. A text-mode writeLines uses CRLF on
+# Windows, and sh then fails to open the sourced script before the
+# vendor check runs.
+eh_write_lf <- function(path, lines) {
+  con <- file(path, "wb")
+  writeLines(lines, con, sep = "\n", useBytes = TRUE)
+  close(con)
+}
+
 # Run the vendor.sh compiler_compat.hpp edit against one header, in a
 # temp tree, so the directive check can be tried without copying the engine.
 eh_run_vendor_block <- function(vendor, header) {
   dest <- tempfile("eh-vendor-")
   dir.create(file.path(dest, "include"), recursive = TRUE)
-  writeLines(
-    header,
-    file.path(dest, "include", "compiler_compat.hpp"),
-    useBytes = TRUE
-  )
+  eh_write_lf(file.path(dest, "include", "compiler_compat.hpp"), header)
   body <- file.path(dest, "body.sh")
-  writeLines(eh_vendor_block(vendor), body, useBytes = TRUE)
+  eh_write_lf(body, eh_vendor_block(vendor))
   run <- file.path(dest, "run.sh")
-  writeLines(c("#!/bin/sh", "dest=$1", ". \"$2\""), run, useBytes = TRUE)
+  eh_write_lf(run, c("#!/bin/sh", "dest=$1", ". \"$2\""))
   log <- file.path(dest, "log.txt")
   status <- system2("sh", c(run, dest, body), stdout = log, stderr = log)
   kept <- file.path(dest, "include", "compiler_compat.hpp")
@@ -127,4 +132,12 @@ test_that("vendor.sh rejects a header that keeps the comment and drops the SEAMS
   got <- eh_run_vendor_block(file.path(root, "tools", "vendor.sh"), header)
   expect_true(length(got$status) == 1L && got$status != 0L)
   expect_false(any(grepl("^#elif defined\\(SEAMS_EH_STATIC\\)$", got$header)))
+  expect_identical(got$status, 1L)
+  expect_true(any(grepl(
+    "has no SEAMS_EH_EXPORT branch to extend",
+    got$log,
+    fixed = TRUE
+  )))
+  expect_identical(got$header, header)
+  expect_false(any(grepl("#elif", got$header, fixed = TRUE)))
 })

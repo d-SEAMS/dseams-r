@@ -1,5 +1,9 @@
 # dseams (development version)
 
+* The comment-only `compiler_compat.hpp` rejection test writes that
+  header and the generated shell script with LF line endings. It passes
+  only when `vendor.sh` exits 1, reports that the header has no
+  `SEAMS_EH_EXPORT` branch to extend, and leaves the header unchanged.
 * The bundled compile defines `SEAMS_EH_STATIC`. `gen::mic::RangeError`
   and `pore::BoxError` are then part of this package, so the Windows
   link no longer looks for their vtables in a separate libyodaLib.
