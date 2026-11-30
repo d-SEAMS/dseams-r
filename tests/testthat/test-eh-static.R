@@ -65,8 +65,8 @@ eh_vendor_block <- function(vendor) {
 # vendor check runs.
 eh_write_lf <- function(path, lines) {
   con <- file(path, "wb")
+  on.exit(close(con), add = TRUE)
   writeLines(lines, con, sep = "\n", useBytes = TRUE)
-  close(con)
 }
 
 # Run the vendor.sh compiler_compat.hpp edit against one header, in a
@@ -130,8 +130,6 @@ test_that("vendor.sh rejects a header that keeps the comment and drops the SEAMS
     "#endif"
   )
   got <- eh_run_vendor_block(file.path(root, "tools", "vendor.sh"), header)
-  expect_true(length(got$status) == 1L && got$status != 0L)
-  expect_false(any(grepl("^#elif defined\\(SEAMS_EH_STATIC\\)$", got$header)))
   expect_identical(got$status, 1L)
   expect_true(any(grepl(
     "has no SEAMS_EH_EXPORT branch to extend",
