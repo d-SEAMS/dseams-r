@@ -394,6 +394,63 @@ test_that("vendor-readers.sh rejects a 0.16.2 pre-release", {
   expect_readcon_rejected(got, version, marker)
 })
 
+# A comment after the closing quote, and a single-quoted value, are
+# ordinary TOML. The version gate used to keep the comment and the
+# single quotes in the field, then refuse 0.16.2 as older.
+test_that("vendor-readers.sh reads a commented or single-quoted release", {
+  root <- reader_bounds_root()
+  expect_false(is.null(root))
+  expect_true(nzchar(Sys.which("python3")))
+  script <- file.path(root, "tools", "vendor-readers.sh")
+  base <- tempfile("dseams-readcon-quote-")
+  dir.create(base)
+  on.exit(unlink(base, recursive = TRUE), add = TRUE)
+  stubs <- write_tool_stubs(file.path(base, "stubs"))
+  core <- plant_reader_core(file.path(base, "core"))
+  write_release <- function(label, line) {
+    src <- plant_readcon_tree(file.path(base, paste0("src-", label)), "0.16.2")
+    write_lf(
+      file.path(src, "Cargo.toml"),
+      c(
+        "[package]",
+        "name = \"readcon-core\"",
+        line,
+        "edition = \"2024\""
+      )
+    )
+    pkg <- plant_reader_pkg(file.path(base, paste0("pkg-", label)))
+    marker <- file.path(base, paste0("cargo-", label))
+    unlink(marker)
+    list(
+      src = src,
+      pkg = pkg,
+      marker = marker,
+      got = run_vendor_readers(script, core, pkg, stubs, marker, src)
+    )
+  }
+  for (case in list(
+    list("comment", "version = \"0.16.2\" # note"),
+    list("single", "version = '0.16.2'"),
+    list("single-comment", "version = '0.16.2' # note")
+  )) {
+    got <- write_release(case[[1L]], case[[2L]])
+    text <- paste(got$got$out, collapse = "\n")
+    expect_false(
+      any(grepl("older than 0.16.2", got$got$out, fixed = TRUE)),
+      info = text
+    )
+    expect_true(file.exists(got$marker), info = text)
+    expect_identical(got$got$status, 1L, info = text)
+  }
+  refused <- write_release(
+    "rc-comment",
+    "version = \"0.16.2-rc1\" # note"
+  )
+  expect_readcon_rejected(refused$got, "0.16.2-rc1", refused$marker)
+  refused <- write_release("old-single", "version = '0.16.1'")
+  expect_readcon_rejected(refused$got, "0.16.1", refused$marker)
+})
+
 test_that("a drive-letter stubs directory is one PATH entry", {
   probe <- tempfile("dseams-msys-path-")
   path_file <- tempfile("dseams-msys-path-value-")

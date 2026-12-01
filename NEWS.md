@@ -1,5 +1,9 @@
 # dseams (development version)
 
+* `tools/vendor-readers.sh` accepts a readcon-core release line with a
+  trailing TOML comment or single quotes. `version = "0.16.2" # note`
+  and `version = '0.16.2'` used to be refused as older than 0.16.2.
+  A pre-release and an older version are still refused.
 * `tools/vendor-readers.sh` refuses a readcon-core pre-release of 0.16.2.
   `0.16.2-rc1` used to satisfy the numeric comparison, because awk reads
   the field `2-rc1` as 2. A pre-release of a newer version, such as
