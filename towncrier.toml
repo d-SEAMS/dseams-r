@@ -1,0 +1,25 @@
+[tool.towncrier]
+name = "dseams"
+directory = "changelog.d"
+filename = "NEWS.md"
+start_string = "<!-- towncrier release notes start -->\n"
+title_format = "# {name} {version} ({project_date})"
+underlines = ["", "", ""]
+issue_format = "[#{issue}](https://github.com/d-SEAMS/dseams-r/issues/{issue})"
+orphan_prefix = "+"
+ignore = ["README.md"]
+
+[[tool.towncrier.type]]
+directory = "added"
+name = "Added"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "changed"
+name = "Changed"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "fixed"
+name = "Fixed"
+showcontent = true

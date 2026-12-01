@@ -142,20 +142,18 @@ those pins with `SEAMS_CORE_REF`.
   commit; formatter-only changes go in their own `style:` commit.
 - ASCII punctuation in code, docs and commit messages. Comments say what the
   code does and why, in the present tense; history belongs in the commit.
-- Every user-visible change adds a bullet to `NEWS.md` under the top
-  heading `# dseams (development version)`, which a release renames to
-  `# dseams X.Y.Z`.
+- Every user-visible change adds a Towncrier fragment under
+  `changelog.d/`. Towncrier turns the fragments into `NEWS.md`.
 
 ## Releases
 
 The package version is the seams-core version it binds.
 
 1. seams-core tags the release (`vX.Y.Z` on d-SEAMS/seams-core).
-2. Here: set `SEAMS_CORE_REPO=d-SEAMS/seams-core` and
-   `SEAMS_CORE_REF=vX.Y.Z` in `tools/seams-core.ref`, `Version: X.Y.Z` in
-   `DESCRIPTION`, `SEAMS_LANG_VERSION` in `src/Makevars.win`, rename the
-   `NEWS.md` heading, update `version` in `CITATION.cff`, `codemeta.json`
-   and `cran-comments.md`, and
-   wait for CI on that commit.
-3. `sh tools/vendor.sh`, `R CMD build .`, and submit that tarball.
-4. Tag `vX.Y.Z` here.
+2. Run `cog bump --version X.Y.Z` on `main` with Towncrier installed.
+   Cog synchronizes the package and engine versions, assembles `NEWS.md`,
+   and creates the release commit and tag.
+3. Push the commit and tag. The tag workflow builds and checks the source
+   package and attaches the tarball with its checksum to the GitHub release.
+4. For CRAN, record the checks for the tarball in `cran-comments.md`
+   before submitting it.

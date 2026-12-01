@@ -1,0 +1,10 @@
+# Cocogitto creates the release commit and tag. Towncrier writes NEWS.md.
+from_latest_tag = true
+ignore_merge_commits = true
+disable_changelog = true
+tag_prefix = "v"
+branch_whitelist = ["main"]
+
+pre_bump_hooks = [
+    "release_date=$(date +%F) && python3 tools/sync-release-version.py {{version}} \"$release_date\" && towncrier build --yes --version {{version}} --date \"$release_date\"",
+]

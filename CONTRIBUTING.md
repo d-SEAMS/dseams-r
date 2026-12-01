@@ -25,11 +25,8 @@ DSEAMS_ROOT="$SEAMS_CORE_SRC" R CMD check --as-cran dseams_*.tar.gz
 `pixi run vendor`, `pixi run build` and `pixi run check` do the same in an
 environment that has R and every package in Suggests.
 
-Moving to a new engine release means changing `tools/seams-core.ref`, the
-`Version` in `DESCRIPTION` and the version in `src/Makevars.win`
-together; `tools/vendor.sh` refuses a `Makevars.win` that disagrees with
-`DESCRIPTION`. A new engine source file is listed once in the `seams/*.o`
-block of `src/Makevars.in` and once in `src/Makevars.win`.
+A new engine source file is listed once in the `seams/*.o` block of
+`src/Makevars.in` and once in `src/Makevars.win`.
 
 Use at most two compile jobs (`MAKEFLAGS=-j2`). Tests and examples use at
 most two OpenMP threads when `_R_CHECK_LIMIT_CORES_` is set.
@@ -42,3 +39,11 @@ covr::package_coverage()
 
 The C++ engine is covered by the seams-core tests. `covr` reports the R
 functions and the small amount of glue that R executes.
+
+## Releases
+
+Record user-facing changes as fragments in `changelog.d/`. Once seams-core
+has tagged its release, run `cog bump --version X.Y.Z` with that version.
+The hooks synchronize the engine pin and package metadata and build
+`NEWS.md` with Towncrier. Push the release commit and tag to start the
+GitHub source-package build.

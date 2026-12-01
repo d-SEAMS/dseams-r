@@ -1,0 +1,57 @@
+"""Synchronize the R package and engine tag with the Cog release version."""
+
+import argparse
+from datetime import date
+from pathlib import Path
+import re
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("version")
+    parser.add_argument("release_date", type=date.fromisoformat)
+    args = parser.parse_args()
+    version_pattern = r"[0-9]+\.[0-9]+\.[0-9]+"
+    if not re.fullmatch(version_pattern, args.version):
+        parser.error("version must have the form X.Y.Z")
+
+    root = Path(__file__).resolve().parents[1]
+    version = args.version
+    codemeta_fields = [
+        (rf'^(  "version": "){version_pattern}(",)$', version),
+        (rf'^(      "description": "R package version ){version_pattern}(")$', version),
+    ]
+    updates = {
+        "DESCRIPTION": [(rf"^(Version: ){version_pattern}()$", version)],
+        "tools/seams-core.ref": [(r"^(SEAMS_CORE_REF=v)[^\n]+()$", version)],
+        "src/Makevars.win": [(rf"(?<=\s)(-DSEAMS_LANG_VERSION='\\\"){version_pattern}(\\\"')", version)],
+        "CITATION.cff": [
+            (rf'^(version: "){version_pattern}(")$', version),
+            (r"^(date-released: )[0-9]{4}-[0-9]{2}-[0-9]{2}()$", args.release_date.isoformat()),
+        ],
+        "codemeta.json": codemeta_fields,
+        "tests/testthat/codemeta.json": codemeta_fields,
+        "pixi.toml": [(rf'^(version = "){version_pattern}(")$', version)],
+    }
+
+    rendered = {}
+    for filename, fields in updates.items():
+        path = root / filename
+        text = path.read_text(encoding="utf-8")
+        for pattern, value in fields:
+            text, count = re.subn(
+                pattern,
+                lambda match: match[1] + value + match[2],
+                text,
+                flags=re.MULTILINE,
+            )
+            if count != 1:
+                parser.error(f"{filename}: expected one match for {pattern}, got {count}")
+        rendered[path] = text
+
+    for path, text in rendered.items():
+        path.write_text(text, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

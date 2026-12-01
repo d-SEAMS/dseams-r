@@ -34,3 +34,7 @@
 ^\.lycheeignore$
 ^pkgdown$
 ^src/rust-target\.mk$
+^cog\.toml$
+^towncrier\.toml$
+^changelog\.d$
+^tools/sync-release-version\.py$

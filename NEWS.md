@@ -1,3 +1,5 @@
+<!-- towncrier release notes start -->
+
 # dseams 2.15.0 (2026-11-30)
 
 * `tools/vendor-readers.sh` refuses a readcon-core tree older than
