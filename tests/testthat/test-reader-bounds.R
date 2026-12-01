@@ -213,15 +213,22 @@ plant_readcon_repo <- function(dir, version) {
 # before it is prepended, because C:/stubs is the two entries C and
 # /stubs. The lookup then misses the cargo stub, and cargo.exe later in
 # PATH parses the manifest. The case subject is "$1", so the conversion
-# does not word-split or glob that directory.
+# does not word-split or glob that directory. Absolute C:/x and C:\x
+# become /c/x. A drive-relative entry such as C:rel has no separator
+# after the colon; rewriting it would invent /crel, so that entry is
+# refused.
 msys_path_lines <- function() {
   c(
     "msys_path() {",
     "  case \"$1\" in",
-    "  [A-Za-z]:*)",
+    "  [A-Za-z]:/*|[A-Za-z]:\\\\*)",
     "    drive=$(printf '%s\\n' \"$1\" | cut -c1 | tr '[:upper:]' '[:lower:]')",
     "    rest=$(printf '%s\\n' \"$1\" | cut -c3- | sed 's#\\\\#/#g')",
     "    printf '/%s%s' \"$drive\" \"$rest\"",
+    "    ;;",
+    "  [A-Za-z]:*)",
+    "    printf 'msys_path: refusing to rewrite drive-relative path: %s\\n' \"$1\" >&2",
+    "    return 1",
     "    ;;",
     "  *)",
     "    printf '%s' \"$1\"",
@@ -546,6 +553,60 @@ test_that("a drive-letter stubs directory is one PATH entry", {
   expect_identical(out, c("stub", "1"), info = text)
   expect_true(file.exists(marker), info = text)
   expect_false(grepl("missing either a [package]", text, fixed = TRUE), info = text)
+})
+
+# C:rel is relative to the current directory on that drive. The old
+# pattern treated every colon path as absolute and printed /crel.
+test_that("a drive-relative path is not rewritten", {
+  probe <- tempfile("dseams-drive-rel-")
+  path_file <- tempfile("dseams-drive-rel-value-")
+  on.exit(unlink(c(probe, path_file)), add = TRUE)
+  write_lf(probe, c(
+    "#!/bin/sh",
+    "set -eu",
+    msys_path_lines(),
+    "raw=$(cat \"$1\")",
+    "if converted=$(msys_path \"$raw\"); then",
+    "  printf '%s\\n' \"$converted\"",
+    "  exit 0",
+    "fi",
+    "exit 1"
+  ))
+  run_path <- function(raw) {
+    write_lf(path_file, raw)
+    # A captured stdout warns when the shell refuses the path. The log
+    # file keeps that status without a warning, as the other harnesses do.
+    log <- tempfile("dseams-drive-rel-log-")
+    status <- system2(
+      "sh",
+      quote_args(c(probe, path_file)),
+      stdout = log,
+      stderr = log
+    )
+    out <- if (file.exists(log)) readLines(log, warn = FALSE) else character()
+    unlink(log)
+    list(status = as.integer(status), out = out)
+  }
+  bad <- run_path("C:rel")
+  text <- paste(bad$out, collapse = "\n")
+  expect_identical(bad$status, 1L, info = text)
+  expect_false(any(bad$out == "/crel"), info = text)
+  expect_false(any(grepl("/crel", bad$out, fixed = TRUE)), info = text)
+  expect_true(any(grepl("drive-relative", bad$out, fixed = TRUE)), info = text)
+  expect_true(any(grepl("C:rel", bad$out, fixed = TRUE)), info = text)
+  nested <- run_path("C:rel\\child")
+  nested_text <- paste(nested$out, collapse = "\n")
+  expect_identical(nested$status, 1L, info = nested_text)
+  expect_false(any(grepl("/crel", nested$out, fixed = TRUE)), info = nested_text)
+  abs_fwd <- run_path("C:/x")
+  expect_identical(abs_fwd$status, 0L, info = paste(abs_fwd$out, collapse = "\n"))
+  expect_identical(abs_fwd$out, "/c/x")
+  abs_back <- run_path("C:\\x")
+  expect_identical(abs_back$status, 0L, info = paste(abs_back$out, collapse = "\n"))
+  expect_identical(abs_back$out, "/c/x")
+  abs_deep <- run_path("D:\\Temp\\stubs")
+  expect_identical(abs_deep$status, 0L, info = paste(abs_deep$out, collapse = "\n"))
+  expect_identical(abs_deep$out, "/d/Temp/stubs")
 })
 
 test_that("a semicolon PATH hides sh and the bounds wrapper does not export one", {
