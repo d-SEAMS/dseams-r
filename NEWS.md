@@ -1,5 +1,9 @@
 # dseams (development version)
 
+* `tools/vendor-readers.sh` refuses a readcon-core pre-release of 0.16.2.
+  `0.16.2-rc1` used to satisfy the numeric comparison, because awk reads
+  the field `2-rc1` as 2. A pre-release of a newer version, such as
+  `0.16.3-rc1`, is still new enough.
 * `tools/vendor-readers.sh` refuses a readcon-core tree older than
   0.16.2. The manifest it installs is `tools/readcon-Cargo.toml`, which
   always records 0.16.2, so the version is taken from that tree's own
