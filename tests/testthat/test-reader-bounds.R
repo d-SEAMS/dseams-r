@@ -64,6 +64,10 @@ write_crlf <- function(path, lines) {
   writeLines(lines, con, sep = "\r\n", useBytes = TRUE)
 }
 
+as_shell_path <- function(path) {
+  normalizePath(path, winslash = "/", mustWork = FALSE)
+}
+
 # system2 pastes args into one command and quotes only the program name.
 # Quote every argument or the outer shell splits on ';' and expands '$'.
 quote_args <- function(args) {
@@ -135,13 +139,16 @@ plant_reader_core <- function(dir, revision = "v0.16.2", url = NULL) {
 plant_readcon_tree <- function(dir, version) {
   dir.create(file.path(dir, "src"), recursive = TRUE, showWarnings = FALSE)
   dir.create(file.path(dir, "include"), recursive = TRUE, showWarnings = FALSE)
-  writeLines(
+  # The version gate reads the version line under [package]. edition
+  # is part of that table; the comparison does not use it.
+  write_lf(
+    file.path(dir, "Cargo.toml"),
     c(
       "[package]",
       "name = \"readcon-core\"",
-      paste0("version = \"", version, "\"")
-    ),
-    file.path(dir, "Cargo.toml")
+      paste0("version = \"", version, "\""),
+      "edition = \"2024\""
+    )
   )
   writeLines("fn main() {}", file.path(dir, "build.rs"))
   writeLines("MIT", file.path(dir, "LICENSE"))
@@ -155,8 +162,21 @@ plant_readcon_tree <- function(dir, version) {
 
 plant_reader_pkg <- function(dir) {
   dir.create(file.path(dir, "tools"), recursive = TRUE, showWarnings = FALSE)
-  writeLines("version = \"0.16.2\"", file.path(dir, "tools", "readcon-Cargo.toml"))
-  writeLines("# lock", file.path(dir, "tools", "readcon-Cargo.lock"))
+  # vendor-readers.sh copies this file onto the tree and runs
+  # `cargo vendor` on it. Production tools/readcon-Cargo.toml is a
+  # [package] table whose version is always 0.16.2. A bare version
+  # line has no [package] table, and cargo.exe exits 101 with
+  # "manifest is missing either a [package] or a [workspace]".
+  write_lf(
+    file.path(dir, "tools", "readcon-Cargo.toml"),
+    c(
+      "[package]",
+      "name = \"readcon-core\"",
+      "version = \"0.16.2\"",
+      "edition = \"2024\""
+    )
+  )
+  write_lf(file.path(dir, "tools", "readcon-Cargo.lock"), "# lock")
   dir
 }
 
@@ -187,15 +207,39 @@ plant_readcon_repo <- function(dir, version) {
   dir
 }
 
-# The shell that runs vendor-readers.sh keeps its own PATH. Pasting
-# Sys.getenv("PATH") with .Platform$path.sep writes a semicolon-separated
-# Windows PATH, and `exec sh` then exits 127 with "sh: not found". The
-# stubs directory is assigned, as one quoted word, ahead of this export.
+# PATH stays the shell's own: pasting Sys.getenv("PATH") with
+# .Platform$path.sep writes a semicolon-separated Windows PATH, and
+# `exec sh` then exits 127. A drive-letter stubs directory is rewritten
+# before it is prepended, because C:/stubs is the two entries C and
+# /stubs. The lookup then misses the cargo stub, and cargo.exe later in
+# PATH parses the manifest. The case subject is "$1", so the conversion
+# does not word-split or glob that directory.
+msys_path_lines <- function() {
+  c(
+    "msys_path() {",
+    "  case \"$1\" in",
+    "  [A-Za-z]:*)",
+    "    drive=$(printf '%s\\n' \"$1\" | cut -c1 | tr '[:upper:]' '[:lower:]')",
+    "    rest=$(printf '%s\\n' \"$1\" | cut -c3- | sed 's#\\\\#/#g')",
+    "    printf '/%s%s' \"$drive\" \"$rest\"",
+    "    ;;",
+    "  *)",
+    "    printf '%s' \"$1\"",
+    "    ;;",
+    "  esac",
+    "}"
+  )
+}
+
+# The stubs directory is assigned, as one quoted word, ahead of the
+# msys_path call below.
 vendor_readers_wrapper_lines <- function() {
   c(
     "#!/bin/sh",
     "set -eu",
+    msys_path_lines(),
     "unset READCON_SRC CHEMFILES_TARBALL DSEAMS_NO_DOWNLOAD",
+    'stubs=$(msys_path "$stubs")',
     'chmod +x "$stubs/rustc" "$stubs/cargo"',
     'export PATH="$stubs:$PATH"'
   )
@@ -206,9 +250,6 @@ run_vendor_readers <- function(script, core, pkg, stubs, marker, readcon_src = N
   wrapper <- tempfile("dseams-vreaders-run-")
   on.exit(unlink(c(log, wrapper)), add = TRUE)
   stub_path <- paste0("stubs=", shell_quote(stubs))
-  if (.Platform$OS.type == "windows") {
-    stub_path <- c(stub_path, 'stubs=$(cygpath -u "$stubs") || exit $?')
-  }
   lines <- vendor_readers_wrapper_lines()
   unset <- "unset READCON_SRC CHEMFILES_TARBALL DSEAMS_NO_DOWNLOAD"
   at <- match(unset, lines)
@@ -308,6 +349,20 @@ test_that("vendor-readers.sh accepts readcon-core 0.16.2 and later", {
     expect_false(any(grepl("older than 0.16.2", got$out, fixed = TRUE)), info = text)
     expect_true(file.exists(marker), info = text)
     expect_identical(got$status, 1L, info = text)
+    installed <- readLines(
+      file.path(pkg, "src", "readcon-core", "Cargo.toml"),
+      warn = FALSE
+    )
+    expect_identical(
+      installed,
+      c(
+        "[package]",
+        "name = \"readcon-core\"",
+        "version = \"0.16.2\"",
+        "edition = \"2024\""
+      ),
+      info = text
+    )
   }
 })
 
@@ -329,13 +384,111 @@ test_that("vendor-readers.sh rejects a 0.16.2 pre-release", {
     c(
       "[package]",
       "name = \"readcon-core\"",
-      paste0("version = \"", version, "\"")
+      paste0("version = \"", version, "\""),
+      "edition = \"2024\""
     )
   )
   pkg <- plant_reader_pkg(file.path(base, "pkg"))
   marker <- file.path(base, "cargo-marker")
   got <- run_vendor_readers(script, core, pkg, stubs, marker, src)
   expect_readcon_rejected(got, version, marker)
+})
+
+test_that("a drive-letter stubs directory is one PATH entry", {
+  probe <- tempfile("dseams-msys-path-")
+  path_file <- tempfile("dseams-msys-path-value-")
+  on.exit(unlink(c(probe, path_file)), add = TRUE)
+  write_lf(probe, c(
+    "#!/bin/sh",
+    "set -eu",
+    msys_path_lines(),
+    "converted=$(msys_path \"$(cat \"$1\")\")",
+    "printf '%s\\n' \"$converted\"",
+    "case \"$converted\" in",
+    "*:*)",
+    "  echo 'drive letter still splits PATH' >&2",
+    "  exit 1",
+    "  ;;",
+    "esac"
+  ))
+  check_one <- function(raw, expected) {
+    write_lf(path_file, raw)
+    out <- system2(
+      "sh",
+      quote_args(c(probe, path_file)),
+      stdout = TRUE,
+      stderr = TRUE
+    )
+    failed <- !is.null(attr(out, "status")) &&
+      !identical(as.integer(attr(out, "status")), 0L)
+    text <- paste(out, collapse = "\n")
+    expect_false(failed, info = text)
+    expect_identical(out, expected, info = text)
+  }
+  check_one(
+    "C:/Users/runner/AppData/Local/Temp/stubs",
+    "/c/Users/runner/AppData/Local/Temp/stubs"
+  )
+  check_one("D:\\Temp\\stubs", "/d/Temp/stubs")
+  check_one("/tmp/stubs", "/tmp/stubs")
+
+  # cargo.exe is reached when the stub directory is not a single PATH
+  # entry. With the rewritten directory in front, the stub runs and the
+  # later cargo, which exits 101, does not. The decoy directory is
+  # rewritten too, so a drive letter in that entry does not split PATH.
+  base <- tempfile("dseams-msys-lookup-")
+  dir.create(base)
+  on.exit(unlink(base, recursive = TRUE), add = TRUE)
+  stubs <- write_tool_stubs(file.path(base, "stubs"))
+  real <- file.path(base, "real")
+  dir.create(real)
+  write_lf(
+    file.path(real, "cargo"),
+    c(
+      "#!/bin/sh",
+      "echo 'manifest is missing either a [package] or a [workspace]' >&2",
+      "exit 101"
+    )
+  )
+  Sys.chmod(file.path(real, "cargo"), "755")
+  marker <- file.path(base, "cargo-marker")
+  lookup <- tempfile("dseams-msys-lookup-")
+  on.exit(unlink(lookup), add = TRUE)
+  write_lf(lookup, c(
+    "#!/bin/sh",
+    "set -eu",
+    msys_path_lines(),
+    "stubs=$(msys_path \"$1\")",
+    "decoy=$(msys_path \"$2\")",
+    "export PATH=\"$stubs:$decoy\"",
+    "export CARGO_MARKER=\"$3\"",
+    "found=$(command -v cargo)",
+    "if [ \"$found\" = \"$stubs/cargo\" ]; then",
+    "  echo stub",
+    "else",
+    "  printf '%s\\n' \"cargo was $found\"",
+    "fi",
+    "set +e",
+    "cargo vendor --locked vendor >/dev/null",
+    "status=$?",
+    "set -e",
+    "printf '%s\\n' \"$status\""
+  ))
+  out <- system2(
+    "sh",
+    quote_args(c(
+      lookup,
+      as_shell_path(stubs),
+      as_shell_path(real),
+      as_shell_path(marker)
+    )),
+    stdout = TRUE,
+    stderr = TRUE
+  )
+  text <- paste(out, collapse = "\n")
+  expect_identical(out, c("stub", "1"), info = text)
+  expect_true(file.exists(marker), info = text)
+  expect_false(grepl("missing either a [package]", text, fixed = TRUE), info = text)
 })
 
 test_that("a semicolon PATH hides sh and the bounds wrapper does not export one", {
