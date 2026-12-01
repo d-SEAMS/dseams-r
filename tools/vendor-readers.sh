@@ -101,7 +101,9 @@ fi
 # is read here, from the tree's own Cargo.toml. The wrap revision and
 # READCON_SRC both reach this check. A pre-release of 0.16.2, such as
 # 0.16.2-rc1, is older than that release. A numeric coercion of the whole
-# field would accept it, because awk turns "2-rc1" into 2.
+# field would accept it, because awk turns "2-rc1" into 2. A trailing
+# TOML comment and single quotes are not part of the version. Leaving
+# them in the field makes a 0.16.2 release fail the numeric check.
 if [ ! -f "$readcon_src/Cargo.toml" ]; then
   echo "vendor-readers.sh: $readcon_src Cargo.toml has no package version" >&2
   exit 1
@@ -115,7 +117,18 @@ readcon_ver=$(awk '
   in_pkg && line ~ /^\[/ { exit }
   in_pkg && line ~ /^version[[:space:]]*=/ {
     sub(/^version[[:space:]]*=[[:space:]]*/, "", line)
-    gsub(/["[:space:]]/, "", line)
+    q = substr(line, 1, 1)
+    if (q == "\"" || q == "\047") {
+      rest = substr(line, 2)
+      end = index(rest, q)
+      if (end < 1) {
+        exit
+      }
+      line = substr(rest, 1, end - 1)
+    } else {
+      sub(/[[:space:]]*#.*$/, "", line)
+      sub(/[[:space:]]+$/, "", line)
+    }
     print line
     exit
   }
