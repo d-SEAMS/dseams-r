@@ -24,7 +24,7 @@ def main():
     updates = {
         "DESCRIPTION": [(rf"^(Version: ){version_pattern}()$", version)],
         "tools/seams-core.ref": [(r"^(SEAMS_CORE_REF=v)[^\n]+()$", version)],
-        "src/Makevars.win": [(rf"(?<=\s)(-DSEAMS_LANG_VERSION='\\\"){version_pattern}(\\\"')", version)],
+        "src/Makevars.win": [(rf"""(?<=\s)(-DSEAMS_LANG_VERSION='"){version_pattern}("')""", version)],
         "CITATION.cff": [
             (rf'^(version: "){version_pattern}(")$', version),
             (r"^(date-released: )[0-9]{4}-[0-9]{2}-[0-9]{2}()$", args.release_date.isoformat()),
