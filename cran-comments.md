@@ -4,8 +4,9 @@ This is a new submission.
 
 The package compiles a copy of the d-SEAMS engine (C++20, in `src/seams`)
 together with the R glue, readcon-core, and patched chemfiles 0.10.4.
-`tools/vendor.sh` makes that copy from the seams-core tag `v2.15.0` when
-the source package is built. The tarball carries the engine, the vendored
+`tools/vendor.sh` makes that copy from the seams-core release named in
+`tools/seams-core.ref` when the source package is built. The tarball
+carries the engine, the vendored
 readcon-core crates, and chemfiles, so installing it does not use the
 network. Building the bundled copy needs GNU make, Cargo, rustc >= 1.88
 (on Windows with the `x86_64-pc-windows-gnu` target, which R's MinGW
@@ -29,104 +30,35 @@ the compiled list. `LICENSE.note` states this. DESCRIPTION keeps
 File `LICENSE` names those restricted components. `Authors@R` credits
 Olaf Lenz for `vtfplugin.c` as well as Henri Menke.
 
-## R CMD check results for 2.15.0
+## Checks of the 2.16.0 submission tarball
 
-`R CMD check --as-cran --no-manual` ran on Ubuntu 24.04.5 LTS with
-pixi R 4.5.3 (conda-forge, compiled by gcc 14.4.0), with qpdf 11.9.0
-and checkbashisms on `PATH`. The CRAN incoming checks were on.
-`_R_CHECK_FORCE_SUGGESTS_=true` and
-`_R_CHECK_COMPILATION_FLAGS_KNOWN_=-march=nocona` were set (the latter
-names the conda-forge toolchain flag). `DSEAMS_ROOT` was a seams-core
-v2.15.0 tree and `DSEAMS_REQUIRE_DATA=1`. `SEAMS_LIBDIR` was unset, so
-the check compiled the bundled engine. The install printed
-`rustc 1.100.1 (20ddd0171 2026-11-25)`,
-`cargo 1.100.1 (3acc79c0c 2026-11-05)` and cmake 3.28.3. R prints curly
-quotes; they are written as ASCII apostrophes below.
+The [source release job](https://github.com/d-SEAMS/dseams-r/actions/runs/47049274265/job/144056774618)
+ran `R CMD check --as-cran --no-manual` on Ubuntu 26.04.1 LTS,
+x86_64, with R 4.6.2 and GCC 15.2.0. The job used the bundled engine
+and Rust 1.100.1. It checked the same source tarball that is attached to
+the [2.16.0 release](https://github.com/d-SEAMS/dseams-r/releases/tag/v2.16.0).
 
-The bundled check, which compiles the engine copy as CRAN does, finished:
-
-```
-Status: 1 NOTE
-```
+```text
+dseams_2.16.0.tar.gz
+SHA-256: 962fcbd78d8d9028406ab76016d1f3fdc5fae885c07cf5a707021363e2a1cb7b
 
 0 errors | 0 warnings | 1 note
 
-```
 * checking CRAN incoming feasibility ... NOTE
-Maintainer: 'Rohit Goswami <rgoswami@ieee.org>'
-
 New submission
+Size of tarball: 10122806 bytes
 
-Size of tarball: 9583382 bytes
+[ FAIL 0 | WARN 0 | SKIP 2 | PASS 981 ]
 ```
 
-Where each note comes from:
-
-- New submission and the size of the tarball: the package. The tarball
-  carries the engine, readcon-core with its vendored crates, and
-  chemfiles with every reader and format it builds, so installing needs
-  no network. No reader, format or licence file is left out to make it
-  smaller. Rebuilds of the same tree on the same toolchain may differ
-  by a few kilobytes, so the size is not fixed.
-
-Installed size was INFO (15.1Mb, libs 14.4Mb) from this toolchain
-(R 4.5.3, rustc 1.100.1, Ubuntu 24.04.5 LTS). Future file timestamps
-were OK and the compilation-flags check was OK.
-
-Without qpdf on `PATH` the same R also reports
-`'qpdf' is needed for checks on size reduction of PDFs` as a WARNING;
-that comes from the host, not the package.
-
-A linked check against a seams-core v2.15.0 build (`SEAMS_LIBDIR`) was
-not re-run for this revision.
-
-The testthat run inside the bundled check printed:
-
-```
-[ FAIL 0 | WARN 0 | SKIP 2 | PASS 917 ]
-```
-
-The two skips are `SEAMS_BIN is not set` (`test-ice.R` line 77) and
-`SEAMS_CPP_ORACLE is not set` (`test-doc-examples.R` line 99): those
-tests compare against the seams-core executable and the C++ oracle of
-the build the package links, and a bundled build links none.
-
-This tree lists `codemeta.json` in `.Rbuildignore`, so the built source
-has no top-level copy and a check of this tree does not report that NOTE.
-The install test parses `tests/testthat/codemeta.json`.
-
-In the Ubuntu bundled check, the cubic-ice test read `mW_cubic.lammpstrj` with SHA-256
+The source archive carries the engine, the reader sources, and the
+vendored Rust crates so the package can build offline. The two test
+skips are comparisons that need the separately built seams executable
+and C++ oracle. The bundled package check exercised the cubic-ice
+trajectory with the expected SHA-256
 `66d854880bb9431abc9eb25d68b0622d94a0160dd03e1ac7d636343d9830485d`.
-That 1.4 MB file is not in the package. With no copy in
-`$DSEAMS_ROOT/input/traj` or `DSEAMS_INPUT_CACHE` and no
-`$DSEAMS_ROOT/input/fetch.py`, the test downloads the pinned copy, and
-on CRAN it skips instead with:
-
-```
-Reason: mW_cubic.lammpstrj is not in DSEAMS_ROOT/input/traj or DSEAMS_INPUT_CACHE and network tests do not run on CRAN
-```
-
-Run against the installed package in a network namespace with no
-network, the test skipped with that reason when `NOT_CRAN` was unset,
-skipped with `... and huggingface.co is not reachable` when
-`NOT_CRAN=true`, and failed with `cannot open URL` when
-`DSEAMS_REQUIRE_DATA=1`.
-
-The R-CMD-check workflow runs on pushes and pull requests to `main`,
-`develop`, and `release/**`, on Ubuntu (R release and devel), macOS,
-and Windows, with `--no-manual` and `--as-cran`. The Linux jobs
-install binutils and qpdf. The macOS job installs Homebrew llvm and
-qpdf and puts `llvm-objcopy` on `PATH`. Those jobs then run
-`tools/check-reader-symbols.sh`, which fails if objcopy, nm, ar, or
-the C compiler is missing. Every job that runs the tests sets
-`DSEAMS_REQUIRE_DATA=1` and `DSEAMS_INPUTS_LOG`, and afterwards
-`tools/check-test-inputs.R` fails unless testthat reported no failures,
-the cubic-ice test read `mW_cubic.lammpstrj` with its pinned SHA-256,
-and no test skipped for want of it. A `v*` tag on d-SEAMS/dseams-r runs
-`.github/workflows/release.yml`, which runs
-`R CMD check --as-cran --no-manual` and exits if the `Status:` line
-contains `ERROR` or `WARNING`. Those workflow runs are not results
-recorded here.
+CI supplies that trajectory from the engine checkout. A CRAN run
+without the optional trajectory skips the data-dependent comparison.
 
 There are no reverse dependencies because this is a new submission. The
 examples and tests run with at most two threads when
