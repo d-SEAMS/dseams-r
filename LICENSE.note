@@ -74,8 +74,8 @@ readcon-core 0.16.2 (src/readcon-core)
 Rust crates in src/readcon-core/vendor (paths relative to
 src/readcon-core), pinned by tools/readcon-Cargo.lock:
 
-linkcell 0.6.0
-minimage 0.2.3
+linkcell 0.8.0
+minimage 0.3.0
   Licence: MIT
   Text: vendor/linkcell/LICENSE and vendor/minimage/LICENSE
 
@@ -106,6 +106,10 @@ autocfg 1.5.1
   License: Apache-2.0 OR MIT
   Text: vendor/autocfg/LICENSE-APACHE, vendor/autocfg/LICENSE-MIT
 
+capnp 0.21.7
+  License: MIT
+  Text: vendor/capnp/LICENSE
+
 cfg-if 1.0.5
   License: MIT OR Apache-2.0
   Text: vendor/cfg-if/LICENSE-APACHE, vendor/cfg-if/LICENSE-MIT
@@ -122,6 +126,10 @@ dlpk 0.1.5
   License: MIT OR Apache-2.0
   Text: vendor/dlpk/LICENSE-APACHE, vendor/dlpk/LICENSE-MIT
   LICENSE-MIT: Copyright 2025 dlpk developers
+
+embedded-io 0.6.1
+  License: MIT OR Apache-2.0
+  Text: vendor/embedded-io/LICENSE-APACHE, vendor/embedded-io/LICENSE-MIT
 
 fast-float2 0.2.4
   License: MIT OR Apache-2.0

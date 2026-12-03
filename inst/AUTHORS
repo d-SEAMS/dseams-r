@@ -7,11 +7,12 @@ LICENSE.note gives the licence of every part and where its text is in
 the source package.
 
 
-1. d-SEAMS engine (src/seams), seams-core 2.15.0
+1. d-SEAMS engine (src/seams)
 
   Authors: the d-SEAMS core team
   License: MIT
   Source: https://github.com/d-SEAMS/seams-core
+  Revision: tools/seams-core.ref
   include/iralib_interf.h, the C API header of Iterative Rotations and
     Assignments (IRA/SOFI): Miha Gunde and contributors; Apache-2.0
     (https://github.com/mammasmias/IterativeRotationsAssignments)
@@ -26,8 +27,8 @@ the source package.
 
 3. Rust crates vendored in src/readcon-core/vendor
 
-linkcell 0.6.0
-minimage 0.2.3
+linkcell 0.8.0
+minimage 0.3.0
   Copyright: Rohit Goswami
   Sources: https://github.com/d-SEAMS/linkcell and https://github.com/lode-org/minimage
 
@@ -74,6 +75,12 @@ autocfg 1.5.1
   License: Apache-2.0 OR MIT
   Source: https://github.com/cuviper/autocfg
 
+capnp 0.21.7
+  Author: David Renshaw
+  Copyright: Sandstorm Development Group, Inc. and contributors (LICENSE)
+  License: MIT
+  Source: https://github.com/capnproto/capnproto-rust
+
 cfg-if 1.0.5
   Authors: Alex Crichton
   License: MIT OR Apache-2.0
@@ -94,6 +101,11 @@ dlpk 0.1.5
   Copyright: the dlpk developers (LICENSE-MIT)
   License: MIT OR Apache-2.0
   Source: https://github.com/metatensor/dlpk
+
+embedded-io 0.6.1
+  Copyright: the embedded-io authors (LICENSE-MIT)
+  License: MIT OR Apache-2.0
+  Source: https://github.com/rust-embedded/embedded-hal
 
 fast-float2 0.2.4
   Authors: Ivan Smirnov, Alex Huszagh
