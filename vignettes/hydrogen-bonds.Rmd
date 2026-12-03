@@ -1,0 +1,54 @@
+---
+title: "Count hydrogen bonds in one water frame"
+output: rmarkdown::html_vignette
+bibliography: references.bib
+vignette: >
+  %\VignetteIndexEntry{Count hydrogen bonds in one water frame}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+Use `dseams` [@goswamiDSEAMSDeferredStructural2020] to count water pairs
+that meet the hydrogen-bond geometry in one saved frame. The packaged
+`exampleTraj.lammpstrj` file contains 250 TIP4P waters with oxygen sites
+of LAMMPS type 2 and hydrogen sites of type 1. Its coordinates are in
+angstroms.
+
+## Keep the hydrogen positions
+
+Load the frame into a `dseams_system` with `type = -1L` to preserve
+both species and their molecule IDs. Give `seams_hbonds()` the two
+type IDs so it can identify the oxygen and hydrogen coordinates.
+
+```{r}
+library(dseams)
+dseams_threads(1L)
+
+path <- dseams_example("exampleTraj.lammpstrj")
+water <- seams_system_new()
+seams_system_read(water, path, frame = 1L, type = -1L)
+bonds <- seams_hbonds(water, oxygen_type = 2L, hydrogen_type = 1L)
+bonds
+```
+
+This frame gives 460 bonded pairs. The default cutoffs are 3.5 Å
+between oxygens, 2.42 Å between the hydrogen and acceptor, and 30°
+for the angle at the acceptor. Each bonded oxygen pair counts once.
+
+## Check what an oxygen-only read measures
+
+Read the same frame with `type = 2L`. The system contains only oxygen
+coordinates, so the same calculation returns zero. Check the saved
+atom types before interpreting a zero count in another file.
+
+```{r}
+oxygen <- seams_system_new()
+seams_system_read(oxygen, path, frame = 1L, type = 2L)
+seams_hbonds(oxygen, oxygen_type = 2L, hydrogen_type = 1L)
+```
+
+Use the same type IDs and cutoffs when comparing counts across frames.
+To measure lifetimes, use the [Python hydrogen-bond tutorial](https://python.dseams.info/tutorials/hydrogen-bonds.html)
+to follow the identities of pairs through a trajectory.
+
+## References

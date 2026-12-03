@@ -122,6 +122,9 @@ signature_cages(frame, "512")
 cages(frame)
 ```
 
+To count hydrogen-bonded pairs in the same dump, follow the
+[hydrogen-bond tutorial](hydrogen-bonds.html) and retain the hydrogen sites.
+
 ## Rotation between two frames
 
 `jump_tau90()` returns the time step `dt` when any water's H-H vector
