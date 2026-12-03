@@ -77,7 +77,8 @@ autocfg 1.5.1
 
 capnp 0.21.7
   Author: David Renshaw
-  Copyright: Sandstorm Development Group, Inc. and contributors (LICENSE)
+  Copyright: Sandstorm Development Group, Inc. and contributors (LICENSE
+    and source headers), and David Renshaw and contributors (source headers)
   License: MIT
   Source: https://github.com/capnproto/capnproto-rust
 
