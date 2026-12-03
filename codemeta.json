@@ -161,6 +161,11 @@
     {
       "@type": "Person",
       "givenName": "David",
+      "familyName": "Renshaw"
+    },
+    {
+      "@type": "Person",
+      "givenName": "David",
       "familyName": "van der Spoel"
     },
     {
@@ -298,6 +303,10 @@
       "@type": "Person",
       "givenName": "Rene",
       "familyName": "Rivera"
+    },
+    {
+      "@type": "Organization",
+      "name": "Sandstorm Development Group, Inc."
     },
     {
       "@type": "Organization",

@@ -6,6 +6,7 @@ src/seams/seams_lang.cpp
 inst/extdata/ice1h.lammpstrj
 src/readcon-core/Cargo.toml
 src/readcon-core/Cargo.lock
+src/readcon-core/vendor/dlpk/
 src/readcon-core/vendor/linkcell/src/error.cpp
 src/chemfiles/CMakeLists.txt
 src/chemfiles/src/Trajectory.cpp
