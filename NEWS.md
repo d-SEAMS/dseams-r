@@ -1,4 +1,13 @@
+
+
 <!-- towncrier release notes start -->
+
+# dseams 2.16.0 (2026-12-02)
+
+## Changed
+
+- Build the source package with the matching libseams engine, including the periodic Voronoi implementation.
+
 
 # dseams 2.15.0 (2026-11-30)
 
