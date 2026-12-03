@@ -52,6 +52,20 @@ def main():
                 parser.error(f"{filename}: expected one match for {pattern}, got {count}")
         rendered[path] = text
 
+    draft_path = root / "docs" / "ropensci-submission.md"
+    draft = draft_path.read_text(encoding="utf-8")
+    description = rendered[root / "DESCRIPTION"]
+    fence = r"(Paste the full DESCRIPTION file inside a code block below:\n\n```\n).*?(\n```)"
+    draft, count = re.subn(
+        fence,
+        lambda match: match[1] + description.removesuffix("\n") + match[2],
+        draft,
+        flags=re.DOTALL,
+    )
+    if count != 1:
+        parser.error(f"{draft_path.relative_to(root)}: expected one DESCRIPTION fence, got {count}")
+    rendered[draft_path] = draft
+
     for path, text in rendered.items():
         path.write_text(text, encoding="utf-8")
 

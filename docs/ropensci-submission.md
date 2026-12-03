@@ -46,7 +46,7 @@ Language: <!--language-->en<!--end-language-->
 Package: dseams
 Type: Package
 Title: Ice Classification and Ring Statistics for Molecular Simulations
-Version: 2.15.0
+Version: 2.16.0
 Date: 2026-11-29
 Authors@R: c(
     person("Rohit", "Goswami", email = "rgoswami@ieee.org",
@@ -99,6 +99,8 @@ Authors@R: c(
     person("Dan", "Burkert", role = "cph",
            comment = "copyright holder named by the vendored sources"),
     person("Daniel", "Frey", role = "cph",
+           comment = "copyright holder named by the vendored sources"),
+    person("David", "Renshaw", role = "cph",
            comment = "copyright holder named by the vendored sources"),
     person("David", "van der Spoel", role = "cph",
            comment = "copyright holder named by the vendored sources"),
@@ -159,6 +161,8 @@ Authors@R: c(
     person("Remotion (Igor Schulz)", role = "cph",
            comment = "copyright holder named by the vendored sources"),
     person("Rene", "Rivera", role = "cph",
+           comment = "copyright holder named by the vendored sources"),
+    person("Sandstorm Development Group, Inc.", role = "cph",
            comment = "copyright holder named by the vendored sources"),
     person("SciPy Developers", role = "cph",
            comment = "copyright holder named by the vendored sources"),
