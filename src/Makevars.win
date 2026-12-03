@@ -2,6 +2,7 @@ CXX_STD = CXX20
 
 PKG_CPPFLAGS = -I. -Iseams -Iseams/include -Ireadcon-core/include -Ireadcon-core/vendor/linkcell/include -Ichemfiles-install/include -DSEAMS_STATIC -DSEAMS_EH_STATIC -DSEAMS_HAS_LINKCELL=1 -DSEAMS_LANG_VERSION='"2.16.0"' -DSEAMS_HAS_OPENMP=1 -DSEAMS_HAS_READCON=1 -DSEAMS_HAS_CHEMFILES=1 -DSEAMS_CHEMFILES_PATCHED=1
 PKG_CXXFLAGS = $(SHLIB_OPENMP_CXXFLAGS)
+PKG_CPPFLAGS += -DLINKCELL_EH_STATIC
 PKG_LIBS = $(SHLIB_OPENMP_CXXFLAGS) $(READER_DEPS) -lsqlite3 -lws2_32 -luserenv -lbcrypt -lntdll -ldbghelp -lsynchronization -lpthread
 
 # The chemfiles recipe creates chemfiles-build.XXXXXX under src for this
@@ -76,7 +77,7 @@ SEAMS_OBJECTS = \
   seams/water_select.o \
   seams/ylm_cartesian.o
 
-OBJECTS = cpp11.o dseams.o dseams_r_io.o seams_call.o $(SEAMS_OBJECTS)
+OBJECTS = cpp11.o dseams.o dseams_r_io.o seams_call.o $(SEAMS_OBJECTS) linkcell_error.o
 
 # This target is first so it stays the default goal. A target earlier
 # than `all` would be what `make` builds, and the shared library would
@@ -99,6 +100,9 @@ reader-stamp: $(READER_DEPS)
 	@touch reader-stamp
 
 $(OBJECTS): reader-stamp
+
+linkcell_error.o: readcon-core/vendor/linkcell/src/error.cpp
+	$(CXX) $(ALL_CPPFLAGS) $(ALL_CXXFLAGS) -c "$<" -o "$@"
 
 # Cargo and CMake run at most two jobs, as CRAN's policy for Rust
 # packages asks. The same policy has Cargo write nothing under the

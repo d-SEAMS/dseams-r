@@ -143,7 +143,8 @@ else
   SEAMS_CPPFLAGS="-I. -Iseams -Iseams/include -Ireadcon-core/include -Ireadcon-core/vendor/linkcell/include -Ichemfiles-install/include -DSEAMS_STATIC -DSEAMS_EH_STATIC -DSEAMS_HAS_LINKCELL=1 -DSEAMS_HAS_READCON=1 -DSEAMS_HAS_CHEMFILES=1 -DSEAMS_CHEMFILES_PATCHED=1 -DSEAMS_LANG_VERSION='\"${version}\"'"
   SEAMS_LIBS="readcon-core/target/release/libreadcon_core.a chemfiles-install/lib/libchemfiles.a ${reader_syslibs}"
   READER_DEPS="readcon-core/target/release/libreadcon_core.a chemfiles-install/lib/libchemfiles.a"
-  ENGINE_OBJECTS='$(SEAMS_OBJECTS)'
+  SEAMS_CPPFLAGS="${SEAMS_CPPFLAGS} -DLINKCELL_EH_STATIC"
+  ENGINE_OBJECTS='$(SEAMS_OBJECTS) linkcell_error.o'
   # An empty SHLIB_OPENMP_CXXFLAGS (Apple clang, for one) builds the
   # engine loops single-threaded.
   openmp=$(sed -n 's/^SHLIB_OPENMP_CXXFLAGS[[:space:]]*=[[:space:]]*//p' \

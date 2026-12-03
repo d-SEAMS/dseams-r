@@ -95,6 +95,9 @@ reader-stamp: $(READER_DEPS)
 
 $(OBJECTS): reader-stamp
 
+linkcell_error.o: readcon-core/vendor/linkcell/src/error.cpp
+	$(CXX) $(ALL_CPPFLAGS) $(ALL_CXXFLAGS) -c "$<" -o "$@"
+
 # Cargo and CMake run at most two jobs, as CRAN's policy for Rust
 # packages asks. The same policy has Cargo write nothing under the
 # user's home, so CARGO_HOME is a directory inside the package.

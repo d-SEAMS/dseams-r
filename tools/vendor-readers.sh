@@ -168,8 +168,9 @@ if [ ! -f "$dest/vendor/dlpk/.cargo-checksum.json" ]; then
   echo "vendor-readers.sh: cargo vendor did not write readcon-core checksums" >&2
   exit 1
 fi
-if [ ! -f "$dest/vendor/linkcell/include/linkcell.hpp" ]; then
-  echo "vendor-readers.sh: cargo vendor did not write the Linkcell headers" >&2
+if [ ! -f "$dest/vendor/linkcell/include/linkcell.hpp" ] ||
+   [ ! -f "$dest/vendor/linkcell/src/error.cpp" ]; then
+  echo "vendor-readers.sh: cargo vendor did not write the LinkCell C++ sources" >&2
   exit 1
 fi
 # Cargo looks up .cargo-checksum.json. That name is a hidden file, which
