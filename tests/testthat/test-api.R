@@ -106,9 +106,9 @@ test_that("the engine version is the package version", {
   )
 })
 
-# DESCRIPTION, src/Makevars.win and tools/seams-core.ref require 2.15.0.
+# The release hook synchronizes this expectation with tools/seams-core.ref.
 test_that("the engine version is the pinned seams-core version", {
-  expect_identical(dseams_version(), "2.15.0")
+  expect_identical(dseams_version(), "2.16.0")
 })
 
 test_that(".onLoad honours the thread option and the core limit", {

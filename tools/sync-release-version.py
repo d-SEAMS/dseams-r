@@ -31,6 +31,9 @@ def main():
         ],
         "codemeta.json": codemeta_fields,
         "tests/testthat/codemeta.json": codemeta_fields,
+        "tests/testthat/test-api.R": [
+            (rf'^(  expect_identical\(dseams_version\(\), "){version_pattern}("\))$', version),
+        ],
         "pixi.toml": [(rf'^(version = "){version_pattern}(")$', version)],
     }
 
