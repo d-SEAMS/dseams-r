@@ -1,0 +1,87 @@
+---
+title: "Measure neighbour shells and axial density"
+output: rmarkdown::html_vignette
+bibliography: references.bib
+vignette: >
+  %\VignetteIndexEntry{Measure neighbour shells and axial density}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+Use `dseams` [@goswamiDSEAMSDeferredStructural2020] to locate the first
+neighbour shell in ice Ih and check how the same oxygens are distributed
+along the cell. The packaged `ice1h.lammpstrj` frame contains 128 sites
+with coordinates in angstroms.
+
+## Locate the first shell
+
+Load the oxygen sites of LAMMPS type 1. The radial distribution function
+`g` compares the number of oxygen pairs in each distance shell with the
+number expected for uniformly distributed sites in the same volume.
+`r` gives the bin centres. Plot the RDF and mark 3.5 angstroms, beyond
+the first peak and before the second shell in this frame.
+
+```{r radial-distribution, fig.alt = "Oxygen RDF with a first peak near 2.8 angstroms and a cutoff marker at 3.5 angstroms"}
+library(dseams)
+dseams_threads(1L)
+
+ice <- seams_system_new()
+seams_system_read(ice, dseams_example("ice1h.lammpstrj"), frame = 1L,
+                  type = 1L)
+
+radius <- 5
+bins <- 50L
+first_shell <- 3.5
+radial <- seams_rdf(ice, rmax = radius, bins = bins)
+plot(radial$r, radial$g, type = "l", xlab = "Distance (angstrom)",
+     ylab = "Oxygen g(r)")
+abline(v = first_shell, lty = 2)
+```
+
+## Read the coordination at the same bin edge
+
+The running coordination includes each whole shell through the outer
+edge of the bin. With 50 bins covering 5 angstroms, 3.5 angstroms is
+the outer edge of bin 35. The direct call uses 35 bins up to that edge,
+so both integrations use bins 0.1 angstrom wide.
+
+```{r first-shell}
+edges <- seq(0, radius, length.out = bins + 1L)[-1L]
+first_bin <- which.min(abs(edges - first_shell))
+running <- seams_running_cn(ice, rmax = radius, bins = bins)
+direct <- seams_coordination(ice, rmax = first_shell, bins = first_bin)
+stopifnot(isTRUE(all.equal(edges[first_bin], first_shell)),
+          isTRUE(all.equal(as.numeric(running[first_bin]), direct)))
+cat(sprintf("First-shell coordination: %.1f\n", direct))
+```
+
+The frame has about four oxygen neighbours per site in the first shell.
+Use the edge between the relevant peaks of your own RDF when choosing
+the cutoff for a different material.
+
+## Measure the density along the cell
+
+`seams_density_axis()` counts sites in equal-volume slabs. Axes are
+numbered 0, 1, and 2, so `axis = 2L` bins along the third cell axis.
+The returned values are number densities in sites per cubic angstrom.
+Use the slab centres in fractional cell coordinates on the horizontal
+axis. Multiplying each density by the slab volume and summing recovers
+the number of oxygen sites.
+
+```{r slab-density, fig.alt = "Oxygen number density along the third cell axis in eight slabs"}
+slabs <- 8L
+density <- seams_density_axis(ice, type = 1L, bins = slabs, axis = 2L)
+centres <- (seq_len(slabs) - 0.5) / slabs
+oxygen_count <- sum(density) * radial$volume / slabs
+stopifnot(isTRUE(all.equal(oxygen_count, as.numeric(seams_system_count(ice)))))
+cat(sprintf("Oxygens recovered from the profile: %.0f\n", oxygen_count))
+plot(centres, density, type = "b", xlab = "Fractional position along c",
+     ylab = "Oxygens per cubic angstrom")
+```
+
+The density profile recovers 128 oxygen sites. Each slab in this frame
+has about 0.0308 oxygens per cubic angstrom. Increase the number of
+slabs to resolve finer structure and compare profiles at the same slab
+width across frames.
+
+## References
