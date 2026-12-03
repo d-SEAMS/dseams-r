@@ -2,6 +2,19 @@
 
 <!-- towncrier release notes start -->
 
+# dseams 2.16.1 (2026-12-03)
+
+
+### Added
+
+- Add a runnable R vignette that counts hydrogen-bonded water pairs and shows why the frame needs hydrogen coordinates.
+- Add an R tutorial that plots the oxygen RDF and axial density and checks the first-shell coordination against the running curve.
+
+### Fixed
+
+- Link the LinkCell exception implementation into the bundled library.
+
+
 # dseams 2.16.0 (2026-12-02)
 
 ## Changed
