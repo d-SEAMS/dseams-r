@@ -28,7 +28,7 @@ zstd = []
 [dependencies]
 dlpk = { version = "0.1.5", features = ["ndarray", "half"] }
 half = "1.8"
-linkcell = "=0.6.0"
+linkcell = "=0.8.0"
 ndarray = "0.17"
 fast-float2 = "0.2"
 flate2 = "1"
