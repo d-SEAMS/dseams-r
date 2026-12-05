@@ -28,7 +28,7 @@ To link an existing engine of the same version instead of compiling the
 bundled copy:
 
 ```bash
-# seams and seams-lang are installed as pkg-config modules
+# seams, seams-lang and readcon-core are installed
 DSEAMS_SYSTEM_ENGINE=1 R CMD INSTALL .
 
 # libseams and libseams_lang are in a seams-core build tree
@@ -40,10 +40,15 @@ DSEAMS_ROOT=/path/to/seams-core \
 `SEAMS_LIBDIR` names the directory containing `libseams_lang`.
 `DSEAMS_ROOT` supplies both headers and the default location of `libseams`.
 `SEAMS_INCLUDE`, `SEAMS_H_DIR`, and `SEAMS_SO_DIR` override those locations.
-Use `--preclean` when changing between bundled and linked builds so R does not
-reuse objects compiled for the other mode.
+The linked build also links the public readcon frame counter for CON and
+convel files. Configure finds `libreadcon_core` beside the installed engine,
+in its Meson build tree, or via pkg-config. Set `SEAMS_READCON_LIBDIR` when
+the reader library is in another directory. Use `--preclean` when changing
+between bundled and linked builds so R does not reuse objects compiled for
+the other mode.
 
-A linked engine reads only the formats its build enabled. The bundled copy
+A linked engine requires readcon and reads the other formats its build
+enabled. The bundled copy
 always compiles the chemfiles readers (with the VMD molfile plugins) and the
 readcon `.con` readers. seams-core turns both on only when their dependencies
 are found (`with_chemfiles` and `with_readcon` default to `auto`), so build

@@ -1,20 +1,15 @@
 /* Copyright (c) d-SEAMS developers */
 /* .Call shim over include/seams.h. No C++ and no engine headers. */
 
-#ifndef _GNU_SOURCE
-#define _GNU_SOURCE
-#endif
 #include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
-#ifndef SEAMS_STATIC
-#include <dlfcn.h>
-#endif
 
 #include <R.h>
 #include <Rinternals.h>
 
 #include "seams.h"
+#include "readcon-core.h"
 
 static seams_system *sys_of(SEXP ext) {
   if (TYPEOF(ext) != EXTPTRSXP) {
@@ -47,82 +42,6 @@ static void copy_error(const void *handle, char *saved, size_t cap) {
 
 static SEXP real_n(R_xlen_t n) { return allocVector(REALSXP, n); }
 
-const char *dseams_count_con_frames(const char *path, int *frames) {
-  size_t count = 0;
-#ifdef SEAMS_STATIC
-  const seams_status status = seams_path_nframes(path, &count);
-#else
-  // The language library exports the same name with a different signature.
-  // Resolve the frame counter from the library that owns the stable C API.
-  Dl_info info;
-  if (!dladdr((const void *)seams_system_create, &info) || !info.dli_fname) {
-    return "cannot locate the d-SEAMS C API library";
-  }
-  void *library = dlopen(info.dli_fname, RTLD_LAZY | RTLD_LOCAL);
-  if (!library) {
-    return "cannot open the d-SEAMS C API library";
-  }
-  typedef seams_status (*count_fn)(const char *, size_t *);
-  count_fn count_frames = (count_fn)dlsym(library, "seams_path_nframes");
-  if (!count_frames) {
-    dlclose(library);
-    return "the d-SEAMS C API library has no frame counter";
-  }
-  const seams_status status = count_frames(path, &count);
-  dlclose(library);
-#endif
-  if (status != SEAMS_OK) {
-    return seams_last_error_message();
-  }
-  if (count > INT_MAX) {
-    return "frame count exceeds the R integer range";
-  }
-  *frames = (int)count;
-  return NULL;
-}
-
-#ifdef SEAMS_STATIC
-/* readcon-core counts .con and .convel. The engine counter accepts con. */
-extern uintptr_t rkr_count_frames(const char *filename_c);
-#endif
-
-const char *dseams_count_convel_frames(const char *path, int *frames) {
-  uintptr_t count;
-#ifdef SEAMS_STATIC
-  count = rkr_count_frames(path);
-#else
-  /* libseams does not export this symbol. It is in libreadcon_core, which
-   * libseams needs, and dlsym on that library searches its dependencies. */
-  Dl_info info;
-  if (!dladdr((const void *)seams_system_create, &info) || !info.dli_fname) {
-    return "cannot locate the d-SEAMS C API library";
-  }
-  void *library = dlopen(info.dli_fname, RTLD_LAZY | RTLD_LOCAL);
-  if (!library) {
-    return "cannot open the d-SEAMS C API library";
-  }
-  typedef uintptr_t (*count_fn)(const char *);
-  count_fn count_frames = (count_fn)dlsym(library, "rkr_count_frames");
-  if (!count_frames) {
-    dlclose(library);
-    return "the linked engine has no readcon frame counter";
-  }
-  count = count_frames(path);
-  dlclose(library);
-#endif
-  if (count == UINTPTR_MAX) {
-    return "unreadable trajectory";
-  }
-  if (count == 0) {
-    return "file has no frames";
-  }
-  if (count > INT_MAX) {
-    return "frame count exceeds the R integer range";
-  }
-  *frames = (int)count;
-  return NULL;
-}
-
 SEXP seams_r_system(void) {
   seams_system *sys = seams_system_create();
   if (sys == NULL) {
@@ -145,50 +64,26 @@ SEXP seams_r_read(SEXP ext, SEXP path, SEXP frame, SEXP type) {
 
 SEXP seams_r_count(SEXP ext) { return ScalarInteger(seams_system_count(sys_of(ext))); }
 
-/* Frame count through the C API. libseams_lang exports seams_path_nframes
- * as a one-argument counter that returns 0 for a readcon file and does
- * not write a count. A direct call from this file binds that symbol when
- * the package is linked against both libraries. dseams_count_con_frames
- * takes the two-argument counter from the library that owns the C API.
- * message receives the engine text and stays valid until the next C API
- * call on this thread. */
-int seams_capi_nframes(const char *path, const char **message) {
-  int frames = 0;
-  const char *err;
+/* CON and convel share the reader's public frame-count ABI. */
+int dseams_readcon_nframes(const char *path, const char **message) {
+  const char *err = NULL;
+  uintptr_t count = 0;
   if (path == NULL) {
-    if (message != NULL) {
-      *message = "path is null";
+    err = "path is null";
+  } else {
+    count = rkr_count_frames(path);
+    if (count == UINTPTR_MAX) {
+      err = "unreadable trajectory";
+    } else if (count == 0) {
+      err = "file has no frames";
+    } else if (count > INT_MAX) {
+      err = "frame count exceeds the R integer range";
     }
-    return -1;
   }
-  err = dseams_count_con_frames(path, &frames);
-  if (err != NULL) {
-    if (message != NULL) {
-      *message = err;
-    }
-    return -1;
+  if (message != NULL) {
+    *message = err;
   }
-  return frames;
-}
-
-/* .convel count. seams_path_nframes accepts the extension con only. */
-int seams_capi_convel_frames(const char *path, const char **message) {
-  int frames = 0;
-  const char *err;
-  if (path == NULL) {
-    if (message != NULL) {
-      *message = "path is null";
-    }
-    return -1;
-  }
-  err = dseams_count_convel_frames(path, &frames);
-  if (err != NULL) {
-    if (message != NULL) {
-      *message = err;
-    }
-    return -1;
-  }
-  return frames;
+  return err == NULL ? (int)count : -1;
 }
 
 SEXP seams_r_threads(SEXP n) {

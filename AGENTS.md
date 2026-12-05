@@ -52,6 +52,11 @@ and the C++ reference `binding_oracle` live in
    modules; their version must equal `Version` in `DESCRIPTION`.
 3. Otherwise compile the bundled copy in `src/seams`.
 
+Linked builds also link `libreadcon_core` directly for CON and convel frame
+counts. Configure searches the engine library directory, its Meson reader
+subproject, and pkg-config. `SEAMS_READCON_LIBDIR` supplies a separate
+reader library directory.
+
 In every mode `src/seams`, `src/readcon-core`, `src/chemfiles`, and
 `inst/extdata` must exist. `configure` and `configure.win` read
 `tools/vendored-sentinels` and run `tools/vendor.sh` when any entry is

@@ -19,6 +19,8 @@
 #                   and SEAMS_SO_DIR that of libseams and seams_version.h.
 #                   With DSEAMS_ROOT set to a seams-core checkout, the
 #                   headers are found under it.
+#   SEAMS_READCON_LIBDIR  directory of libreadcon_core, when separate
+#                   from libseams or its Meson subproject.
 #
 # The example data in inst/extdata come with the copy and are needed in
 # every mode.
@@ -159,8 +161,42 @@ else
   fi
 fi
 
-if [ -n "${link_mode}" ] && [ "$(uname -s)" = Linux ]; then
-  SEAMS_LIBS="${SEAMS_LIBS} -ldl"
+if [ -n "${link_mode}" ]; then
+  # CON and convel call readcon-core directly. Link the same reader as
+  # libseams, whether it is installed beside the engine or built by its
+  # Meson subproject. The vendored C header is part of the source package.
+  if [ "${link_mode}" = pkg-config ]; then
+    reader_base=$libdir
+  else
+    reader_base=$SEAMS_SO_DIR
+  fi
+  reader_libdir=${SEAMS_READCON_LIBDIR:-}
+  has_reader_library() {
+    test -f "$1/libreadcon_core.so" || test -f "$1/libreadcon_core.dylib"
+  }
+  if [ -z "$reader_libdir" ]; then
+    for candidate in "$reader_base" "$(dirname "$reader_base")/subprojects/readcon-core"; do
+      if has_reader_library "$candidate"; then
+        reader_libdir=$candidate
+        break
+      fi
+    done
+  fi
+  if [ -z "$reader_libdir" ]; then
+    PKG_CONFIG=${PKG_CONFIG:-pkg-config}
+    reader_min=$(sed -n 's/^version = "\([^"]*\)"$/\1/p' tools/readcon-Cargo.toml)
+    if command -v "$PKG_CONFIG" > /dev/null 2>&1 \
+      && "$PKG_CONFIG" --exists "readcon-core >= $reader_min"; then
+      reader_libdir=$("$PKG_CONFIG" --variable=libdir readcon-core)
+    fi
+  fi
+  if [ -z "$reader_libdir" ] || ! has_reader_library "$reader_libdir"; then
+    echo "configure: linked engine requires libreadcon_core; set SEAMS_READCON_LIBDIR or install readcon-core" >&2
+    exit 1
+  fi
+  echo "configure: linking readcon-core from $reader_libdir"
+  SEAMS_CPPFLAGS="${SEAMS_CPPFLAGS} -Ireadcon-core/include"
+  SEAMS_LIBS="${SEAMS_LIBS} -L${reader_libdir} -lreadcon_core -Wl,-rpath,${reader_libdir}"
 fi
 
 sed -e "s|@SEAMS_CPPFLAGS@|${SEAMS_CPPFLAGS}|" \
