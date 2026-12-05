@@ -384,6 +384,36 @@ seams_hbond_lifetime_curve <- function(lifetime) {
   as.data.frame(out)
 }
 
+#' Ordinary periodic Voronoi cell geometry
+#'
+#' Tessellate all sites stored on a periodic system. The certified
+#' native construction includes periodic images of each generator.
+#' Geometry is copied into R arrays so it outlives the system.
+#'
+#' @param sys A `dseams_system` containing the selected sites and cell.
+#' @param seed_radius Initial neighbour search radius in angstrom; zero
+#'   estimates it from the site density. The search expands as needed.
+#' @return A list of `volumes` (cubic angstrom) and `surface_areas`
+#'   (square angstrom), zero-based `site_offsets` delimiting face rows,
+#'   `face_areas`, one-based frame indices `neighbours`, an integer
+#'   `shifts` matrix (lattice image triples), zero-based `face_offsets`
+#'   delimiting vertex rows, and a three-column `vertex_offsets` matrix
+#'   of outward-wound Cartesian displacements from the cell's site.
+#' @examples
+#' sys <- seams_system_new()
+#' seams_system_read(sys, dseams_example("ice1h.lammpstrj"))
+#' cells <- seams_voronoi(sys)
+#' length(cells$volumes)
+#' sum(cells$volumes)
+#' @export
+seams_voronoi <- function(sys, seed_radius = 0) {
+  stopifnot(inherits(sys, "dseams_system"), length(seed_radius) == 1L)
+  cells <- .Call(seams_r_voronoi, sys, seed_radius)
+  names(cells) <- c("volumes", "surface_areas", "site_offsets", "face_areas",
+                    "neighbours", "shifts", "face_offsets", "vertex_offsets")
+  cells
+}
+
 #' Number density along one cell axis.
 #'
 #' @param sys A `dseams_system`.

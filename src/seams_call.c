@@ -4,6 +4,7 @@
 #include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 
 #include <R.h>
 #include <Rinternals.h>
@@ -362,6 +363,72 @@ SEXP seams_r_hbond_tcf_curve(SEXP ext) {
     counts[i] = (double)origins[i];
   }
   UNPROTECT(1);
+  return out;
+}
+
+static void voronoi_fin(SEXP ext) {
+  seams_voronoi_destroy((seams_voronoi *)R_ExternalPtrAddr(ext));
+  R_ClearExternalPtr(ext);
+}
+
+SEXP seams_r_voronoi(SEXP ext, SEXP seed) {
+  seams_system *sys = sys_of(ext);
+  SEXP held = PROTECT(R_MakeExternalPtr(NULL, R_NilValue, R_NilValue));
+  R_RegisterCFinalizerEx(held, voronoi_fin, TRUE);
+  seams_voronoi *cells = NULL;
+  const seams_status status = seams_voronoi_find(sys, Rf_asReal(seed), &cells);
+  R_SetExternalPtrAddr(held, cells);
+  if (status != SEAMS_OK) {
+    die(sys);
+  }
+  seams_voronoi_view view;
+  if (seams_voronoi_get_view(cells, &view) != SEAMS_OK) {
+    die(cells);
+  }
+  if (view.n_sites >= INT_MAX || view.n_faces >= INT_MAX ||
+      view.n_vertices > INT_MAX) {
+    error("Voronoi geometry exceeds the R row limit");
+  }
+  SEXP out = PROTECT(allocVector(VECSXP, 8));
+  SET_VECTOR_ELT(out, 0, real_n(view.n_sites));
+  SET_VECTOR_ELT(out, 1, real_n(view.n_sites));
+  SET_VECTOR_ELT(out, 2, allocVector(INTSXP, view.n_sites + 1));
+  SET_VECTOR_ELT(out, 3, real_n(view.n_faces));
+  SET_VECTOR_ELT(out, 4, allocVector(INTSXP, view.n_faces));
+  SET_VECTOR_ELT(out, 5, allocMatrix(INTSXP, (int)view.n_faces, 3));
+  SET_VECTOR_ELT(out, 6, allocVector(INTSXP, view.n_faces + 1));
+  SET_VECTOR_ELT(out, 7, allocMatrix(REALSXP, (int)view.n_vertices, 3));
+  if (view.n_sites) {
+    memcpy(REAL(VECTOR_ELT(out, 0)), view.volumes, view.n_sites * sizeof(double));
+    memcpy(REAL(VECTOR_ELT(out, 1)), view.surface_areas, view.n_sites * sizeof(double));
+  }
+  if (view.n_faces) {
+    memcpy(REAL(VECTOR_ELT(out, 3)), view.face_areas, view.n_faces * sizeof(double));
+  }
+  int *site_offsets = INTEGER(VECTOR_ELT(out, 2));
+  int *neighbours = INTEGER(VECTOR_ELT(out, 4));
+  int *shifts = INTEGER(VECTOR_ELT(out, 5));
+  int *face_offsets = INTEGER(VECTOR_ELT(out, 6));
+  double *vertices = REAL(VECTOR_ELT(out, 7));
+  for (size_t i = 0; i <= view.n_sites; ++i) {
+    site_offsets[i] = (int)view.site_offsets[i];
+  }
+  for (size_t i = 0; i <= view.n_faces; ++i) {
+    face_offsets[i] = (int)view.face_offsets[i];
+  }
+  for (size_t i = 0; i < view.n_faces; ++i) {
+    neighbours[i] = view.neighbours[i] + 1;
+    for (size_t axis = 0; axis < 3; ++axis) {
+      shifts[i + axis * view.n_faces] = view.shifts[3 * i + axis];
+    }
+  }
+  for (size_t i = 0; i < view.n_vertices; ++i) {
+    for (size_t axis = 0; axis < 3; ++axis) {
+      vertices[i + axis * view.n_vertices] = view.vertex_offsets[3 * i + axis];
+    }
+  }
+  voronoi_fin(held);
+  UNPROTECT(2);
   return out;
 }
 

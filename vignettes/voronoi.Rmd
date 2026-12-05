@@ -1,0 +1,86 @@
+---
+title: "Measure periodic Voronoi cells"
+output: rmarkdown::html_vignette
+bibliography: references.bib
+vignette: >
+  %\VignetteIndexEntry{Measure periodic Voronoi cells}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+The Voronoi cell of a generator contains all positions closer to that
+site than to any other. The d-SEAMS engine
+[@goswamiDSEAMSDeferredStructural2020] provides certified ordinary
+periodic cells, including the faces of translated images. VORO++
+[@rycroftVoro2009] describes the reference periodic construction.
+
+## Tessellate a one-site cube
+
+This fixture places one generator in a cubic periodic cell with
+3 Å sides. Its Voronoi volume is 27 Å³, its surface area is 54 Å²,
+and each of the six faces intersects an image of the same generator.
+
+```{r}
+library(dseams)
+dseams_threads(1L)
+path <- tempfile(fileext = ".lammpstrj")
+writeLines(c(
+  "ITEM: TIMESTEP", "0", "ITEM: NUMBER OF ATOMS", "1",
+  "ITEM: BOX BOUNDS pp pp pp", "0 3", "0 3", "0 3",
+  "ITEM: ATOMS id type x y z", "17 1 1.0 1.0 1.0"
+), path)
+sys <- seams_system_new()
+seams_system_read(sys, path)
+cells <- seams_voronoi(sys)
+unlink(path)
+
+cells$volumes
+cells$surface_areas
+cbind(cells$neighbours, cells$shifts)
+```
+
+```{r cell-figure, echo=FALSE, fig.alt="One-site cubic Voronoi cell with six translated neighbouring generators"}
+knitr::include_graphics("figures/voronoi-one-site.svg")
+```
+
+The returned `neighbours` are one-based frame indices. The lattice
+image triples in `shifts` distinguish translated copies of a site.
+Each cell's faces are delimited by two zero-based `site_offsets`.
+Each face's vertices are delimited by two zero-based `face_offsets`.
+
+For the first face of the first site, extract its area and vertices:
+
+```{r}
+first_face <- cells$site_offsets[1] + 1L
+cells$face_areas[first_face]
+vertices <- seq.int(cells$face_offsets[first_face] + 1L,
+                    cells$face_offsets[first_face + 1L])
+cells$vertex_offsets[vertices, , drop = FALSE]
+```
+
+These Cartesian vertex displacements are relative to the generator,
+not absolute coordinates.
+
+## Measure a water structure
+
+Tessellate the oxygen generators of the included ice Ih frame.
+The cell-volume distribution describes the packing of these selected
+sites; its sum is the periodic box volume.
+
+```{r}
+ice <- seams_system_new()
+seams_system_read(ice, dseams_example("ice1h.lammpstrj"), type = 1L)
+cells <- seams_voronoi(ice)
+sum(cells$volumes)
+mean(cells$volumes)
+plot(seq_along(cells$volumes), cells$volumes, pch = 19,
+     xlab = "Oxygen site", ylab = "Voronoi volume (angstrom cubed)")
+```
+
+For water in a pore, an oxygen-only tessellation can extend through a
+framework wall. Include framework sites before tessellating if they
+should bound the water cells; then select the water rows from the
+result. The inverse cell volume is a local packing measure, not a
+thermodynamic phase label.
+
+## References

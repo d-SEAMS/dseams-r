@@ -167,6 +167,7 @@ extern SEXP seams_r_steinhardt(SEXP, SEXP, SEXP, SEXP);
 extern SEXP seams_r_system(void);
 extern SEXP seams_r_threads(SEXP);
 extern SEXP seams_r_vertices(SEXP, SEXP, SEXP, SEXP);
+extern SEXP seams_r_voronoi(SEXP, SEXP);
 
 static const R_CallMethodDef CallEntries[] = {
     {"_dseams_cages_",            (DL_FUNC) &_dseams_cages_,            5},
@@ -200,6 +201,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"seams_r_hbond_tcf_new",     (DL_FUNC) &seams_r_hbond_tcf_new,     4},
     {"seams_r_hbond_tcf_push",    (DL_FUNC) &seams_r_hbond_tcf_push,    3},
     {"seams_r_hbond_tcf_curve",   (DL_FUNC) &seams_r_hbond_tcf_curve,   1},
+    {"seams_r_voronoi",           (DL_FUNC) &seams_r_voronoi,           2},
     {"seams_r_knn",               (DL_FUNC) &seams_r_knn,               4},
     {"seams_r_monolayer",         (DL_FUNC) &seams_r_monolayer,         4},
     {"seams_r_pairs",             (DL_FUNC) &seams_r_pairs,             2},
