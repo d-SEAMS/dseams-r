@@ -2,6 +2,13 @@
 
 <!-- towncrier release notes start -->
 
+# dseams 2.16.2 (2026-12-05)
+
+## Changed
+
+- Build against d-SEAMS 2.16.2, including the lower-memory dense ring census and summed smooth ring counts.
+
+
 # dseams 2.16.1 (2026-12-03)
 
 
