@@ -99,7 +99,11 @@ fi
 # The engine wraps readcon-core 0.16.2 or newer. tools/readcon-Cargo.toml
 # replaces this tree's manifest and always records 0.16.2, so the version
 # is read here, from the tree's own Cargo.toml. The wrap revision and
-# READCON_SRC both reach this check.
+# READCON_SRC both reach this check. A pre-release of 0.16.2, such as
+# 0.16.2-rc1, is older than that release. A numeric coercion of the whole
+# field would accept it, because awk turns "2-rc1" into 2. A trailing
+# TOML comment and single quotes are not part of the version. Leaving
+# them in the field makes a 0.16.2 release fail the numeric check.
 if [ ! -f "$readcon_src/Cargo.toml" ]; then
   echo "vendor-readers.sh: $readcon_src Cargo.toml has no package version" >&2
   exit 1
@@ -113,7 +117,18 @@ readcon_ver=$(awk '
   in_pkg && line ~ /^\[/ { exit }
   in_pkg && line ~ /^version[[:space:]]*=/ {
     sub(/^version[[:space:]]*=[[:space:]]*/, "", line)
-    gsub(/["[:space:]]/, "", line)
+    q = substr(line, 1, 1)
+    if (q == "\"" || q == "\047") {
+      rest = substr(line, 2)
+      end = index(rest, q)
+      if (end < 1) {
+        exit
+      }
+      line = substr(rest, 1, end - 1)
+    } else {
+      sub(/[[:space:]]*#.*$/, "", line)
+      sub(/[[:space:]]+$/, "", line)
+    }
     print line
     exit
   }
@@ -123,14 +138,26 @@ if [ -z "$readcon_ver" ]; then
   exit 1
 fi
 readcon_ok=$(awk -v have="$readcon_ver" 'BEGIN {
+  plus = index(have, "+")
+  if (plus > 0) have = substr(have, 1, plus - 1)
+  pre = 0
+  hyphen = index(have, "-")
+  if (hyphen > 0) {
+    if (hyphen == length(have)) { print 0; exit }
+    have = substr(have, 1, hyphen - 1)
+    pre = 1
+  }
+  if (have !~ /^[0-9]+(\.[0-9]+)*$/) { print 0; exit }
   split(have, A, ".")
   split("0.16.2", B, ".")
   for (i = 1; i <= 3; i++) {
     ai = A[i] + 0
     bi = B[i] + 0
+    if (A[i] == "") ai = 0
     if (ai > bi) { print 1; exit }
     if (ai < bi) { print 0; exit }
   }
+  if (pre) { print 0; exit }
   print 1
 }')
 if [ "$readcon_ok" != 1 ]; then
