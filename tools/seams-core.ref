@@ -2,4 +2,4 @@
 # tools/fetch-engine.R and the R-CMD-check workflow read these two lines.
 # A release uses the annotated tag matching DESCRIPTION.
 SEAMS_CORE_REPO=d-SEAMS/seams-core
-SEAMS_CORE_REF=v2.16.2
+SEAMS_CORE_REF=v2.16.3

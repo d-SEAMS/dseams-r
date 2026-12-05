@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite the d-SEAMS article in preferred-citation."
 title: "dseams: Ice Classification and Ring Statistics for Molecular Simulations"
 type: software
-version: "2.16.2"
+version: "2.16.3"
 date-released: 2026-12-05
 license: MIT
 repository-code: "https://github.com/d-SEAMS/dseams-r"

@@ -2,6 +2,24 @@
 
 <!-- towncrier release notes start -->
 
+# dseams 2.16.3 (2026-12-05)
+
+## Added
+
+- Expose directed donor-hydrogen-acceptor geometry with stable atom IDs and
+  streaming intermittent and continuous hydrogen-bond lifetime curves through
+  the native R interface.
+
+## Fixed
+
+- Accept quoted readcon release versions with TOML comments and reject versions
+  older than the required release, including its prereleases.
+- Exercise absolute and drive-relative Windows paths in the bundled-reader
+  portability checks without hiding the shell from PATH.
+- Link the public readcon frame counter directly for CON and convel trajectories
+  instead of resolving symbols across the engine's shared libraries at runtime.
+
+
 # dseams 2.16.2 (2026-12-05)
 
 ## Changed
