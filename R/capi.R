@@ -277,6 +277,113 @@ seams_hbonds <- function(sys, cutoff = 3.5, oxygen_type = 1L,
         as.integer(hydrogen_type), dist, angle)
 }
 
+.hbond_integer <- function(x, name) {
+  if (!is.numeric(x) || anyNA(x) || any(!is.finite(x)) ||
+      any(x != trunc(x)) || any(abs(x) > .Machine$integer.max)) {
+    stop(name, " must contain finite integers in the R integer range",
+         call. = FALSE)
+  }
+  as.integer(x)
+}
+
+#' Directed hydrogen-bond geometry
+#'
+#' Select heavy-atom donor and acceptor species independently. Hydrogen
+#' atoms are assigned to the nearest heavy atom in their molecule. Each
+#' row represents a donor-hydrogen-acceptor triplet, with the stored atom
+#' IDs rather than row indices. Use persistent IDs across trajectory
+#' frames to measure the lifetime of the same donor-acceptor pair.
+#'
+#' @param sys A `dseams_system` containing all atom species and molecule IDs.
+#' @param donor_types,acceptor_types Integer heavy-atom species vectors.
+#' @param hydrogen_type Integer hydrogen species.
+#' @param cutoff Donor-acceptor cutoff in angstrom.
+#' @param dist Acceptor-hydrogen cutoff in angstrom.
+#' @param angle Acceptor-first angular cutoff in degrees; zero is linear.
+#' @param exclude_same_mol Exclude bonds within one molecule.
+#' @return A data frame with atom IDs `donor`, `hydrogen`, `acceptor`,
+#'   distances `d_DA` and `d_AH` in angstrom, and `angle` in degrees.
+#' @examples
+#' sys <- seams_system_new()
+#' seams_system_read(sys, dseams_example("exampleTraj.lammpstrj"), type = -1L)
+#' head(seams_directed_hbonds(sys, 2L, 2L, hydrogen_type = 1L))
+#' @export
+seams_directed_hbonds <- function(sys, donor_types, acceptor_types,
+                                  hydrogen_type = 2L, cutoff = 3.5,
+                                  dist = 2.42, angle = 30,
+                                  exclude_same_mol = TRUE) {
+  stopifnot(inherits(sys, "dseams_system"),
+            length(hydrogen_type) == 1L, length(exclude_same_mol) == 1L,
+            is.logical(exclude_same_mol), !is.na(exclude_same_mol))
+  out <- .Call(seams_r_directed_hbonds, sys,
+               .hbond_integer(donor_types, "donor_types"),
+               .hbond_integer(acceptor_types, "acceptor_types"),
+               .hbond_integer(hydrogen_type, "hydrogen_type"),
+               cutoff, dist, angle, exclude_same_mol)
+  names(out) <- c("donor", "hydrogen", "acceptor", "d_DA", "d_AH", "angle")
+  as.data.frame(out)
+}
+
+#' Streaming hydrogen-bond lifetime curves
+#'
+#' Create an accumulator, push the donor and acceptor IDs from each
+#' equally spaced saved frame, and read its intermittent correlation
+#' and continuous survival curves. Duplicate donor-acceptor pairs in one
+#' frame count once. Push an empty data frame when a frame has no bonds.
+#'
+#' The intermittent curve counts a pair present at the origin and lag,
+#' even if it broke in between. Continuous survival requires its presence
+#' at every retained frame; events between saved frames are unresolved.
+#' The native accumulator is freed when its R handle is collected.
+#'
+#' @param max_lag Nonnegative maximum lag in saved frames.
+#' @param dt Positive time interval between saved frames.
+#' @param origin_stride Positive stride between time origins, in frames.
+#' @param directed Treat donor and acceptor as an ordered pair.
+#' @param lifetime A lifetime accumulator from `seams_hbond_lifetime_new()`.
+#' @param edges Data frame with integer `donor` and `acceptor` atom ID
+#'   columns, such as the output of [seams_directed_hbonds()].
+#' @return `seams_hbond_lifetime_new()` returns an accumulator handle.
+#'   `seams_hbond_lifetime_push()` updates it and returns invisibly.
+#'   `seams_hbond_lifetime_curve()` returns a data frame with `lag_time`
+#'   in units of `dt`, `intermittent`, `continuous`, and `n_origins`
+#'   (number of eligible origin frames per lag).
+#' @examples
+#' lifetime <- seams_hbond_lifetime_new(max_lag = 2L, dt = 0.5)
+#' pair <- data.frame(donor = 11L, acceptor = 21L)
+#' seams_hbond_lifetime_push(lifetime, pair)
+#' seams_hbond_lifetime_push(lifetime, pair[FALSE, ])
+#' seams_hbond_lifetime_push(lifetime, pair)
+#' seams_hbond_lifetime_curve(lifetime)
+#' @export
+seams_hbond_lifetime_new <- function(max_lag, dt, origin_stride = 1L,
+                                     directed = TRUE) {
+  stopifnot(length(max_lag) == 1L, length(dt) == 1L,
+            length(origin_stride) == 1L, length(directed) == 1L,
+            is.logical(directed), !is.na(directed))
+  ext <- .Call(seams_r_hbond_tcf_new, .hbond_integer(max_lag, "max_lag"),
+               .hbond_integer(origin_stride, "origin_stride"), dt, directed)
+  class(ext) <- "dseams_hbond_lifetime"
+  ext
+}
+
+#' @rdname seams_hbond_lifetime_new
+#' @export
+seams_hbond_lifetime_push <- function(lifetime, edges) {
+  stopifnot(is.data.frame(edges), all(c("donor", "acceptor") %in% names(edges)))
+  .Call(seams_r_hbond_tcf_push, lifetime, .hbond_integer(edges$donor, "donor"),
+        .hbond_integer(edges$acceptor, "acceptor"))
+  invisible(lifetime)
+}
+
+#' @rdname seams_hbond_lifetime_new
+#' @export
+seams_hbond_lifetime_curve <- function(lifetime) {
+  out <- .Call(seams_r_hbond_tcf_curve, lifetime)
+  names(out) <- c("lag_time", "intermittent", "continuous", "n_origins")
+  as.data.frame(out)
+}
+
 #' Number density along one cell axis.
 #'
 #' @param sys A `dseams_system`.

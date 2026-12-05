@@ -1,9 +1,9 @@
 ---
-title: "Count hydrogen bonds in one water frame"
+title: "Hydrogen-bond geometry and lifetimes"
 output: rmarkdown::html_vignette
 bibliography: references.bib
 vignette: >
-  %\VignetteIndexEntry{Count hydrogen bonds in one water frame}
+  %\VignetteIndexEntry{Hydrogen-bond geometry and lifetimes}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -47,8 +47,65 @@ seams_system_read(oxygen, path, frame = 1L, type = 2L)
 seams_hbonds(oxygen, oxygen_type = 2L, hydrogen_type = 1L)
 ```
 
-Use the same type IDs and cutoffs when comparing counts across frames.
-To measure lifetimes, use the [Python hydrogen-bond tutorial](https://python.dseams.info/tutorials/hydrogen-bonds.html)
-to follow the identities of pairs through a trajectory.
+## Identify individual bonds
+
+The count does not retain the identity of each pair.
+`seams_directed_hbonds()` returns the atom IDs of the donor, hydrogen
+and acceptor, together with the distances and angle. Select donor and
+acceptor species independently to distinguish water-water bonds from
+water-framework bonds in a molecular trajectory with other species.
+
+```{r}
+edges <- seams_directed_hbonds(water, donor_types = 2L,
+                              acceptor_types = 2L, hydrogen_type = 1L)
+head(edges)
+```
+
+## Measure persistence over a trajectory
+
+Use the same geometry for each frame, and keep atom IDs consistent
+across frames. Set `dt` to the spacing of the **saved frames**, not
+the molecular dynamics integration step. For a trajectory saved every
+0.5 ps, for example, a maximum lag of 20 frames covers 10 ps.
+
+```{r, eval=FALSE}
+path <- "water-trajectory.lammpstrj"
+frame <- seams_system_new()
+lifetime <- seams_hbond_lifetime_new(max_lag = 20L, dt = 0.5)
+for (i in seq_len(nframes(path))) {
+  seams_system_read(frame, path, frame = i, type = -1L)
+  edges <- seams_directed_hbonds(frame, 2L, 2L, hydrogen_type = 1L)
+  seams_hbond_lifetime_push(lifetime, edges)
+}
+curve <- seams_hbond_lifetime_curve(lifetime)
+```
+
+A short synthetic sequence illustrates the difference between the two
+curves. The same bond breaks in the middle frame and then reforms.
+
+```{r}
+lifetime <- seams_hbond_lifetime_new(max_lag = 2L, dt = 0.5)
+pair <- data.frame(donor = 11L, acceptor = 21L)
+seams_hbond_lifetime_push(lifetime, pair)
+seams_hbond_lifetime_push(lifetime, pair[FALSE, ])
+seams_hbond_lifetime_push(lifetime, pair)
+curve <- seams_hbond_lifetime_curve(lifetime)
+curve
+
+plot(curve$lag_time, curve$intermittent, type = "o", pch = 19,
+     ylim = c(0, 1), xlab = "Lag (ps)", ylab = "Correlation or survival",
+     col = "#2166ac")
+lines(curve$lag_time, curve$continuous, type = "o", pch = 17,
+      col = "#b2182b")
+legend("topright", c("Intermittent", "Continuous"),
+       col = c("#2166ac", "#b2182b"), pch = c(19, 17), lty = 1)
+```
+
+The intermittent correlation returns to one at the final lag because
+the pair reforms. The continuous survival remains zero because the
+bond broke. The `n_origins` column counts eligible origin frames,
+which decreases with lag. Neither curve resolves breaks shorter than
+the saved-frame interval; stable sampling and enough origin frames
+are essential before interpreting a decay time.
 
 ## References

@@ -347,6 +347,129 @@ SEXP seams_r_hbonds(SEXP ext, SEXP cutoff, SEXP oxygen, SEXP hydrogen, SEXP dist
   return ScalarInteger(n_bonds);
 }
 
+SEXP seams_r_directed_hbonds(SEXP ext, SEXP donors, SEXP acceptors, SEXP hydrogen,
+                            SEXP cutoff, SEXP dist, SEXP angle, SEXP exclude_same_mol) {
+  seams_system *sys = sys_of(ext);
+  const double pair = Rf_asReal(cutoff), ah = Rf_asReal(dist), deg = Rf_asReal(angle);
+  const int h = Rf_asInteger(hydrogen), exclude = Rf_asLogical(exclude_same_mol);
+  const size_t nd = (size_t)XLENGTH(donors), na = (size_t)XLENGTH(acceptors);
+  const int *d = INTEGER(donors), *a = INTEGER(acceptors);
+  size_t n = 0, natoms = 0;
+  if (seams_directed_hbonds(sys, pair, ah, deg, d, nd, a, na, h, exclude, NULL,
+                            0, &n) != SEAMS_OK ||
+      seams_system_natoms(sys, &natoms) != SEAMS_OK) {
+    die(sys);
+  }
+  if (n > INT_MAX || natoms > INT_MAX) {
+    error("directed hydrogen bonds exceed the R row limit");
+  }
+  seams_directed_hbond *edges =
+      (seams_directed_hbond *)R_alloc(n, sizeof(seams_directed_hbond));
+  for (size_t i = 0; i < n; ++i) {
+    edges[i].size = sizeof(seams_directed_hbond);
+  }
+  int *ids = (int *)R_alloc(natoms, sizeof(int));
+  if (n && (seams_directed_hbonds(sys, pair, ah, deg, d, nd, a, na, h, exclude,
+                                 edges, n, &n) != SEAMS_OK ||
+            seams_system_ids(sys, ids, natoms) != SEAMS_OK)) {
+    die(sys);
+  }
+  SEXP out = PROTECT(allocVector(VECSXP, 6));
+  for (int j = 0; j < 6; ++j) {
+    SET_VECTOR_ELT(out, j, allocVector(j < 3 ? INTSXP : REALSXP, (R_xlen_t)n));
+  }
+  int *don = INTEGER(VECTOR_ELT(out, 0)), *hyd = INTEGER(VECTOR_ELT(out, 1)),
+      *acc = INTEGER(VECTOR_ELT(out, 2));
+  double *d_da = REAL(VECTOR_ELT(out, 3)), *d_ah = REAL(VECTOR_ELT(out, 4)),
+         *angles = REAL(VECTOR_ELT(out, 5));
+  for (size_t i = 0; i < n; ++i) {
+    if (edges[i].donor >= natoms || edges[i].hydrogen >= natoms ||
+        edges[i].acceptor >= natoms) {
+      error("directed hydrogen bond has an invalid frame index");
+    }
+    don[i] = ids[edges[i].donor];
+    hyd[i] = ids[edges[i].hydrogen];
+    acc[i] = ids[edges[i].acceptor];
+    d_da[i] = edges[i].d_DA;
+    d_ah[i] = edges[i].d_AH;
+    angles[i] = edges[i].angle;
+  }
+  UNPROTECT(1);
+  return out;
+}
+
+static seams_hbond_tcf *tcf_of(SEXP ext) {
+  if (TYPEOF(ext) != EXTPTRSXP ||
+      R_ExternalPtrTag(ext) != install("dseams_hbond_tcf") ||
+      R_ExternalPtrAddr(ext) == NULL) {
+    error("invalid hydrogen-bond lifetime handle");
+  }
+  return (seams_hbond_tcf *)R_ExternalPtrAddr(ext);
+}
+
+static void tcf_fin(SEXP ext) {
+  seams_hbond_tcf_destroy((seams_hbond_tcf *)R_ExternalPtrAddr(ext));
+  R_ClearExternalPtr(ext);
+}
+
+SEXP seams_r_hbond_tcf_new(SEXP max_lag, SEXP stride, SEXP dt, SEXP directed) {
+  const int lag = Rf_asInteger(max_lag), step = Rf_asInteger(stride);
+  const int direction = Rf_asLogical(directed);
+  if (lag < 0 || step < 1 || (direction != 0 && direction != 1)) {
+    error("invalid lag, origin stride, or direction");
+  }
+  SEXP ext = PROTECT(R_MakeExternalPtr(NULL, install("dseams_hbond_tcf"), R_NilValue));
+  R_RegisterCFinalizerEx(ext, tcf_fin, TRUE);
+  seams_hbond_tcf *tcf = NULL;
+  const seams_status status =
+      seams_hbond_tcf_create((size_t)lag, (size_t)step, Rf_asReal(dt), direction, &tcf);
+  R_SetExternalPtrAddr(ext, tcf);
+  if (status != SEAMS_OK) {
+    die(tcf);
+  }
+  UNPROTECT(1);
+  return ext;
+}
+
+SEXP seams_r_hbond_tcf_push(SEXP ext, SEXP donors, SEXP acceptors) {
+  seams_hbond_tcf *tcf = tcf_of(ext);
+  if (TYPEOF(donors) != INTSXP || TYPEOF(acceptors) != INTSXP ||
+      XLENGTH(donors) != XLENGTH(acceptors)) {
+    error("donors and acceptors must be equal-length integer vectors");
+  }
+  if (seams_hbond_tcf_push(tcf, INTEGER(donors), INTEGER(acceptors),
+                           (size_t)XLENGTH(donors)) != SEAMS_OK) {
+    die(tcf);
+  }
+  return R_NilValue;
+}
+
+SEXP seams_r_hbond_tcf_curve(SEXP ext) {
+  seams_hbond_tcf *tcf = tcf_of(ext);
+  size_t n = 0;
+  if (seams_hbond_tcf_curve(tcf, NULL, NULL, NULL, NULL, 0, &n) != SEAMS_OK) {
+    die(tcf);
+  }
+  if (n > INT_MAX) {
+    error("hydrogen-bond curve exceeds the R row limit");
+  }
+  size_t *origins = (size_t *)R_alloc(n, sizeof(size_t));
+  SEXP out = PROTECT(allocVector(VECSXP, 4));
+  for (int j = 0; j < 4; ++j) {
+    SET_VECTOR_ELT(out, j, real_n((R_xlen_t)n));
+  }
+  if (seams_hbond_tcf_curve(tcf, REAL(VECTOR_ELT(out, 0)), REAL(VECTOR_ELT(out, 1)),
+                           REAL(VECTOR_ELT(out, 2)), origins, n, &n) != SEAMS_OK) {
+    die(tcf);
+  }
+  double *counts = REAL(VECTOR_ELT(out, 3));
+  for (size_t i = 0; i < n; ++i) {
+    counts[i] = (double)origins[i];
+  }
+  UNPROTECT(1);
+  return out;
+}
+
 SEXP seams_r_density(SEXP ext, SEXP type, SEXP bins, SEXP axis) {
   seams_system *sys = sys_of(ext);
   size_t n_out = 0;
