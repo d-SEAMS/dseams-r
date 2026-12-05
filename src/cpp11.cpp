@@ -147,13 +147,13 @@ extern SEXP seams_r_chill(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP seams_r_coordination(SEXP, SEXP, SEXP);
 extern SEXP seams_r_count(SEXP);
 extern SEXP seams_r_density(SEXP, SEXP, SEXP, SEXP);
+extern SEXP seams_r_directed_hbonds(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP seams_r_domains(SEXP, SEXP, SEXP, SEXP);
 extern SEXP seams_r_fingerprint(SEXP, SEXP, SEXP);
-extern SEXP seams_r_hbonds(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP seams_r_directed_hbonds(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP seams_r_hbond_tcf_curve(SEXP);
 extern SEXP seams_r_hbond_tcf_new(SEXP, SEXP, SEXP, SEXP);
 extern SEXP seams_r_hbond_tcf_push(SEXP, SEXP, SEXP);
-extern SEXP seams_r_hbond_tcf_curve(SEXP);
+extern SEXP seams_r_hbonds(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP seams_r_knn(SEXP, SEXP, SEXP, SEXP);
 extern SEXP seams_r_monolayer(SEXP, SEXP, SEXP, SEXP);
 extern SEXP seams_r_pairs(SEXP, SEXP);
@@ -194,14 +194,13 @@ static const R_CallMethodDef CallEntries[] = {
     {"seams_r_coordination",      (DL_FUNC) &seams_r_coordination,      3},
     {"seams_r_count",             (DL_FUNC) &seams_r_count,             1},
     {"seams_r_density",           (DL_FUNC) &seams_r_density,           4},
+    {"seams_r_directed_hbonds",   (DL_FUNC) &seams_r_directed_hbonds,   8},
     {"seams_r_domains",           (DL_FUNC) &seams_r_domains,           4},
     {"seams_r_fingerprint",       (DL_FUNC) &seams_r_fingerprint,       3},
-    {"seams_r_hbonds",            (DL_FUNC) &seams_r_hbonds,            6},
-    {"seams_r_directed_hbonds",   (DL_FUNC) &seams_r_directed_hbonds,   8},
+    {"seams_r_hbond_tcf_curve",   (DL_FUNC) &seams_r_hbond_tcf_curve,   1},
     {"seams_r_hbond_tcf_new",     (DL_FUNC) &seams_r_hbond_tcf_new,     4},
     {"seams_r_hbond_tcf_push",    (DL_FUNC) &seams_r_hbond_tcf_push,    3},
-    {"seams_r_hbond_tcf_curve",   (DL_FUNC) &seams_r_hbond_tcf_curve,   1},
-    {"seams_r_voronoi",           (DL_FUNC) &seams_r_voronoi,           2},
+    {"seams_r_hbonds",            (DL_FUNC) &seams_r_hbonds,            6},
     {"seams_r_knn",               (DL_FUNC) &seams_r_knn,               4},
     {"seams_r_monolayer",         (DL_FUNC) &seams_r_monolayer,         4},
     {"seams_r_pairs",             (DL_FUNC) &seams_r_pairs,             2},
@@ -215,6 +214,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"seams_r_system",            (DL_FUNC) &seams_r_system,            0},
     {"seams_r_threads",           (DL_FUNC) &seams_r_threads,           1},
     {"seams_r_vertices",          (DL_FUNC) &seams_r_vertices,          4},
+    {"seams_r_voronoi",           (DL_FUNC) &seams_r_voronoi,           2},
     {NULL, NULL, 0}
 };
 }
