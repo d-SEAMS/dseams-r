@@ -4,6 +4,7 @@
 \alias{seams_hbond_lifetime_new}
 \alias{seams_hbond_lifetime_push}
 \alias{seams_hbond_lifetime_curve}
+\alias{seams_hbond_lifetime_fit}
 \title{Streaming hydrogen-bond lifetime curves}
 \usage{
 seams_hbond_lifetime_new(max_lag, dt, origin_stride = 1L, directed = TRUE)
@@ -11,6 +12,8 @@ seams_hbond_lifetime_new(max_lag, dt, origin_stride = 1L, directed = TRUE)
 seams_hbond_lifetime_push(lifetime, edges)
 
 seams_hbond_lifetime_curve(lifetime)
+
+seams_hbond_lifetime_fit(lifetime, t_start = 0, t_end = 0)
 }
 \arguments{
 \item{max_lag}{Nonnegative maximum lag in saved frames.}
@@ -25,6 +28,9 @@ seams_hbond_lifetime_curve(lifetime)
 
 \item{edges}{Data frame with integer \code{donor} and \code{acceptor} atom ID
 columns, such as the output of \code{\link[=seams_directed_hbonds]{seams_directed_hbonds()}}.}
+
+\item{t_start, t_end}{Optional fit window bounds in the same units as \code{dt};
+zero uses the full curve.}
 }
 \value{
 \code{seams_hbond_lifetime_new()} returns an accumulator handle.
@@ -32,6 +38,8 @@ columns, such as the output of \code{\link[=seams_directed_hbonds]{seams_directe
 \code{seams_hbond_lifetime_curve()} returns a data frame with \code{lag_time}
 in units of \code{dt}, \code{intermittent}, \code{continuous}, and \code{n_origins}
 (number of eligible origin frames per lag).
+\code{seams_hbond_lifetime_fit()} returns a named numeric vector with
+\code{tau_c_int}, \code{tau_c_exp}, \code{tau_s_int}, and \code{tau_s_exp}.
 }
 \description{
 Create an accumulator, push the donor and acceptor IDs from each
@@ -52,4 +60,5 @@ seams_hbond_lifetime_push(lifetime, pair)
 seams_hbond_lifetime_push(lifetime, pair[FALSE, ])
 seams_hbond_lifetime_push(lifetime, pair)
 seams_hbond_lifetime_curve(lifetime)
+seams_hbond_lifetime_fit(lifetime)
 }

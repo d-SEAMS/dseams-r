@@ -186,16 +186,44 @@ SEXP seams_r_knn(SEXP ext, SEXP k, SEXP cutoff, SEXP mutual) {
 
 SEXP seams_r_rdf(SEXP ext, SEXP rmax, SEXP bins) {
   seams_system *sys = sys_of(ext);
+  const double rmax_v = Rf_asReal(rmax);
+  const int bins_v = Rf_asInteger(bins);
   size_t n_out = 0;
   double volume = 0.0;
-  if (seams_rdf(sys, Rf_asReal(rmax), Rf_asInteger(bins), 0, 0, NULL, NULL, NULL, 0, &n_out,
-                &volume) != SEAMS_OK) {
+  if (bins_v > 0) {
+    const size_t cap = (size_t)bins_v;
+    SEXP radius = PROTECT(real_n((R_xlen_t)cap));
+    SEXP g = PROTECT(real_n((R_xlen_t)cap));
+    if (seams_rdf(sys, rmax_v, bins_v, 0, 0, REAL(radius), REAL(g), NULL, cap, &n_out, &volume) !=
+        SEAMS_OK) {
+      die(sys);
+    }
+    if (n_out != cap) {
+      radius = PROTECT(Rf_lengthgets(radius, (R_xlen_t)n_out));
+      g = PROTECT(Rf_lengthgets(g, (R_xlen_t)n_out));
+      SEXP vol = PROTECT(ScalarReal(volume));
+      SEXP out = PROTECT(allocVector(VECSXP, 3));
+      SET_VECTOR_ELT(out, 0, radius);
+      SET_VECTOR_ELT(out, 1, g);
+      SET_VECTOR_ELT(out, 2, vol);
+      UNPROTECT(6);
+      return out;
+    }
+    SEXP vol = PROTECT(ScalarReal(volume));
+    SEXP out = PROTECT(allocVector(VECSXP, 3));
+    SET_VECTOR_ELT(out, 0, radius);
+    SET_VECTOR_ELT(out, 1, g);
+    SET_VECTOR_ELT(out, 2, vol);
+    UNPROTECT(4);
+    return out;
+  }
+  if (seams_rdf(sys, rmax_v, bins_v, 0, 0, NULL, NULL, NULL, 0, &n_out, &volume) != SEAMS_OK) {
     die(sys);
   }
   SEXP radius = PROTECT(real_n((R_xlen_t)n_out));
   SEXP g = PROTECT(real_n((R_xlen_t)n_out));
-  if (seams_rdf(sys, Rf_asReal(rmax), Rf_asInteger(bins), 0, 0, REAL(radius), REAL(g), NULL, n_out,
-                &n_out, NULL) != SEAMS_OK) {
+  if (seams_rdf(sys, rmax_v, bins_v, 0, 0, REAL(radius), REAL(g), NULL, n_out, &n_out, NULL) !=
+      SEAMS_OK) {
     die(sys);
   }
   SEXP vol = PROTECT(ScalarReal(volume));
@@ -209,15 +237,32 @@ SEXP seams_r_rdf(SEXP ext, SEXP rmax, SEXP bins) {
 
 SEXP seams_r_running_cn(SEXP ext, SEXP rmax, SEXP bins) {
   seams_system *sys = sys_of(ext);
+  const double rmax_v = Rf_asReal(rmax);
+  const int bins_v = Rf_asInteger(bins);
   size_t n_out = 0;
-  if (seams_running_cn(sys, Rf_asReal(rmax), Rf_asInteger(bins), 0, 0, NULL, NULL, 0, &n_out) !=
-      SEAMS_OK) {
+  if (bins_v > 0) {
+    const size_t cap = (size_t)bins_v;
+    SEXP radius = PROTECT(real_n((R_xlen_t)cap));
+    SEXP cn = PROTECT(real_n((R_xlen_t)cap));
+    if (seams_running_cn(sys, rmax_v, bins_v, 0, 0, REAL(radius), REAL(cn), cap, &n_out) !=
+        SEAMS_OK) {
+      die(sys);
+    }
+    if (n_out != cap) {
+      cn = PROTECT(Rf_lengthgets(cn, (R_xlen_t)n_out));
+      UNPROTECT(3);
+      return cn;
+    }
+    UNPROTECT(2);
+    return cn;
+  }
+  if (seams_running_cn(sys, rmax_v, bins_v, 0, 0, NULL, NULL, 0, &n_out) != SEAMS_OK) {
     die(sys);
   }
   SEXP radius = PROTECT(real_n((R_xlen_t)n_out));
   SEXP cn = PROTECT(real_n((R_xlen_t)n_out));
-  if (seams_running_cn(sys, Rf_asReal(rmax), Rf_asInteger(bins), 0, 0, REAL(radius), REAL(cn), n_out,
-                       &n_out) != SEAMS_OK) {
+  if (seams_running_cn(sys, rmax_v, bins_v, 0, 0, REAL(radius), REAL(cn), n_out, &n_out) !=
+      SEAMS_OK) {
     die(sys);
   }
   UNPROTECT(2);
@@ -366,6 +411,22 @@ SEXP seams_r_hbond_tcf_curve(SEXP ext) {
   return out;
 }
 
+SEXP seams_r_hbond_tcf_fit(SEXP ext, SEXP t_start, SEXP t_end) {
+  seams_hbond_tcf *tcf = tcf_of(ext);
+  double tau_c_int = 0.0, tau_c_exp = 0.0, tau_s_int = 0.0, tau_s_exp = 0.0;
+  if (seams_hbond_tcf_fit(tcf, Rf_asReal(t_start), Rf_asReal(t_end),
+                          &tau_c_int, &tau_c_exp, &tau_s_int, &tau_s_exp) != SEAMS_OK) {
+    die(tcf);
+  }
+  SEXP out = PROTECT(real_n(4));
+  REAL(out)[0] = tau_c_int;
+  REAL(out)[1] = tau_c_exp;
+  REAL(out)[2] = tau_s_int;
+  REAL(out)[3] = tau_s_exp;
+  UNPROTECT(1);
+  return out;
+}
+
 static void voronoi_fin(SEXP ext) {
   seams_voronoi_destroy((seams_voronoi *)R_ExternalPtrAddr(ext));
   R_ClearExternalPtr(ext);
@@ -434,15 +495,33 @@ SEXP seams_r_voronoi(SEXP ext, SEXP seed) {
 
 SEXP seams_r_density(SEXP ext, SEXP type, SEXP bins, SEXP axis) {
   seams_system *sys = sys_of(ext);
+  const int type_v = Rf_asInteger(type);
+  const int bins_v = Rf_asInteger(bins);
+  const int axis_v = Rf_asInteger(axis);
   size_t n_out = 0;
-  if (seams_density_axis(sys, Rf_asInteger(type), Rf_asInteger(bins), Rf_asInteger(axis), NULL, NULL,
-                         0, &n_out) != SEAMS_OK) {
+  if (bins_v > 0) {
+    const size_t cap = (size_t)bins_v;
+    SEXP z = PROTECT(real_n((R_xlen_t)cap));
+    SEXP rho = PROTECT(real_n((R_xlen_t)cap));
+    if (seams_density_axis(sys, type_v, bins_v, axis_v, REAL(z), REAL(rho), cap, &n_out) !=
+        SEAMS_OK) {
+      die(sys);
+    }
+    if (n_out != cap) {
+      rho = PROTECT(Rf_lengthgets(rho, (R_xlen_t)n_out));
+      UNPROTECT(3);
+      return rho;
+    }
+    UNPROTECT(2);
+    return rho;
+  }
+  if (seams_density_axis(sys, type_v, bins_v, axis_v, NULL, NULL, 0, &n_out) != SEAMS_OK) {
     die(sys);
   }
   SEXP z = PROTECT(real_n((R_xlen_t)n_out));
   SEXP rho = PROTECT(real_n((R_xlen_t)n_out));
-  if (seams_density_axis(sys, Rf_asInteger(type), Rf_asInteger(bins), Rf_asInteger(axis), REAL(z),
-                         REAL(rho), n_out, &n_out) != SEAMS_OK) {
+  if (seams_density_axis(sys, type_v, bins_v, axis_v, REAL(z), REAL(rho), n_out, &n_out) !=
+      SEAMS_OK) {
     die(sys);
   }
   UNPROTECT(2);

@@ -91,6 +91,7 @@ seams_hbond_lifetime_push(lifetime, pair[FALSE, ])
 seams_hbond_lifetime_push(lifetime, pair)
 curve <- seams_hbond_lifetime_curve(lifetime)
 curve
+seams_hbond_lifetime_fit(lifetime)
 
 plot(curve$lag_time, curve$intermittent, type = "o", pch = 19,
      ylim = c(0, 1), xlab = "Lag (ps)", ylab = "Correlation or survival",

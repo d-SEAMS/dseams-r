@@ -31,6 +31,10 @@ test_that("directed dimers retain stable IDs and distinguish a returning bond", 
   expect_equal(curve$intermittent, c(1, 0, 1))
   expect_equal(curve$continuous, c(1, 0, 0))
   expect_equal(curve$n_origins, c(3, 2, 1))
+  fit <- seams_hbond_lifetime_fit(lifetime)
+  expect_named(fit, c("tau_c_int", "tau_c_exp", "tau_s_int", "tau_s_exp"))
+  expect_true(is.finite(fit[["tau_c_int"]]) && fit[["tau_c_int"]] >= 0)
+  expect_true(is.finite(fit[["tau_s_int"]]) && fit[["tau_s_int"]] >= 0)
 })
 
 test_that("the accumulator distinguishes direction and rejects invalid parameters", {
