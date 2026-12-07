@@ -151,6 +151,8 @@ def publish_llms(root: Path) -> None:
         directory = REPO_ROOT / folder
         if directory.is_dir():
             for page in sorted(directory.rglob(f"*{suffix}")):
+                if page.name == "ropensci-submission.md":
+                    continue
                 rel = page.relative_to(REPO_ROOT).as_posix()
                 sections.append(
                     f"<!-- source: {rel} -->\n\n{page.read_text(encoding='utf-8').strip()}"
