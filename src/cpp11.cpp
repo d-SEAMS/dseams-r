@@ -151,6 +151,7 @@ extern SEXP seams_r_directed_hbonds(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SE
 extern SEXP seams_r_domains(SEXP, SEXP, SEXP, SEXP);
 extern SEXP seams_r_fingerprint(SEXP, SEXP, SEXP);
 extern SEXP seams_r_hbond_tcf_curve(SEXP);
+extern SEXP seams_r_hbond_tcf_fit(SEXP, SEXP, SEXP);
 extern SEXP seams_r_hbond_tcf_new(SEXP, SEXP, SEXP, SEXP);
 extern SEXP seams_r_hbond_tcf_push(SEXP, SEXP, SEXP);
 extern SEXP seams_r_hbonds(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -198,6 +199,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"seams_r_domains",           (DL_FUNC) &seams_r_domains,           4},
     {"seams_r_fingerprint",       (DL_FUNC) &seams_r_fingerprint,       3},
     {"seams_r_hbond_tcf_curve",   (DL_FUNC) &seams_r_hbond_tcf_curve,   1},
+    {"seams_r_hbond_tcf_fit",     (DL_FUNC) &seams_r_hbond_tcf_fit,     3},
     {"seams_r_hbond_tcf_new",     (DL_FUNC) &seams_r_hbond_tcf_new,     4},
     {"seams_r_hbond_tcf_push",    (DL_FUNC) &seams_r_hbond_tcf_push,    3},
     {"seams_r_hbonds",            (DL_FUNC) &seams_r_hbonds,            6},

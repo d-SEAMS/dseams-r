@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add and validate SEO metadata in the generated pkgdown site."""
+"""Add and validate SEO and plain-text index metadata in the generated pkgdown site."""
 
 from __future__ import annotations
 
@@ -22,6 +22,19 @@ SITE_DESCRIPTION = (
 REPOSITORY = "https://github.com/d-SEAMS/dseams-r"
 DOI_URL = "https://doi.org/10.1021/acs.jcim.0c00031"
 IMAGE_URL = "https://dseams.info/images/og-card.png"
+REPO_ROOT = Path(__file__).resolve().parent.parent
+NOINDEX_PAGES = {"404.html", "AGENTS.html"}
+
+
+def package_version() -> str:
+    desc = REPO_ROOT / "DESCRIPTION"
+    if desc.is_file():
+        match = re.search(
+            r"^Version:\s*([^\s]+)", desc.read_text(encoding="utf-8"), re.M
+        )
+        if match:
+            return match.group(1)
+    return ""
 
 
 def canonical_url(root: Path, page: Path) -> str:
@@ -60,15 +73,22 @@ def strip_existing_metadata(document: str) -> str:
         return match.group(0)
 
     def keep_link(match: re.Match[str]) -> str:
-        rel = attributes(match.group(0)).get("rel", "").lower().split()
-        return "" if "canonical" in rel else match.group(0)
+        attrs = attributes(match.group(0))
+        rel = attrs.get("rel", "").lower().split()
+        if "canonical" in rel:
+            return ""
+        if "alternate" in rel and attrs.get("title") == "LLMs Index":
+            return ""
+        return match.group(0)
 
     document = re.sub(r"<meta\b[^>]*>", keep_meta, document, flags=re.IGNORECASE)
     return re.sub(r"<link\b[^>]*>", keep_link, document, flags=re.IGNORECASE)
 
 
 def page_title(document: str, page: Path, root: Path) -> str:
-    match = re.search(r"<title\b[^>]*>(.*?)</title>", document, re.IGNORECASE | re.DOTALL)
+    match = re.search(
+        r"<title\b[^>]*>(.*?)</title>", document, re.IGNORECASE | re.DOTALL
+    )
     title = (
         re.sub(r"<[^>]+>", "", html.unescape(match.group(1))).strip()
         if match
@@ -80,7 +100,9 @@ def page_title(document: str, page: Path, root: Path) -> str:
     return SITE_TITLE if page == root / "index.html" else f"{title}{suffix}"
 
 
-def structured_data(canonical: str, title: str, description: str) -> dict[str, object]:
+def structured_data(
+    canonical: str, title: str, description: str, version: str
+) -> dict[str, object]:
     citation = {"@type": "ScholarlyArticle", "@id": DOI_URL}
     common = {
         "name": title,
@@ -90,41 +112,74 @@ def structured_data(canonical: str, title: str, description: str) -> dict[str, o
         "license": "https://spdx.org/licenses/MIT.html",
         "citation": citation,
     }
+    app_node: dict[str, object] = {
+        "@type": "SoftwareApplication",
+        **common,
+        "applicationCategory": "ScientificApplication",
+        "operatingSystem": "Linux, macOS, Windows",
+    }
+    code_node: dict[str, object] = {
+        "@type": "SoftwareSourceCode",
+        **common,
+        "programmingLanguage": ["R", "C++"],
+        "runtimePlatform": "R",
+    }
+    if version:
+        app_node["softwareVersion"] = version
+        code_node["version"] = version
     return {
         "@context": "https://schema.org",
-        "@graph": [
-            {
-                "@type": "SoftwareApplication",
-                **common,
-                "applicationCategory": "ScientificApplication",
-                "operatingSystem": "Linux, macOS, Windows",
-            },
-            {
-                "@type": "SoftwareSourceCode",
-                **common,
-                "programmingLanguage": ["R", "C++"],
-                "runtimePlatform": "R",
-            },
-        ],
+        "@graph": [app_node, code_node],
     }
+
+
+def publish_llms(root: Path) -> None:
+    llms_src = REPO_ROOT / "llms.txt"
+    if not llms_src.is_file():
+        raise ValueError(f"missing {llms_src}")
+    llms_text = llms_src.read_text(encoding="utf-8")
+    (root / "llms.txt").write_text(llms_text, encoding="utf-8")
+
+    sections = [llms_text.strip()]
+    for rel in ("README.md", "DESCRIPTION", "NEWS.md"):
+        src = REPO_ROOT / rel
+        if src.is_file():
+            sections.append(
+                f"<!-- source: {rel} -->\n\n{src.read_text(encoding='utf-8').strip()}"
+            )
+    for folder, suffix in (("vignettes", ".Rmd"), ("docs", ".md"), ("man", ".Rd")):
+        directory = REPO_ROOT / folder
+        if directory.is_dir():
+            for page in sorted(directory.rglob(f"*{suffix}")):
+                rel = page.relative_to(REPO_ROOT).as_posix()
+                sections.append(
+                    f"<!-- source: {rel} -->\n\n{page.read_text(encoding='utf-8').strip()}"
+                )
+    (root / "llms-full.txt").write_text(
+        "\n\n---\n\n".join(sections) + "\n", encoding="utf-8"
+    )
 
 
 def enhance(root: Path) -> None:
     pages = sorted(root.rglob("*.html"))
     if not pages:
         raise ValueError(f"no HTML pages found under {root}")
+    version = package_version()
 
     urls: list[str] = []
     for page in pages:
+        relative_posix = page.relative_to(root).as_posix()
         document = page.read_text(encoding="utf-8")
         title = page_title(document, page, root)
-        noindex = bool(
+        already_noindex = bool(
             re.search(
                 r'<meta\b(?=[^>]*\bname\s*=\s*["\']robots["\'])(?=[^>]*\bcontent\s*=\s*["\'][^"\']*noindex)',
                 document,
                 re.IGNORECASE,
             )
         )
+        force_noindex = relative_posix in NOINDEX_PAGES
+        noindex = already_noindex or force_noindex
         existing_canonical = re.search(
             r'<link\b(?=[^>]*\brel\s*=\s*["\']canonical["\'])[^>]*\bhref\s*=\s*(["\'])(.*?)\1',
             document,
@@ -132,7 +187,7 @@ def enhance(root: Path) -> None:
         )
         canonical = (
             html.unescape(existing_canonical.group(2))
-            if noindex and existing_canonical
+            if already_noindex and existing_canonical
             else canonical_url(root, page)
         )
         short_title = title.removesuffix(f" | {SITE_TITLE}")
@@ -145,20 +200,26 @@ def enhance(root: Path) -> None:
         escaped_title = html.escape(title, quote=True)
         escaped_description = html.escape(description, quote=True)
         escaped_url = html.escape(canonical, quote=True)
+        robots_tag = (
+            '<meta name="robots" content="noindex">\n'
+            if force_noindex and not already_noindex
+            else ""
+        )
         metadata = f"""
-<meta name="description" content="{escaped_description}">
+{robots_tag}<meta name="description" content="{escaped_description}">
 <link rel="canonical" href="{escaped_url}">
+<link rel="alternate" type="text/plain" title="LLMs Index" href="{BASE_URL}llms.txt">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{html.escape(SITE_TITLE, quote=True)}">
 <meta property="og:title" content="{escaped_title}">
 <meta property="og:description" content="{escaped_description}">
 <meta property="og:url" content="{escaped_url}">
 <meta property="og:image" content="{IMAGE_URL}">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{escaped_title}">
 <meta name="twitter:description" content="{escaped_description}">
 <meta name="twitter:image" content="{IMAGE_URL}">
-<script type="application/ld+json">{json.dumps(structured_data(canonical, title, description), separators=(",", ":"))}</script>
+<script type="application/ld+json">{json.dumps(structured_data(canonical, title, description, version), separators=(",", ":"))}</script>
 """
         document, count = re.subn(
             r"(<title\b[^>]*>).*?(</title>)",
@@ -191,9 +252,17 @@ def enhance(root: Path) -> None:
         root / "sitemap.xml", encoding="utf-8", xml_declaration=True
     )
     (root / "robots.txt").write_text(
-        f"User-agent: *\nAllow: /\nSitemap: {BASE_URL}sitemap.xml\n",
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Content-Signal: search=yes, ai-input=yes, ai-train=yes\n"
+        "\n"
+        f"Sitemap: {BASE_URL}sitemap.xml\n"
+        "\n"
+        f"# Markdown index: {BASE_URL}llms.txt\n"
+        f"# Full documentation: {BASE_URL}llms-full.txt\n",
         encoding="utf-8",
     )
+    publish_llms(root)
 
 
 class MetadataParser(HTMLParser):
@@ -253,6 +322,8 @@ def validate(root: Path) -> None:
             and "noindex" in item.get("content", "").lower().split(",")
             for item in parser.meta
         )
+        if relative.as_posix() in NOINDEX_PAGES and not noindex:
+            errors.append(f"{relative}: must be marked noindex")
         canonicals = [
             item.get("href", "")
             for item in parser.links
@@ -312,6 +383,10 @@ def validate(root: Path) -> None:
                 errors.append(f"{relative}: missing JSON-LD {schema_type}")
             elif DOI_URL not in json.dumps(matching):
                 errors.append(f"{relative}: {schema_type} does not cite {DOI_URL}")
+            elif schema_type == "SoftwareApplication" and not any(
+                node.get("softwareVersion") for node in matching
+            ):
+                errors.append(f"{relative}: SoftwareApplication missing softwareVersion")
 
     sitemap_path = root / "sitemap.xml"
     if not sitemap_path.exists():
@@ -323,7 +398,12 @@ def validate(root: Path) -> None:
             for element in ET.parse(sitemap_path).findall(".//sm:loc", namespace)
         }
         if actual_urls != expected_urls:
-            errors.append("sitemap.xml does not contain exactly every generated HTML page")
+            errors.append("sitemap.xml does not contain exactly every indexable HTML page")
+
+    for asset in ("llms.txt", "llms-full.txt"):
+        target = root / asset
+        if not target.is_file() or target.stat().st_size == 0:
+            errors.append(f"missing {asset}")
 
     robots_path = root / "robots.txt"
     if not robots_path.exists():
@@ -332,6 +412,8 @@ def validate(root: Path) -> None:
         robots = robots_path.read_text(encoding="utf-8")
         if "User-agent: *" not in robots or "Allow: /" not in robots:
             errors.append("robots.txt must allow all crawlers")
+        if "Content-Signal:" not in robots:
+            errors.append("robots.txt must include Content-Signal directive")
         if f"Sitemap: {BASE_URL}sitemap.xml" not in robots:
             errors.append("robots.txt must name the custom-domain sitemap")
 

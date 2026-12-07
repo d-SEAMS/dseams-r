@@ -343,11 +343,15 @@ seams_directed_hbonds <- function(sys, donor_types, acceptor_types,
 #' @param lifetime A lifetime accumulator from `seams_hbond_lifetime_new()`.
 #' @param edges Data frame with integer `donor` and `acceptor` atom ID
 #'   columns, such as the output of [seams_directed_hbonds()].
+#' @param t_start,t_end Optional fit window bounds in the same units as `dt`;
+#'   zero uses the full curve.
 #' @return `seams_hbond_lifetime_new()` returns an accumulator handle.
 #'   `seams_hbond_lifetime_push()` updates it and returns invisibly.
 #'   `seams_hbond_lifetime_curve()` returns a data frame with `lag_time`
 #'   in units of `dt`, `intermittent`, `continuous`, and `n_origins`
 #'   (number of eligible origin frames per lag).
+#'   `seams_hbond_lifetime_fit()` returns a named numeric vector with
+#'   `tau_c_int`, `tau_c_exp`, `tau_s_int`, and `tau_s_exp`.
 #' @examples
 #' lifetime <- seams_hbond_lifetime_new(max_lag = 2L, dt = 0.5)
 #' pair <- data.frame(donor = 11L, acceptor = 21L)
@@ -355,6 +359,7 @@ seams_directed_hbonds <- function(sys, donor_types, acceptor_types,
 #' seams_hbond_lifetime_push(lifetime, pair[FALSE, ])
 #' seams_hbond_lifetime_push(lifetime, pair)
 #' seams_hbond_lifetime_curve(lifetime)
+#' seams_hbond_lifetime_fit(lifetime)
 #' @export
 seams_hbond_lifetime_new <- function(max_lag, dt, origin_stride = 1L,
                                      directed = TRUE) {
@@ -382,6 +387,15 @@ seams_hbond_lifetime_curve <- function(lifetime) {
   out <- .Call(seams_r_hbond_tcf_curve, lifetime)
   names(out) <- c("lag_time", "intermittent", "continuous", "n_origins")
   as.data.frame(out)
+}
+
+#' @rdname seams_hbond_lifetime_new
+#' @export
+seams_hbond_lifetime_fit <- function(lifetime, t_start = 0, t_end = 0) {
+  stopifnot(length(t_start) == 1L, length(t_end) == 1L)
+  out <- .Call(seams_r_hbond_tcf_fit, lifetime, as.numeric(t_start), as.numeric(t_end))
+  names(out) <- c("tau_c_int", "tau_c_exp", "tau_s_int", "tau_s_exp")
+  out
 }
 
 #' Ordinary periodic Voronoi cell geometry
