@@ -7,6 +7,7 @@ template:
       <link rel="stylesheet" href="/dseams/dseams-tokens.css">
       <link rel="stylesheet" href="/dseams/dseams-family.css">
       <link rel="stylesheet" href="/dseams/dseams-pkgdown.css">
+      <script defer src="https://antics-api.turtletech.us/antics.js"></script>
     before_body: |
       <nav class="dseams-family" aria-label="d-SEAMS">
         <a class="dseams-family__brand" href="https://dseams.info/">d-SEAMS</a>
