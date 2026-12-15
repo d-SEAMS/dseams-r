@@ -99,6 +99,29 @@
   "seams_r_voronoi"
 )
 
+# Windows installs the DLLs under libs/<arch>/. An empty arch is the Unix
+# layout, libs/<name>. src/ is where pkgload::load_all leaves the objects
+# before install. .onLoad and the unload test both call this.
+dseams_capi_path <- function(pkg_dir, arch = .Platform$r_arch) {
+  if (!is.character(pkg_dir) || length(pkg_dir) != 1L || !nzchar(pkg_dir)) {
+    stop("package directory is missing", call. = FALSE)
+  }
+  if (!is.character(arch) || length(arch) != 1L || is.na(arch)) {
+    stop("arch is missing", call. = FALSE)
+  }
+  capi_so <- paste0("dseams_capi", .Platform$dynlib.ext)
+  candidates <- file.path(pkg_dir, "libs", capi_so)
+  if (nzchar(arch)) {
+    candidates <- c(file.path(pkg_dir, "libs", arch, capi_so), candidates)
+  }
+  candidates <- c(candidates, file.path(pkg_dir, "src", capi_so))
+  found <- candidates[file.exists(candidates)]
+  if (!length(found)) {
+    stop("cannot find ", capi_so, call. = FALSE)
+  }
+  found[[1L]]
+}
+
 .onLoad <- function(libname, pkgname) {
   # useDynLib has already run R_init_dseams. The registrar is linked
   # against that library, so loading it does not cache a callable table.
@@ -113,18 +136,7 @@
     } else {
       pkg_dir <- pkg_dir[[1L]]
     }
-    arch <- .Platform$r_arch
-    capi_so <- paste0("dseams_capi", .Platform$dynlib.ext)
-    candidates <- file.path(pkg_dir, "libs", capi_so)
-    if (nzchar(arch)) {
-      candidates <- c(file.path(pkg_dir, "libs", arch, capi_so), candidates)
-    }
-    candidates <- c(candidates, file.path(pkg_dir, "src", capi_so))
-    found <- candidates[file.exists(candidates)]
-    if (!length(found)) {
-      stop("cannot find ", capi_so, call. = FALSE)
-    }
-    dyn.load(found[[1L]], local = TRUE)
+    dyn.load(dseams_capi_path(pkg_dir), local = TRUE)
   }
   ns <- asNamespace(pkgname)
   routines <- getDLLRegisteredRoutines(getLoadedDLLs()[["dseams_capi"]])$.Call
