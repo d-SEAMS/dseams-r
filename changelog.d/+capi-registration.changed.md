@@ -1,2 +1,2 @@
-Register each libseams routine from the package init and resolve it in a second library that unloadNamespace does not unload.
-External-pointer finalizers stay in the main library, which unloadNamespace does not unmap.
+Link the libseams registrar against the main library so the loader keeps that library mapped while the registrar is loaded.
+External-pointer finalizers stay in the main library and run while that mapping is held.

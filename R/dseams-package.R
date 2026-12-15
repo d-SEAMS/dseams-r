@@ -100,8 +100,8 @@
 )
 
 .onLoad <- function(libname, pkgname) {
-  # useDynLib has already run R_init_dseams, which publishes seams_r_*.
-  # Load the registrar after that so R_GetCCallable can see them.
+  # useDynLib has already run R_init_dseams. The registrar is linked
+  # against that library, so loading it does not cache a callable table.
   if (!"dseams_capi" %in% names(getLoadedDLLs())) {
     pkg_dir <- getNamespaceInfo(asNamespace(pkgname), "path")
     if (!is.character(pkg_dir) || length(pkg_dir) < 1L || !nzchar(pkg_dir[[1L]])) {

@@ -687,6 +687,9 @@ SEXP seams_r_prisms(SEXP ext, SEXP cutoff) {
 SEXP seams_r_monolayer(SEXP ext, SEXP cutoff, SEXP depth, SEXP area) {
   seams_system *sys = sys_of(ext);
   const int max_depth = Rf_asInteger(depth);
+  if (max_depth < 0 || max_depth == INT_MAX) {
+    error("depth must be non-negative and less than INT_MAX");
+  }
   SEXP counts = PROTECT(allocVector(INTSXP, max_depth + 1));
   if (seams_monolayer(sys, Rf_asReal(cutoff), 0, max_depth, Rf_asReal(area), INTEGER(counts),
                       (size_t)(max_depth + 1)) != SEAMS_OK) {
@@ -765,6 +768,11 @@ SEXP seams_r_set_atoms(SEXP ext, SEXP xyz, SEXP box, SEXP types, SEXP ids) {
   if (TYPEOF(xyz) != REALSXP) {
     error("xyz must be numeric");
   }
+  /* dim can claim more rows than the vector holds. Read nothing until
+     the length matches n x 3. */
+  if (n < 0 || n > R_XLEN_T_MAX / 3 || XLENGTH(xyz) != n * 3) {
+    error("xyz must be an n x 3 numeric matrix");
+  }
   if (TYPEOF(box) != REALSXP) {
     error("box must be numeric");
   }
@@ -794,7 +802,7 @@ SEXP seams_r_set_atoms(SEXP ext, SEXP xyz, SEXP box, SEXP types, SEXP ids) {
     packed[3 * (size_t)i + 2] = src[i + 2 * n];
   }
   const int code = seams_system_set_atoms(sys, packed, n_atoms, REAL(box),
-                                          (size_t)LENGTH(box), types_ptr, ids_ptr);
+                                          (size_t)XLENGTH(box), types_ptr, ids_ptr);
   free(packed);
   if (code != SEAMS_OK) {
     die(sys);
@@ -817,6 +825,9 @@ SEXP seams_r_positions(SEXP ext) {
   size_t n = 0;
   if (seams_system_natoms(sys, &n) != SEAMS_OK) {
     die(sys);
+  }
+  if (n > (size_t)INT_MAX) {
+    error("atom count does not fit an R matrix");
   }
   /* R_alloc storage is released if allocMatrix longjmps. */
   double *buf = (double *)R_alloc(n > 0 ? n * 3 : 1, (int)sizeof(double));
@@ -1066,6 +1077,9 @@ static SEXP rings_alloc(void *data) {
   if (code == SEAMS_OK) {
     code = seams_rings_fraction(rings, 0, &w->frac);
   }
+  if (w->depth < 0 || w->depth == INT_MAX) {
+    error("max_depth must be non-negative and less than INT_MAX");
+  }
   SEXP hist = keep(&w->slot, allocVector(INTSXP, w->depth + 1));
   if (code == SEAMS_OK) {
     code = seams_rings_histogram_n(rings, INTEGER(hist), (size_t)(w->depth + 1));
@@ -1091,8 +1105,8 @@ static SEXP rings_alloc(void *data) {
 SEXP seams_r_rings(SEXP ext, SEXP cutoff, SEXP type, SEXP graph, SEXP max_depth) {
   seams_system *sys = sys_of(ext);
   const int depth = Rf_asInteger(max_depth);
-  if (depth < 0) {
-    error("max_depth must be non-negative");
+  if (depth < 0 || depth == INT_MAX) {
+    error("max_depth must be non-negative and less than INT_MAX");
   }
   SEXP cont = PROTECT(R_MakeUnwindCont());
   seams_rings *rings = NULL;
@@ -1124,6 +1138,9 @@ static SEXP chordless_alloc(void *data) {
   if (code == SEAMS_OK) {
     code = seams_rings_chordless(nb, w->rsize, NULL, 0, &w->n_rings,
                                  w->nrows > 0 ? INTEGER(per_atom) : &dummy, w->nrows);
+  }
+  if (w->n_rings > (size_t)INT_MAX) {
+    error("ring count does not fit an R matrix");
   }
   SEXP mat = keep(&w->slot, allocMatrix(INTSXP, (int)w->n_rings, w->rsize > 0 ? w->rsize : 1));
   if (code == SEAMS_OK && w->n_rings > 0) {
@@ -1313,7 +1330,7 @@ SEXP seams_r_brine(SEXP ext, SEXP ice, SEXP water_type, SEXP ion_type,
   }
   SEXP cont = PROTECT(R_MakeUnwindCont());
   seams_brine *front = NULL;
-  if (seams_brine_analyse(sys, INTEGER(ice), (size_t)LENGTH(ice),
+  if (seams_brine_analyse(sys, INTEGER(ice), (size_t)XLENGTH(ice),
                           Rf_asInteger(water_type), Rf_asInteger(ion_type),
                           Rf_asInteger(n_bins), Rf_asInteger(axis), &front) != SEAMS_OK) {
     UNPROTECT(1);
@@ -1325,9 +1342,10 @@ SEXP seams_r_brine(SEXP ext, SEXP ice, SEXP water_type, SEXP ion_type,
   return call_guard(brine_alloc, &work, cont);
 }
 
-/* R_init_dseams publishes these addresses. dseams_capi resolves them
-   and is the library R calls. The bodies, including finalizers, stay
-   in this library. */
+/* R_init_dseams publishes these addresses. dseams_capi is linked
+   against the same symbols and is the library R calls. The bodies,
+   including finalizers, stay in this library, which the loader keeps
+   mapped while dseams_capi is open. */
 void seams_register_ccallables(DllInfo *dll) {
   (void)dll;
 #define SEAMS_R_ROW(name, n) R_RegisterCCallable("dseams", #name, (DL_FUNC)name);

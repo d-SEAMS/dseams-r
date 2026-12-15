@@ -1,9 +1,9 @@
 #ifndef SEAMS_CAPI_TABLE_H_
 #define SEAMS_CAPI_TABLE_H_
 
-/* Name and arity of each seams_r_* routine. The main library registers
+/* Name and arity of each seams_r_* routine. The main library publishes
    these with R_RegisterCCallable. dseams_capi expands the same list,
-   resolves each pointer with R_GetCCallable, and registers it. */
+   links each symbol from the main library, and registers it. */
 #define SEAMS_R_CALLS(X)  \
   X(seams_r_box, 1) \
   X(seams_r_brine, 6) \

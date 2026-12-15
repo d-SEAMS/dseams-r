@@ -460,6 +460,6 @@ int sprintf_result_(int size, double capacity) {
 }
 
 // cpp11 calls this from R_init_dseams after it registers the frame API.
-// The seams_r_* bodies stay in this library; dseams_capi only looks them up.
+// The seams_r_* bodies stay in this library. dseams_capi links them.
 [[cpp11::init]]
 void seams_register_callables(DllInfo* dll) { seams_register_ccallables(dll); }

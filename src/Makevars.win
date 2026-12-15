@@ -96,13 +96,13 @@ all: $(SHLIB) dseams_capi.dll
 	  $(STRIP_STATIC_LIB) $(SHLIB); \
 	fi
 
-# The registrar resolves seams_r_* from this library with R_GetCCallable.
-# Finalizers stay in $(SHLIB), so this object has none.
+# The registrar is linked against $(SHLIB), so the loader keeps that
+# library mapped while the registrar is open. Finalizers stay in $(SHLIB).
 # The suffix is literal: R reads Makevars before Makeconf, so
 # $(SHLIB_EXT) is still empty when this target name is expanded.
-dseams_capi.dll: seams_capi_init.c seams_capi_table.h
+dseams_capi.dll: seams_capi_init.c seams_capi_table.h $(SHLIB)
 	$(CC) -I"$(R_INCLUDE_DIR)" -DNDEBUG $(ALL_CPPFLAGS) $(ALL_CFLAGS) -c seams_capi_init.c -o seams_capi_init.o
-	$(SHLIB_LINK) -o $@ seams_capi_init.o $(SHLIB_LIBADD) $(SAN_LIBS) $(LIBR)
+	$(SHLIB_LINK) -o $@ seams_capi_init.o $(SHLIB) $(DLLFLAGS) $(SHLIB_LIBADD) $(SAN_LIBS) $(LIBR)
 
 reader-stamp: $(READER_DEPS)
 	@touch reader-stamp
