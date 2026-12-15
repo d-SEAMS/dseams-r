@@ -49,7 +49,113 @@
 #' @useDynLib dseams, .registration = TRUE
 "_PACKAGE"
 
+# The same names, in the same order, as src/seams_capi_table.h.
+.capi_syms <- c(
+  "seams_r_box",
+  "seams_r_brine",
+  "seams_r_cages",
+  "seams_r_cages_labels",
+  "seams_r_capi_info",
+  "seams_r_chill",
+  "seams_r_coordination",
+  "seams_r_count",
+  "seams_r_density",
+  "seams_r_directed_hbonds",
+  "seams_r_domains",
+  "seams_r_fingerprint",
+  "seams_r_fingerprint_atoms",
+  "seams_r_hbond_tcf_curve",
+  "seams_r_hbond_tcf_fit",
+  "seams_r_hbond_tcf_new",
+  "seams_r_hbond_tcf_push",
+  "seams_r_hbonds",
+  "seams_r_ids",
+  "seams_r_knn",
+  "seams_r_label_name",
+  "seams_r_monolayer",
+  "seams_r_neighbours",
+  "seams_r_pairs",
+  "seams_r_positions",
+  "seams_r_prisms",
+  "seams_r_q4q6",
+  "seams_r_q6bar",
+  "seams_r_ql",
+  "seams_r_rdf",
+  "seams_r_read",
+  "seams_r_ring_symmetry_name",
+  "seams_r_rings",
+  "seams_r_rings_chordless",
+  "seams_r_running_cn",
+  "seams_r_set_atoms",
+  "seams_r_signature",
+  "seams_r_signature_edge",
+  "seams_r_site",
+  "seams_r_steinhardt",
+  "seams_r_system",
+  "seams_r_system_symmetry",
+  "seams_r_threads",
+  "seams_r_types",
+  "seams_r_vertices",
+  "seams_r_voronoi"
+)
+
 .onLoad <- function(libname, pkgname) {
+  # useDynLib has already run R_init_dseams, which publishes seams_r_*.
+  # Load the registrar after that so R_GetCCallable can see them.
+  if (!"dseams_capi" %in% names(getLoadedDLLs())) {
+    pkg_dir <- getNamespaceInfo(asNamespace(pkgname), "path")
+    if (!is.character(pkg_dir) || length(pkg_dir) < 1L || !nzchar(pkg_dir[[1L]])) {
+      pkg_dir <- if (file.exists(file.path(libname, "DESCRIPTION"))) {
+        libname
+      } else {
+        file.path(libname, pkgname)
+      }
+    } else {
+      pkg_dir <- pkg_dir[[1L]]
+    }
+    arch <- .Platform$r_arch
+    capi_so <- paste0("dseams_capi", .Platform$dynlib.ext)
+    candidates <- file.path(pkg_dir, "libs", capi_so)
+    if (nzchar(arch)) {
+      candidates <- c(file.path(pkg_dir, "libs", arch, capi_so), candidates)
+    }
+    candidates <- c(candidates, file.path(pkg_dir, "src", capi_so))
+    found <- candidates[file.exists(candidates)]
+    if (!length(found)) {
+      stop("cannot find ", capi_so, call. = FALSE)
+    }
+    dyn.load(found[[1L]], local = TRUE)
+  }
+  ns <- asNamespace(pkgname)
+  routines <- getDLLRegisteredRoutines(getLoadedDLLs()[["dseams_capi"]])$.Call
+  if (length(routines) != length(.capi_syms)) {
+    stop(
+      "dseams_capi registered ", length(routines),
+      " routines, expected ", length(.capi_syms),
+      call. = FALSE
+    )
+  }
+  missing <- .capi_syms[!vapply(
+    .capi_syms,
+    function(name) !is.null(routines[[name]]),
+    logical(1)
+  )]
+  if (length(missing)) {
+    stop(
+      "C API symbols are missing from dseams_capi: ",
+      paste(missing, collapse = ", "),
+      call. = FALSE
+    )
+  }
+  capi <- lapply(.capi_syms, function(name) routines[[name]]$address)
+  names(capi) <- .capi_syms
+  if (environmentIsLocked(ns)) {
+    if (!exists(".capi", envir = ns, inherits = FALSE)) {
+      stop("namespace is locked and .capi is missing", call. = FALSE)
+    }
+  } else {
+    assign(".capi", capi, envir = ns)
+  }
   n <- getOption("dseams.threads")
   if (is.null(n)) {
     limit <- Sys.getenv("_R_CHECK_LIMIT_CORES_", "")

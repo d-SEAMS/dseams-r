@@ -1,6 +1,10 @@
 # Copyright (c) d-SEAMS developers
 # .Call wrappers over include/seams.h. The libseams_lang frame API stays
 # in dseams.R.
+#
+# cpp11::cpp_register() records .Call(symbol) in src/cpp11.cpp.
+# dseams_capi registers these routines. .capi holds their addresses so
+# the generated table does not publish them from the main library.
 
 .tag <- function(x, cls) {
   structure(x, class = c(cls, class(x)))
@@ -27,7 +31,7 @@
 #' sys
 #' @export
 seams_system_new <- function() {
-  ext <- .Call(seams_r_system)
+  ext <- .Call(.capi[["seams_r_system"]])
   class(ext) <- "dseams_system"
   ext
 }
@@ -54,8 +58,7 @@ seams_system_new <- function() {
 #' seams_system_read(sys, dseams_example("ice1h.lammpstrj"))
 #' @export
 seams_system_read <- function(sys, path, frame = 1L, type = -1L) {
-  .Call(
-    seams_r_read, sys, normalizePath(path, mustWork = TRUE),
+  .Call(.capi[["seams_r_read"]], sys, normalizePath(path, mustWork = TRUE),
     as.integer(frame), as.integer(type)
   )
 }
@@ -70,7 +73,7 @@ seams_system_read <- function(sys, path, frame = 1L, type = -1L) {
 #' seams_system_count(sys)
 #' @export
 seams_system_count <- function(sys) {
-  .Call(seams_r_count, sys)
+  .Call(.capi[["seams_r_count"]], sys)
 }
 
 #' Set the OpenMP width used by the next analysis.
@@ -82,7 +85,7 @@ seams_system_count <- function(sys) {
 #' seams_set_num_threads(1L)
 #' @export
 seams_set_num_threads <- function(n) {
-  .Call(seams_r_threads, as.integer(n))
+  .Call(.capi[["seams_r_threads"]], as.integer(n))
 }
 
 #' Original CHILL population counts
@@ -109,8 +112,7 @@ seams_set_num_threads <- function(n) {
 #' seams_chill(sys)
 #' @export
 seams_chill <- function(sys, cutoff = 3.5, type = 0L, graph = 0L, rule = 0L) {
-  out <- .Call(
-    seams_r_chill, sys, cutoff, as.integer(type),
+  out <- .Call(.capi[["seams_r_chill"]], sys, cutoff, as.integer(type),
     as.integer(graph), as.integer(rule)
   )
   names(out) <- .chill_names
@@ -130,8 +132,7 @@ seams_chill <- function(sys, cutoff = 3.5, type = 0L, graph = 0L, rule = 0L) {
 #' seams_steinhardt(sys, order = 6L)
 #' @export
 seams_steinhardt <- function(sys, order, cutoff = 3.5, average = FALSE) {
-  out <- .Call(
-    seams_r_steinhardt, sys, cutoff, as.integer(order),
+  out <- .Call(.capi[["seams_r_steinhardt"]], sys, cutoff, as.integer(order),
     as.integer(average)
   )
   names(out) <- c("ql", "qlbar")
@@ -155,8 +156,7 @@ seams_steinhardt <- function(sys, order, cutoff = 3.5, average = FALSE) {
 #' @export
 seams_cages <- function(sys, cutoff = 3.5, graph = 2L, k = 4L,
                         complete = FALSE) {
-  out <- .Call(
-    seams_r_cages, sys, cutoff, as.integer(graph),
+  out <- .Call(.capi[["seams_r_cages"]], sys, cutoff, as.integer(graph),
     as.integer(k), as.integer(complete)
   )
   names(out) <- c("n_hex", "n_cubic", "n_water", "n_both")
@@ -176,8 +176,7 @@ seams_cages <- function(sys, cutoff = 3.5, graph = 2L, k = 4L,
 #' seams_signature_cages(sys, "512")
 #' @export
 seams_signature_cages <- function(sys, spec, cutoff = 3.5, graph = 0L) {
-  out <- .Call(
-    seams_r_signature, sys, cutoff, as.integer(graph), spec
+  out <- .Call(.capi[["seams_r_signature"]], sys, cutoff, as.integer(graph), spec
   )
   names(out) <- c("n_cages", "n_atoms")
   .tag(out, "dseams_signature")
@@ -197,8 +196,7 @@ seams_signature_cages <- function(sys, spec, cutoff = 3.5, graph = 0L) {
 #' @export
 seams_neighbours_knn <- function(sys, k = 4L, cutoff = 3.5, mutual = TRUE) {
   .tag(
-    .Call(
-      seams_r_knn, sys, as.integer(k), cutoff, as.integer(mutual)
+    .Call(.capi[["seams_r_knn"]], sys, as.integer(k), cutoff, as.integer(mutual)
     ),
     "dseams_nnz"
   )
@@ -216,7 +214,7 @@ seams_neighbours_knn <- function(sys, k = 4L, cutoff = 3.5, mutual = TRUE) {
 #' seams_rdf(sys)
 #' @export
 seams_rdf <- function(sys, rmax = 6, bins = 8L) {
-  out <- .Call(seams_r_rdf, sys, rmax, as.integer(bins))
+  out <- .Call(.capi[["seams_r_rdf"]], sys, rmax, as.integer(bins))
   names(out) <- c("r", "g", "volume")
   .tag(out, "dseams_rdf")
 }
@@ -234,7 +232,7 @@ seams_rdf <- function(sys, rmax = 6, bins = 8L) {
 #' @export
 seams_running_cn <- function(sys, rmax = 6, bins = 8L) {
   .tag(
-    .Call(seams_r_running_cn, sys, rmax, as.integer(bins)),
+    .Call(.capi[["seams_r_running_cn"]], sys, rmax, as.integer(bins)),
     "dseams_running_cn"
   )
 }
@@ -251,7 +249,7 @@ seams_running_cn <- function(sys, rmax = 6, bins = 8L) {
 #' seams_coordination(sys)
 #' @export
 seams_coordination <- function(sys, rmax = 3.5, bins = 8L) {
-  .Call(seams_r_coordination, sys, rmax, as.integer(bins))
+  .Call(.capi[["seams_r_coordination"]], sys, rmax, as.integer(bins))
 }
 
 #' Hydrogen-bond count.
@@ -273,7 +271,7 @@ seams_coordination <- function(sys, rmax = 3.5, bins = 8L) {
 #' @export
 seams_hbonds <- function(sys, cutoff = 3.5, oxygen_type = 1L,
                          hydrogen_type = 2L, dist = 2.42, angle = 30) {
-  .Call(seams_r_hbonds, sys, cutoff, as.integer(oxygen_type),
+  .Call(.capi[["seams_r_hbonds"]], sys, cutoff, as.integer(oxygen_type),
         as.integer(hydrogen_type), dist, angle)
 }
 
@@ -315,7 +313,7 @@ seams_directed_hbonds <- function(sys, donor_types, acceptor_types,
   stopifnot(inherits(sys, "dseams_system"),
             length(hydrogen_type) == 1L, length(exclude_same_mol) == 1L,
             is.logical(exclude_same_mol), !is.na(exclude_same_mol))
-  out <- .Call(seams_r_directed_hbonds, sys,
+  out <- .Call(.capi[["seams_r_directed_hbonds"]], sys,
                .hbond_integer(donor_types, "donor_types"),
                .hbond_integer(acceptor_types, "acceptor_types"),
                .hbond_integer(hydrogen_type, "hydrogen_type"),
@@ -366,7 +364,7 @@ seams_hbond_lifetime_new <- function(max_lag, dt, origin_stride = 1L,
   stopifnot(length(max_lag) == 1L, length(dt) == 1L,
             length(origin_stride) == 1L, length(directed) == 1L,
             is.logical(directed), !is.na(directed))
-  ext <- .Call(seams_r_hbond_tcf_new, .hbond_integer(max_lag, "max_lag"),
+  ext <- .Call(.capi[["seams_r_hbond_tcf_new"]], .hbond_integer(max_lag, "max_lag"),
                .hbond_integer(origin_stride, "origin_stride"), dt, directed)
   class(ext) <- "dseams_hbond_lifetime"
   ext
@@ -376,7 +374,7 @@ seams_hbond_lifetime_new <- function(max_lag, dt, origin_stride = 1L,
 #' @export
 seams_hbond_lifetime_push <- function(lifetime, edges) {
   stopifnot(is.data.frame(edges), all(c("donor", "acceptor") %in% names(edges)))
-  .Call(seams_r_hbond_tcf_push, lifetime, .hbond_integer(edges$donor, "donor"),
+  .Call(.capi[["seams_r_hbond_tcf_push"]], lifetime, .hbond_integer(edges$donor, "donor"),
         .hbond_integer(edges$acceptor, "acceptor"))
   invisible(lifetime)
 }
@@ -384,7 +382,7 @@ seams_hbond_lifetime_push <- function(lifetime, edges) {
 #' @rdname seams_hbond_lifetime_new
 #' @export
 seams_hbond_lifetime_curve <- function(lifetime) {
-  out <- .Call(seams_r_hbond_tcf_curve, lifetime)
+  out <- .Call(.capi[["seams_r_hbond_tcf_curve"]], lifetime)
   names(out) <- c("lag_time", "intermittent", "continuous", "n_origins")
   as.data.frame(out)
 }
@@ -393,7 +391,7 @@ seams_hbond_lifetime_curve <- function(lifetime) {
 #' @export
 seams_hbond_lifetime_fit <- function(lifetime, t_start = 0, t_end = 0) {
   stopifnot(length(t_start) == 1L, length(t_end) == 1L)
-  out <- .Call(seams_r_hbond_tcf_fit, lifetime, as.numeric(t_start), as.numeric(t_end))
+  out <- .Call(.capi[["seams_r_hbond_tcf_fit"]], lifetime, as.numeric(t_start), as.numeric(t_end))
   names(out) <- c("tau_c_int", "tau_c_exp", "tau_s_int", "tau_s_exp")
   out
 }
@@ -422,7 +420,7 @@ seams_hbond_lifetime_fit <- function(lifetime, t_start = 0, t_end = 0) {
 #' @export
 seams_voronoi <- function(sys, seed_radius = 0) {
   stopifnot(inherits(sys, "dseams_system"), length(seed_radius) == 1L)
-  cells <- .Call(seams_r_voronoi, sys, seed_radius)
+  cells <- .Call(.capi[["seams_r_voronoi"]], sys, seed_radius)
   names(cells) <- c("volumes", "surface_areas", "site_offsets", "face_areas",
                     "neighbours", "shifts", "face_offsets", "vertex_offsets")
   cells
@@ -442,8 +440,7 @@ seams_voronoi <- function(sys, seed_radius = 0) {
 #' @export
 seams_density_axis <- function(sys, type = 0L, bins = 4L, axis = 2L) {
   .tag(
-    .Call(
-      seams_r_density, sys, as.integer(type), as.integer(bins),
+    .Call(.capi[["seams_r_density"]], sys, as.integer(type), as.integer(bins),
       as.integer(axis)
     ),
     "dseams_density"
@@ -463,7 +460,7 @@ seams_density_axis <- function(sys, type = 0L, bins = 4L, axis = 2L) {
 #' seams_fingerprint(sys)
 #' @export
 seams_fingerprint <- function(sys, cutoff = 3.5, hops = 2L) {
-  out <- .Call(seams_r_fingerprint, sys, cutoff, as.integer(hops))
+  out <- .Call(.capi[["seams_r_fingerprint"]], sys, cutoff, as.integer(hops))
   names(out) <- c("key_length", "ring_sum")
   .tag(out, "dseams_fingerprint")
 }
@@ -483,7 +480,7 @@ seams_fingerprint <- function(sys, cutoff = 3.5, hops = 2L) {
 #' seams_contact_pairs(sys, "1=cationHead")
 #' @export
 seams_contact_pairs <- function(sys, spec) {
-  out <- .Call(seams_r_pairs, sys, spec)
+  out <- .Call(.capi[["seams_r_pairs"]], sys, spec)
   names(out) <- c("n_pairs", "n_cation", "n_anion")
   .tag(out, "dseams_contacts")
 }
@@ -505,7 +502,7 @@ seams_contact_pairs <- function(sys, spec) {
 #' seams_domains(sys, "1=waterO")
 #' @export
 seams_domains <- function(sys, spec, cutoff = 3.5, subset = 0L) {
-  out <- .Call(seams_r_domains, sys, cutoff, spec, as.integer(subset))
+  out <- .Call(.capi[["seams_r_domains"]], sys, cutoff, spec, as.integer(subset))
   names(out) <- c("n_subset", "largest", "percolation")
   .tag(out, "dseams_domains")
 }
@@ -522,7 +519,7 @@ seams_domains <- function(sys, spec, cutoff = 3.5, subset = 0L) {
 #' seams_prisms(sys)
 #' @export
 seams_prisms <- function(sys, cutoff = 3.5) {
-  .tag(.Call(seams_r_prisms, sys, cutoff), "dseams_prisms")
+  .tag(.Call(.capi[["seams_r_prisms"]], sys, cutoff), "dseams_prisms")
 }
 
 #' Primitive-ring histogram of a monolayer.
@@ -541,8 +538,7 @@ seams_prisms <- function(sys, cutoff = 3.5) {
 seams_monolayer <- function(sys, cutoff = 3.5, max_depth = 6L,
                             sheet_area = 100) {
   .tag(
-    .Call(
-      seams_r_monolayer, sys, cutoff, as.integer(max_depth),
+    .Call(.capi[["seams_r_monolayer"]], sys, cutoff, as.integer(max_depth),
       sheet_area
     ),
     "dseams_monolayer"
@@ -564,8 +560,7 @@ seams_monolayer <- function(sys, cutoff = 3.5, max_depth = 6L,
 seams_rings_vertices <- function(sys, cutoff = 3.5, max_depth = 6L,
                                  index = 0L) {
   .tag(
-    .Call(
-      seams_r_vertices, sys, cutoff, as.integer(max_depth),
+    .Call(.capi[["seams_r_vertices"]], sys, cutoff, as.integer(max_depth),
       as.integer(index)
     ),
     "dseams_vertices"
@@ -583,7 +578,7 @@ seams_rings_vertices <- function(sys, cutoff = 3.5, max_depth = 6L,
 #' seams_site_table(sys, "1=waterO")
 #' @export
 seams_site_table <- function(sys, spec) {
-  .tag(.Call(seams_r_site, sys, spec), "dseams_sites")
+  .tag(.Call(.capi[["seams_r_site"]], sys, spec), "dseams_sites")
 }
 
 #' C API ABI and version metadata.
@@ -594,7 +589,7 @@ seams_site_table <- function(sys, spec) {
 #' seams_capi_info()
 #' @export
 seams_capi_info <- function() {
-  out <- .Call(seams_r_capi_info)
+  out <- .Call(.capi[["seams_r_capi_info"]])
   names(out) <- c(
     "abi", "version", "major", "minor", "patch", "version_string"
   )
@@ -609,7 +604,7 @@ seams_capi_info <- function() {
 #' seams_label_name(1L)
 #' @export
 seams_label_name <- function(label) {
-  .Call(seams_r_label_name, as.integer(label))
+  .Call(.capi[["seams_r_label_name"]], as.integer(label))
 }
 
 #' Human-readable ring symmetry name.
@@ -620,7 +615,7 @@ seams_label_name <- function(label) {
 #' seams_ring_symmetry_name(2L)
 #' @export
 seams_ring_symmetry_name <- function(symmetry) {
-  .Call(seams_r_ring_symmetry_name, as.integer(symmetry))
+  .Call(.capi[["seams_r_ring_symmetry_name"]], as.integer(symmetry))
 }
 
 #' Populate a system handle from R arrays.
@@ -646,8 +641,7 @@ seams_system_set_atoms <- function(sys, xyz, box, types = NULL, ids = NULL) {
   box <- as.numeric(box)
   types_arg <- if (is.null(types)) NULL else as.integer(types)
   ids_arg <- if (is.null(ids)) NULL else as.integer(ids)
-  invisible(.Call(
-    seams_r_set_atoms, sys, xyz, box, types_arg, ids_arg
+  invisible(.Call(.capi[["seams_r_set_atoms"]], sys, xyz, box, types_arg, ids_arg
   ))
 }
 
@@ -662,7 +656,7 @@ seams_system_set_atoms <- function(sys, xyz, box, types = NULL, ids = NULL) {
 #' seams_system_box(sys)
 #' @export
 seams_system_box <- function(sys) {
-  out <- .Call(seams_r_box, sys)
+  out <- .Call(.capi[["seams_r_box"]], sys)
   names(out) <- c("ox", "oy", "oz", "lx", "ly", "lz", "xy", "xz", "yz")
   out
 }
@@ -677,7 +671,7 @@ seams_system_box <- function(sys) {
 #' head(seams_system_positions(sys))
 #' @export
 seams_system_positions <- function(sys) {
-  out <- .Call(seams_r_positions, sys)
+  out <- .Call(.capi[["seams_r_positions"]], sys)
   colnames(out) <- c("x", "y", "z")
   out
 }
@@ -692,7 +686,7 @@ seams_system_positions <- function(sys) {
 #' head(seams_system_types(sys))
 #' @export
 seams_system_types <- function(sys) {
-  .Call(seams_r_types, sys)
+  .Call(.capi[["seams_r_types"]], sys)
 }
 
 #' Atom IDs stored on a system.
@@ -705,7 +699,7 @@ seams_system_types <- function(sys) {
 #' head(seams_system_ids(sys))
 #' @export
 seams_system_ids <- function(sys) {
-  .Call(seams_r_ids, sys)
+  .Call(.capi[["seams_r_ids"]], sys)
 }
 
 #' Shell symmetry labels on a system.
@@ -721,7 +715,7 @@ seams_system_ids <- function(sys) {
 #' table(seams_system_symmetry(sys))
 #' @export
 seams_system_symmetry <- function(sys, shell_rmsd = 0.12) {
-  .Call(seams_r_system_symmetry, sys, shell_rmsd)
+  .Call(.capi[["seams_r_system_symmetry"]], sys, shell_rmsd)
 }
 
 #' Local q4 and q6 on the cutoff shell of a system.
@@ -736,7 +730,7 @@ seams_system_symmetry <- function(sys, shell_rmsd = 0.12) {
 #' head(seams_q4q6(sys))
 #' @export
 seams_q4q6 <- function(sys, cutoff = 3.5, type = 0L) {
-  out <- .Call(seams_r_q4q6, sys, cutoff, as.integer(type))
+  out <- .Call(.capi[["seams_r_q4q6"]], sys, cutoff, as.integer(type))
   data.frame(q4 = out[[1L]], q6 = out[[2L]])
 }
 
@@ -753,8 +747,7 @@ seams_q4q6 <- function(sys, cutoff = 3.5, type = 0L) {
 #' seams_q6bar(sys)[c("mean", "median", "n_ice")]
 #' @export
 seams_q6bar <- function(sys, cutoff = 3.5, type = 0L, ice_cut = 0.36) {
-  out <- .Call(
-    seams_r_q6bar, sys, cutoff, as.integer(type), ice_cut
+  out <- .Call(.capi[["seams_r_q6bar"]], sys, cutoff, as.integer(type), ice_cut
   )
   names(out) <- c("q6bar", "mean", "median", "n_ice")
   out
@@ -774,8 +767,7 @@ seams_q6bar <- function(sys, cutoff = 3.5, type = 0L, ice_cut = 0.36) {
 #' seams_ql(sys, order = 6L, graph = 0L)
 #' @export
 seams_ql <- function(sys, order = 6L, cutoff = 3.5, type = 0L, graph = 0L) {
-  out <- .Call(
-    seams_r_ql, sys, cutoff, as.integer(type),
+  out <- .Call(.capi[["seams_r_ql"]], sys, cutoff, as.integer(type),
     as.integer(order), as.integer(graph)
   )
   names(out) <- c("ql", "qlbar")
@@ -799,8 +791,7 @@ seams_ql <- function(sys, order = 6L, cutoff = 3.5, type = 0L, graph = 0L) {
 #' @export
 seams_cages_labels <- function(sys, cutoff = 3.5, type = 0L, graph = 2L,
                                k = 4L, complete = FALSE) {
-  out <- .Call(
-    seams_r_cages_labels, sys, cutoff, as.integer(type),
+  out <- .Call(.capi[["seams_r_cages_labels"]], sys, cutoff, as.integer(type),
     as.integer(graph), as.integer(k), as.integer(complete)
   )
   labels <- out[[1L]]
@@ -829,8 +820,7 @@ seams_cages_labels <- function(sys, cutoff = 3.5, type = 0L, graph = 2L,
 #' @export
 seams_signature_cages_edge <- function(sys, spec, edge = "", cutoff = 3.5,
                                        type = 0L, graph = 0L) {
-  out <- .Call(
-    seams_r_signature_edge, sys, cutoff,
+  out <- .Call(.capi[["seams_r_signature_edge"]], sys, cutoff,
     as.integer(type), as.integer(graph), spec, edge
   )
   names(out) <- c("n_cages", "n_atoms")
@@ -852,8 +842,7 @@ seams_signature_cages_edge <- function(sys, spec, edge = "", cutoff = 3.5,
 #' length(nb$cols)
 #' @export
 seams_neighbours <- function(sys, cutoff = 3.5, type = 0L, graph = 0L) {
-  out <- .Call(
-    seams_r_neighbours, sys, cutoff, as.integer(type), as.integer(graph)
+  out <- .Call(.capi[["seams_r_neighbours"]], sys, cutoff, as.integer(type), as.integer(graph)
   )
   names(out) <- c("offsets", "cols", "n_rows")
   out
@@ -875,8 +864,7 @@ seams_neighbours <- function(sys, cutoff = 3.5, type = 0L, graph = 0L) {
 #' @export
 seams_rings <- function(sys, cutoff = 3.5, type = 0L, graph = 0L,
                         max_depth = 6L) {
-  out <- .Call(
-    seams_r_rings, sys, cutoff, as.integer(type),
+  out <- .Call(.capi[["seams_r_rings"]], sys, cutoff, as.integer(type),
     as.integer(graph), as.integer(max_depth)
   )
   names(out) <- c("n_rings", "histogram", "sizes", "symmetry", "fraction")
@@ -899,8 +887,7 @@ seams_rings <- function(sys, cutoff = 3.5, type = 0L, graph = 0L,
 #' @export
 seams_rings_chordless <- function(sys, size = 6L, cutoff = 3.5, type = 0L,
                                   graph = 0L) {
-  out <- .Call(
-    seams_r_rings_chordless, sys, cutoff,
+  out <- .Call(.capi[["seams_r_rings_chordless"]], sys, cutoff,
     as.integer(type), as.integer(graph), as.integer(size)
   )
   names(out) <- c("n_rings", "rings", "per_atom")
@@ -926,8 +913,7 @@ seams_rings_chordless <- function(sys, size = 6L, cutoff = 3.5, type = 0L,
 seams_fingerprint_atoms <- function(sys, cutoff = 3.5, hops = 2L, type = 0L,
                                     k = 4L, graph = 0L,
                                     color_types = FALSE) {
-  out <- .Call(
-    seams_r_fingerprint_atoms, sys, cutoff,
+  out <- .Call(.capi[["seams_r_fingerprint_atoms"]], sys, cutoff,
     as.integer(type), as.integer(k), as.integer(graph),
     as.integer(hops), as.integer(color_types)
   )
@@ -952,8 +938,7 @@ seams_fingerprint_atoms <- function(sys, cutoff = 3.5, hops = 2L, type = 0L,
 #' @export
 seams_brine <- function(sys, ice, water_type = 0L, ion_type = 0L,
                         n_bins = 8L, axis = 2L) {
-  out <- .Call(
-    seams_r_brine, sys, as.integer(ice),
+  out <- .Call(.capi[["seams_r_brine"]], sys, as.integer(ice),
     as.integer(water_type), as.integer(ion_type),
     as.integer(n_bins), as.integer(axis)
   )

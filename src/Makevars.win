@@ -90,11 +90,19 @@ OBJECTS = cpp11.o dseams.o dseams_r_io.o seams_call.o $(SEAMS_OBJECTS) linkcell_
 # the compiled-code check; STRIP_SHARED_LIB (strip --strip-unneeded, what
 # R CMD INSTALL --strip runs) would remove it. DSEAMS_KEEP_DEBUG=1 in the
 # environment keeps the debug sections.
-all: $(SHLIB)
+all: $(SHLIB) dseams_capi.dll
 	@if test -n "$(STRIP_STATIC_LIB)" && test "$${DSEAMS_KEEP_DEBUG:-0}" != 1; then \
 	  echo "$(STRIP_STATIC_LIB) $(SHLIB)"; \
 	  $(STRIP_STATIC_LIB) $(SHLIB); \
 	fi
+
+# The registrar resolves seams_r_* from this library with R_GetCCallable.
+# Finalizers stay in $(SHLIB), so this object has none.
+# The suffix is literal: R reads Makevars before Makeconf, so
+# $(SHLIB_EXT) is still empty when this target name is expanded.
+dseams_capi.dll: seams_capi_init.c seams_capi_table.h
+	$(CC) -I"$(R_INCLUDE_DIR)" -DNDEBUG $(ALL_CPPFLAGS) $(ALL_CFLAGS) -c seams_capi_init.c -o seams_capi_init.o
+	$(SHLIB_LINK) -o $@ seams_capi_init.o $(SHLIB_LIBADD) $(SAN_LIBS) $(LIBR)
 
 reader-stamp: $(READER_DEPS)
 	@touch reader-stamp

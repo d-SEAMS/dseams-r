@@ -9,8 +9,10 @@
 
 #include <R.h>
 #include <Rinternals.h>
+#include <R_ext/Rdynload.h>
 
 #include "seams.h"
+#include "seams_capi_table.h"
 #include "readcon-core.h"
 
 static seams_system *sys_of(SEXP ext) {
@@ -1322,3 +1324,14 @@ SEXP seams_r_brine(SEXP ext, SEXP ice, SEXP water_type, SEXP ion_type,
   work.slot.handle = front;
   return call_guard(brine_alloc, &work, cont);
 }
+
+/* R_init_dseams publishes these addresses. dseams_capi resolves them
+   and is the library R calls. The bodies, including finalizers, stay
+   in this library. */
+void seams_register_ccallables(DllInfo *dll) {
+  (void)dll;
+#define SEAMS_R_ROW(name, n) R_RegisterCCallable("dseams", #name, (DL_FUNC)name);
+  SEAMS_R_CALLS(SEAMS_R_ROW)
+#undef SEAMS_R_ROW
+}
+
