@@ -1352,4 +1352,3 @@ void seams_register_ccallables(DllInfo *dll) {
   SEAMS_R_CALLS(SEAMS_R_ROW)
 #undef SEAMS_R_ROW
 }
-
