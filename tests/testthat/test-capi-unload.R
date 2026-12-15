@@ -35,7 +35,7 @@ test_that("reload after library.dynam.unload still runs finalizers and the C API
     c(
       "capi <- commandArgs(trailingOnly = TRUE)[[1L]]",
       "stopifnot(file.exists(capi))",
-      "dyn.load(capi, local = FALSE, now = TRUE)",
+      "dyn.load(capi, local = FALSE, now = TRUE, DLLpath = dirname(capi))",
       "dll <- getLoadedDLLs()[['dseams_capi']]",
       "addr <- getDLLRegisteredRoutines(dll)$.Call[['seams_r_system']]$address",
       "alone <- .Call(addr)",
@@ -70,7 +70,7 @@ test_that("reload after library.dynam.unload still runs finalizers and the C API
       "dyn.unload(getLoadedDLLs()[['dseams_capi']][['path']])",
       "invisible(gc())",
       "library.dynam('dseams', 'dseams', dirname(lib))",
-      "dyn.load(again, local = TRUE, now = TRUE)",
+      "dyn.load(again, local = TRUE, now = TRUE, DLLpath = dirname(again))",
       "unloadNamespace('dseams')",
       "invisible(gc())",
       "suppressPackageStartupMessages(library(dseams))",
@@ -83,19 +83,47 @@ test_that("reload after library.dynam.unload still runs finalizers and the C API
     ),
     script
   )
-  out <- tempfile()
-  status <- system2(
-    file.path(R.home("bin"), "Rscript"),
-    c("--vanilla", script, capi),
-    stdout = out,
-    stderr = out,
-    env = c(
-      paste0("R_LIBS=", paste(.libPaths(), collapse = .Platform$path.sep)),
-      paste0("R_LIBS_USER=", paste(.libPaths(), collapse = .Platform$path.sep))
-    )
+  # On Windows, system2(env=) is pasted onto the command line and is
+  # not the process environment. Rscript takes the first argument that
+  # does not start with "--" as the script, so an R_LIBS= argument
+  # becomes the file name. The child inherits the variables set here.
+  # Arguments are quoted because that paste does not quote them.
+  libs <- paste(.libPaths(), collapse = .Platform$path.sep)
+  old <- Sys.getenv(c("R_LIBS", "R_LIBS_USER"), unset = NA_character_)
+  Sys.setenv(R_LIBS = libs, R_LIBS_USER = libs)
+  on.exit({
+    if (is.na(old[["R_LIBS"]])) {
+      Sys.unsetenv("R_LIBS")
+    } else {
+      Sys.setenv(R_LIBS = old[["R_LIBS"]])
+    }
+    if (is.na(old[["R_LIBS_USER"]])) {
+      Sys.unsetenv("R_LIBS_USER")
+    } else {
+      Sys.setenv(R_LIBS_USER = old[["R_LIBS_USER"]])
+    }
+  }, add = TRUE)
+  rscript <- file.path(
+    R.home("bin"),
+    if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript"
   )
+  args <- c("--vanilla", shQuote(script), shQuote(capi))
+  out <- tempfile()
+  status <- system2(rscript, args, stdout = out, stderr = out)
   log <- paste(readLines(out, warn = FALSE), collapse = "\n")
-  expect_identical(status, 0L, info = log)
+  if (!identical(status, 0L)) {
+    cat(
+      sprintf(
+        "child status %s\ncommand: %s %s\n%s\n",
+        status,
+        rscript,
+        paste(args, collapse = " "),
+        if (nzchar(log)) log else "(no stdout or stderr)"
+      ),
+      file = stderr()
+    )
+  }
+  expect_identical(status, 0L)
   expect_match(log, "alone-ok")
   expect_match(log, "reload-ok")
 })

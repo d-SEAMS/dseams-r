@@ -136,7 +136,12 @@ dseams_capi_path <- function(pkg_dir, arch = .Platform$r_arch) {
     } else {
       pkg_dir <- pkg_dir[[1L]]
     }
-    dyn.load(dseams_capi_path(pkg_dir), local = TRUE)
+    # Windows resolves the registrar's import of dseams.dll by the
+    # process DLL search path. LoadLibrary does not search the
+    # registrar's own directory. DLLpath is SetDllDirectory for this
+    # load. Unix ignores it.
+    capi <- dseams_capi_path(pkg_dir)
+    dyn.load(capi, local = TRUE, DLLpath = dirname(capi))
   }
   ns <- asNamespace(pkgname)
   routines <- getDLLRegisteredRoutines(getLoadedDLLs()[["dseams_capi"]])$.Call
