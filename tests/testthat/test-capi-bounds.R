@@ -48,6 +48,7 @@ test_that("the Unix registrar link selects @loader_path on Darwin", {
   text <- paste(readLines(hit[[1L]], warn = FALSE), collapse = "\n")
   expect_match(text, "CAPI_UNAME := $(shell uname -s)", fixed = TRUE)
   expect_match(text, "ifeq ($(CAPI_UNAME),Darwin)", fixed = TRUE)
-  expect_match(text, "install_name_tool -id @loader_path/dseams.so $(SHLIB)", fixed = TRUE)
+  expect_match(text, "PKG_LIBS += -Wl,-install_name,@loader_path/dseams.so", fixed = TRUE)
+  expect_false(grepl("install_name_tool", text, fixed = TRUE))
   expect_match(text, "-Wl,-rpath,'$$ORIGIN'", fixed = TRUE)
 })
