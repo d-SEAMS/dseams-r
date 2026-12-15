@@ -67,7 +67,7 @@ test_that("reload after library.dynam.unload still runs finalizers and the C API
       "stopifnot(n == 128L)",
       "rm(still)",
       "invisible(gc())",
-      "dyn.unload(again)",
+      "dyn.unload(getLoadedDLLs()[['dseams_capi']][['path']])",
       "invisible(gc())",
       "library.dynam('dseams', 'dseams', dirname(lib))",
       "dyn.load(again, local = TRUE, now = TRUE)",
