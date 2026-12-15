@@ -142,7 +142,11 @@ extern "C" SEXP _dseams_sprintf_result_(SEXP size, SEXP capacity) {
 
 extern "C" {
 /* .Call calls */
+extern SEXP seams_r_box(SEXP);
+extern SEXP seams_r_brine(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP seams_r_cages(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP seams_r_cages_labels(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP seams_r_capi_info(void);
 extern SEXP seams_r_chill(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP seams_r_coordination(SEXP, SEXP, SEXP);
 extern SEXP seams_r_count(SEXP);
@@ -150,73 +154,107 @@ extern SEXP seams_r_density(SEXP, SEXP, SEXP, SEXP);
 extern SEXP seams_r_directed_hbonds(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP seams_r_domains(SEXP, SEXP, SEXP, SEXP);
 extern SEXP seams_r_fingerprint(SEXP, SEXP, SEXP);
+extern SEXP seams_r_fingerprint_atoms(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP seams_r_hbond_tcf_curve(SEXP);
 extern SEXP seams_r_hbond_tcf_fit(SEXP, SEXP, SEXP);
 extern SEXP seams_r_hbond_tcf_new(SEXP, SEXP, SEXP, SEXP);
 extern SEXP seams_r_hbond_tcf_push(SEXP, SEXP, SEXP);
 extern SEXP seams_r_hbonds(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP seams_r_ids(SEXP);
 extern SEXP seams_r_knn(SEXP, SEXP, SEXP, SEXP);
+extern SEXP seams_r_label_name(SEXP);
 extern SEXP seams_r_monolayer(SEXP, SEXP, SEXP, SEXP);
+extern SEXP seams_r_neighbours(SEXP, SEXP, SEXP, SEXP);
 extern SEXP seams_r_pairs(SEXP, SEXP);
+extern SEXP seams_r_positions(SEXP);
 extern SEXP seams_r_prisms(SEXP, SEXP);
+extern SEXP seams_r_q4q6(SEXP, SEXP, SEXP);
+extern SEXP seams_r_q6bar(SEXP, SEXP, SEXP, SEXP);
+extern SEXP seams_r_ql(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP seams_r_rdf(SEXP, SEXP, SEXP);
 extern SEXP seams_r_read(SEXP, SEXP, SEXP, SEXP);
+extern SEXP seams_r_ring_symmetry_name(SEXP);
+extern SEXP seams_r_rings(SEXP, SEXP, SEXP, SEXP, SEXP);
+extern SEXP seams_r_rings_chordless(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP seams_r_running_cn(SEXP, SEXP, SEXP);
+extern SEXP seams_r_set_atoms(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP seams_r_signature(SEXP, SEXP, SEXP, SEXP);
+extern SEXP seams_r_signature_edge(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP seams_r_site(SEXP, SEXP);
 extern SEXP seams_r_steinhardt(SEXP, SEXP, SEXP, SEXP);
 extern SEXP seams_r_system(void);
+extern SEXP seams_r_system_symmetry(SEXP, SEXP);
 extern SEXP seams_r_threads(SEXP);
+extern SEXP seams_r_types(SEXP);
 extern SEXP seams_r_vertices(SEXP, SEXP, SEXP, SEXP);
 extern SEXP seams_r_voronoi(SEXP, SEXP);
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_dseams_cages_",            (DL_FUNC) &_dseams_cages_,            5},
-    {"_dseams_chill_plus_",       (DL_FUNC) &_dseams_chill_plus_,       5},
-    {"_dseams_get_threads_",      (DL_FUNC) &_dseams_get_threads_,      0},
-    {"_dseams_jump_tau90_",       (DL_FUNC) &_dseams_jump_tau90_,       5},
-    {"_dseams_lang_version_",     (DL_FUNC) &_dseams_lang_version_,     0},
-    {"_dseams_nframes_",          (DL_FUNC) &_dseams_nframes_,          1},
-    {"_dseams_nop_",              (DL_FUNC) &_dseams_nop_,              1},
-    {"_dseams_positions_",        (DL_FUNC) &_dseams_positions_,        1},
-    {"_dseams_q4_q6_",            (DL_FUNC) &_dseams_q4_q6_,            3},
-    {"_dseams_read_frame_",       (DL_FUNC) &_dseams_read_frame_,       3},
-    {"_dseams_readers_",          (DL_FUNC) &_dseams_readers_,          0},
-    {"_dseams_rings_",            (DL_FUNC) &_dseams_rings_,            5},
-    {"_dseams_set_threads_",      (DL_FUNC) &_dseams_set_threads_,      1},
-    {"_dseams_signature_cages_",  (DL_FUNC) &_dseams_signature_cages_,  5},
-    {"_dseams_sprintf_capacity_", (DL_FUNC) &_dseams_sprintf_capacity_, 1},
-    {"_dseams_sprintf_chk_",      (DL_FUNC) &_dseams_sprintf_chk_,      2},
-    {"_dseams_sprintf_result_",   (DL_FUNC) &_dseams_sprintf_result_,   2},
-    {"_dseams_steinhardt_",       (DL_FUNC) &_dseams_steinhardt_,       5},
-    {"_dseams_symmetry_",         (DL_FUNC) &_dseams_symmetry_,         2},
-    {"seams_r_cages",             (DL_FUNC) &seams_r_cages,             5},
-    {"seams_r_chill",             (DL_FUNC) &seams_r_chill,             5},
-    {"seams_r_coordination",      (DL_FUNC) &seams_r_coordination,      3},
-    {"seams_r_count",             (DL_FUNC) &seams_r_count,             1},
-    {"seams_r_density",           (DL_FUNC) &seams_r_density,           4},
-    {"seams_r_directed_hbonds",   (DL_FUNC) &seams_r_directed_hbonds,   8},
-    {"seams_r_domains",           (DL_FUNC) &seams_r_domains,           4},
-    {"seams_r_fingerprint",       (DL_FUNC) &seams_r_fingerprint,       3},
-    {"seams_r_hbond_tcf_curve",   (DL_FUNC) &seams_r_hbond_tcf_curve,   1},
-    {"seams_r_hbond_tcf_fit",     (DL_FUNC) &seams_r_hbond_tcf_fit,     3},
-    {"seams_r_hbond_tcf_new",     (DL_FUNC) &seams_r_hbond_tcf_new,     4},
-    {"seams_r_hbond_tcf_push",    (DL_FUNC) &seams_r_hbond_tcf_push,    3},
-    {"seams_r_hbonds",            (DL_FUNC) &seams_r_hbonds,            6},
-    {"seams_r_knn",               (DL_FUNC) &seams_r_knn,               4},
-    {"seams_r_monolayer",         (DL_FUNC) &seams_r_monolayer,         4},
-    {"seams_r_pairs",             (DL_FUNC) &seams_r_pairs,             2},
-    {"seams_r_prisms",            (DL_FUNC) &seams_r_prisms,            2},
-    {"seams_r_rdf",               (DL_FUNC) &seams_r_rdf,               3},
-    {"seams_r_read",              (DL_FUNC) &seams_r_read,              4},
-    {"seams_r_running_cn",        (DL_FUNC) &seams_r_running_cn,        3},
-    {"seams_r_signature",         (DL_FUNC) &seams_r_signature,         4},
-    {"seams_r_site",              (DL_FUNC) &seams_r_site,              2},
-    {"seams_r_steinhardt",        (DL_FUNC) &seams_r_steinhardt,        4},
-    {"seams_r_system",            (DL_FUNC) &seams_r_system,            0},
-    {"seams_r_threads",           (DL_FUNC) &seams_r_threads,           1},
-    {"seams_r_vertices",          (DL_FUNC) &seams_r_vertices,          4},
-    {"seams_r_voronoi",           (DL_FUNC) &seams_r_voronoi,           2},
+    {"_dseams_cages_",             (DL_FUNC) &_dseams_cages_,             5},
+    {"_dseams_chill_plus_",        (DL_FUNC) &_dseams_chill_plus_,        5},
+    {"_dseams_get_threads_",       (DL_FUNC) &_dseams_get_threads_,       0},
+    {"_dseams_jump_tau90_",        (DL_FUNC) &_dseams_jump_tau90_,        5},
+    {"_dseams_lang_version_",      (DL_FUNC) &_dseams_lang_version_,      0},
+    {"_dseams_nframes_",           (DL_FUNC) &_dseams_nframes_,           1},
+    {"_dseams_nop_",               (DL_FUNC) &_dseams_nop_,               1},
+    {"_dseams_positions_",         (DL_FUNC) &_dseams_positions_,         1},
+    {"_dseams_q4_q6_",             (DL_FUNC) &_dseams_q4_q6_,             3},
+    {"_dseams_read_frame_",        (DL_FUNC) &_dseams_read_frame_,        3},
+    {"_dseams_readers_",           (DL_FUNC) &_dseams_readers_,           0},
+    {"_dseams_rings_",             (DL_FUNC) &_dseams_rings_,             5},
+    {"_dseams_set_threads_",       (DL_FUNC) &_dseams_set_threads_,       1},
+    {"_dseams_signature_cages_",   (DL_FUNC) &_dseams_signature_cages_,   5},
+    {"_dseams_sprintf_capacity_",  (DL_FUNC) &_dseams_sprintf_capacity_,  1},
+    {"_dseams_sprintf_chk_",       (DL_FUNC) &_dseams_sprintf_chk_,       2},
+    {"_dseams_sprintf_result_",    (DL_FUNC) &_dseams_sprintf_result_,    2},
+    {"_dseams_steinhardt_",        (DL_FUNC) &_dseams_steinhardt_,        5},
+    {"_dseams_symmetry_",          (DL_FUNC) &_dseams_symmetry_,          2},
+    {"seams_r_box",                (DL_FUNC) &seams_r_box,                1},
+    {"seams_r_brine",              (DL_FUNC) &seams_r_brine,              6},
+    {"seams_r_cages",              (DL_FUNC) &seams_r_cages,              5},
+    {"seams_r_cages_labels",       (DL_FUNC) &seams_r_cages_labels,       6},
+    {"seams_r_capi_info",          (DL_FUNC) &seams_r_capi_info,          0},
+    {"seams_r_chill",              (DL_FUNC) &seams_r_chill,              5},
+    {"seams_r_coordination",       (DL_FUNC) &seams_r_coordination,       3},
+    {"seams_r_count",              (DL_FUNC) &seams_r_count,              1},
+    {"seams_r_density",            (DL_FUNC) &seams_r_density,            4},
+    {"seams_r_directed_hbonds",    (DL_FUNC) &seams_r_directed_hbonds,    8},
+    {"seams_r_domains",            (DL_FUNC) &seams_r_domains,            4},
+    {"seams_r_fingerprint",        (DL_FUNC) &seams_r_fingerprint,        3},
+    {"seams_r_fingerprint_atoms",  (DL_FUNC) &seams_r_fingerprint_atoms,  7},
+    {"seams_r_hbond_tcf_curve",    (DL_FUNC) &seams_r_hbond_tcf_curve,    1},
+    {"seams_r_hbond_tcf_fit",      (DL_FUNC) &seams_r_hbond_tcf_fit,      3},
+    {"seams_r_hbond_tcf_new",      (DL_FUNC) &seams_r_hbond_tcf_new,      4},
+    {"seams_r_hbond_tcf_push",     (DL_FUNC) &seams_r_hbond_tcf_push,     3},
+    {"seams_r_hbonds",             (DL_FUNC) &seams_r_hbonds,             6},
+    {"seams_r_ids",                (DL_FUNC) &seams_r_ids,                1},
+    {"seams_r_knn",                (DL_FUNC) &seams_r_knn,                4},
+    {"seams_r_label_name",         (DL_FUNC) &seams_r_label_name,         1},
+    {"seams_r_monolayer",          (DL_FUNC) &seams_r_monolayer,          4},
+    {"seams_r_neighbours",         (DL_FUNC) &seams_r_neighbours,         4},
+    {"seams_r_pairs",              (DL_FUNC) &seams_r_pairs,              2},
+    {"seams_r_positions",          (DL_FUNC) &seams_r_positions,          1},
+    {"seams_r_prisms",             (DL_FUNC) &seams_r_prisms,             2},
+    {"seams_r_q4q6",               (DL_FUNC) &seams_r_q4q6,               3},
+    {"seams_r_q6bar",              (DL_FUNC) &seams_r_q6bar,              4},
+    {"seams_r_ql",                 (DL_FUNC) &seams_r_ql,                 5},
+    {"seams_r_rdf",                (DL_FUNC) &seams_r_rdf,                3},
+    {"seams_r_read",               (DL_FUNC) &seams_r_read,               4},
+    {"seams_r_ring_symmetry_name", (DL_FUNC) &seams_r_ring_symmetry_name, 1},
+    {"seams_r_rings",              (DL_FUNC) &seams_r_rings,              5},
+    {"seams_r_rings_chordless",    (DL_FUNC) &seams_r_rings_chordless,    5},
+    {"seams_r_running_cn",         (DL_FUNC) &seams_r_running_cn,         3},
+    {"seams_r_set_atoms",          (DL_FUNC) &seams_r_set_atoms,          5},
+    {"seams_r_signature",          (DL_FUNC) &seams_r_signature,          4},
+    {"seams_r_signature_edge",     (DL_FUNC) &seams_r_signature_edge,     6},
+    {"seams_r_site",               (DL_FUNC) &seams_r_site,               2},
+    {"seams_r_steinhardt",         (DL_FUNC) &seams_r_steinhardt,         4},
+    {"seams_r_system",             (DL_FUNC) &seams_r_system,             0},
+    {"seams_r_system_symmetry",    (DL_FUNC) &seams_r_system_symmetry,    2},
+    {"seams_r_threads",            (DL_FUNC) &seams_r_threads,            1},
+    {"seams_r_types",              (DL_FUNC) &seams_r_types,              1},
+    {"seams_r_vertices",           (DL_FUNC) &seams_r_vertices,           4},
+    {"seams_r_voronoi",            (DL_FUNC) &seams_r_voronoi,            2},
     {NULL, NULL, 0}
 };
 }
