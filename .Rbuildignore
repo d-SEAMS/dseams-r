@@ -38,3 +38,6 @@
 ^towncrier\.toml$
 ^changelog\.d$
 ^tools/sync-release-version\.py$
+^\.editorconfig$
+^SECURITY\.md$
+^CHANGELOG\.md$
