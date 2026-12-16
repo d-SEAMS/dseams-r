@@ -11,6 +11,10 @@
 #include "dseams_r_io.h"
 #include "seams_lang.h"
 
+#include <R_ext/Rdynload.h>
+
+extern "C" void seams_register_ccallables(DllInfo* dll);
+
 #ifndef SEAMS_STATIC
 #include <cstdio>
 #include <cstdlib>
@@ -454,3 +458,8 @@ int sprintf_result_(int size, double capacity) {
   });
   return out;
 }
+
+// cpp11 calls this from R_init_dseams after it registers the frame API.
+// The seams_r_* bodies stay in this library. dseams_capi links them.
+[[cpp11::init]]
+void seams_register_callables(DllInfo* dll) { seams_register_ccallables(dll); }

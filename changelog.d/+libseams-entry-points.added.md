@@ -1,0 +1,1 @@
+Wrap the remaining libseams entry points for brine fronts, cage labels, the C API version, per-atom fingerprints, label and ring-symmetry names, neighbour lists, q4 and q6, q6bar, ql, primitive and chordless rings, signature cages with a face-edge window, and the system box, ids, positions, atom replacement, symmetry, and types.
