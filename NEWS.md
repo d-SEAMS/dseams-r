@@ -27,7 +27,7 @@
 
 - Building from source no longer fails in an `en_US.UTF-8` locale on Ubuntu 26.04 with "comm: file 1 is not in sorted order"; `tools/vendor.sh` sorts and compares the engine symbol lists in the C locale. ([#28](https://github.com/d-SEAMS/dseams-r/issues/28))
 - On Windows the registrar loads with its own directory on the library search path, so its import of the main library resolves.
-- On macOS the registrar finds the main library by the install name @loader_path/dseams.so.
+- On macOS the registrar finds the main library by the install name `@loader_path/dseams.so`.
 - Reject an impossible ring or monolayer depth, and a coordinate matrix whose length is not three times its row count.
 
 
