@@ -216,7 +216,8 @@ find "$dest/vendor" -depth \( \
   -name '.cargo_vcs_info.json' -o -name '.github' -o -name '.ignore' \
   -o -name '.vim' -o -name '.reuse' -o -name '.travis.yml' \
   -o -name '.rustfmt.toml' -o -name '.codecov.yml' -o -name '.gitignore' \
-  -o -name '.clippy.toml' -o -name '.tombi.toml' -o -name 'changelog.d' \
+  -o -name '.clippy.toml' -o -name '.tombi.toml' -o -name '.editorconfig' \
+  -o -name 'changelog.d' \
   -o -name 'CITATION' -o -name 'CITATION.*' -o -name '.zenodo.json' \
   \) -exec rm -rf {} +
 # R CMD build hides dotted paths and drops every path under src/ that ends
