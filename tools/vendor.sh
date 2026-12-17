@@ -111,6 +111,14 @@ fi
 cp "$root"/src/include/internal/*.h "$root"/src/include/internal/*.hpp "$dest/include/"
 cp "$root/LICENSE" "$dest/LICENSE"
 
+# eq9_cover.cpp ends with a standalone #ifdef EQ9_SELFTEST test harness that
+# calls std::printf/std::fprintf; strip that block so the vendored copy stays
+# free of console I/O calls under CRAN/R CMD check.
+if [ -f "$dest/eq9_cover.cpp" ]; then
+  awk '/^#ifdef EQ9_SELFTEST$/ { exit } { print }' "$dest/eq9_cover.cpp" > "$dest/eq9_cover.cpp.tmp"
+  mv "$dest/eq9_cover.cpp.tmp" "$dest/eq9_cover.cpp"
+fi
+
 # Two edits make the copy an R package. [[nodiscard]] goes, as the meson
 # build already silences it with -Wno-unused-result (R CMD check reports
 # those warnings and a package may not pass -Wno-* flags). Console output

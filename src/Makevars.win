@@ -37,9 +37,11 @@ SEAMS_OBJECTS = \
   seams/chill_plus_scheme.o \
   seams/chordless.o \
   seams/cluster.o \
+  seams/coverage_stream.o \
   seams/cutoff_csr.o \
   seams/density.o \
   seams/diamond_cna.o \
+  seams/eq9_cover.o \
   seams/exception_typeinfo.o \
   seams/franzblau.o \
   seams/generic.o \
@@ -55,6 +57,8 @@ SEAMS_OBJECTS = \
   seams/rdf.o \
   seams/rdf2d.o \
   seams/ring.o \
+  seams/ring_count_dense.o \
+  seams/ring_count_fast.o \
   seams/seams_api.o \
   seams/seams_c_api.o \
   seams/seams_input.o \
@@ -64,8 +68,10 @@ SEAMS_OBJECTS = \
   seams/shell_classify.o \
   seams/shell_kernel.o \
   seams/site.o \
+  seams/smooth_cage.o \
   seams/smooth_cv.o \
   seams/steinhardt_parallel.o \
+  seams/structure_desc.o \
   seams/topo_bulk.o \
   seams/topo_fingerprint.o \
   seams/topo_neighbour_key.o \

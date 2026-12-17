@@ -74,7 +74,7 @@ readcon-core 0.16.2 (src/readcon-core)
 Rust crates in src/readcon-core/vendor (paths relative to
 src/readcon-core), pinned by tools/readcon-Cargo.lock:
 
-linkcell 0.8.0
+linkcell 0.8.6
 minimage 0.3.0
   Licence: MIT
   Text: vendor/linkcell/LICENSE and vendor/minimage/LICENSE

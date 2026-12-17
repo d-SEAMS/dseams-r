@@ -27,7 +27,7 @@ the source package.
 
 3. Rust crates vendored in src/readcon-core/vendor
 
-linkcell 0.8.0
+linkcell 0.8.6
 minimage 0.3.0
   Copyright: Rohit Goswami
   Sources: https://github.com/d-SEAMS/linkcell and https://github.com/lode-org/minimage
