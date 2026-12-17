@@ -2,6 +2,14 @@
 
 <!-- towncrier release notes start -->
 
+# dseams 2.18.4 (2026-12-17)
+
+
+### Changed
+
+- Pin `seams-core` v2.18.4 (with optional `rgsafemath` v0.6.0 backend and `linkcell` v0.8.6) and strip `.editorconfig` from vendored `linkcell` sources so `R CMD check` passes cleanly.
+
+
 # dseams 2.18.2 (2026-12-17)
 
 
