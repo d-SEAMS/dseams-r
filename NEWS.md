@@ -2,6 +2,27 @@
 
 <!-- towncrier release notes start -->
 
+# dseams 2.18.2 (2026-12-17)
+
+
+### Added
+
+- Wrap the remaining libseams entry points for brine fronts, cage labels, the C API version, per-atom fingerprints, label and ring-symmetry names, neighbour lists, q4 and q6, q6bar, ql, primitive and chordless rings, signature cages with a face-edge window, and the system box, ids, positions, atom replacement, symmetry, and types.
+
+### Changed
+
+- Link the libseams registrar against the main library so the loader keeps that library mapped while the registrar is loaded.
+  External-pointer finalizers stay in the main library and run while that mapping is held.
+- Pin `seams-core` v2.18.2 (optional `rgsafemath` v0.5.3 compensated/Ozaki-II/reproducible backend, `linkcell` v0.8.6), update bundled engine sources, and harmonize TurtleTech repository standards.
+
+### Fixed
+
+- Building from source no longer fails in an `en_US.UTF-8` locale on Ubuntu 26.04 with "comm: file 1 is not in sorted order"; `tools/vendor.sh` sorts and compares the engine symbol lists in the C locale. ([#28](https://github.com/d-SEAMS/dseams-r/issues/28))
+- On Windows the registrar loads with its own directory on the library search path, so its import of the main library resolves.
+- On macOS the registrar finds the main library by the install name @loader_path/dseams.so.
+- Reject an impossible ring or monolayer depth, and a coordinate matrix whose length is not three times its row count.
+
+
 # dseams 2.16.3 (2026-12-05)
 
 ## Added
