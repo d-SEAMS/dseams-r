@@ -2,6 +2,18 @@
 
 <!-- towncrier release notes start -->
 
+# dseams 2.18.5 (2026-12-17)
+
+
+### Changed
+
+- Pin `seams-core` v2.18.5 (avoiding `seams_path_nframes` PLT interposition in `bindings/cxx/seams_lang.cpp`).
+
+### Fixed
+
+- Wrapped `@loader_path` in backticks in `NEWS.md` so pkgdown link checking does not misparse it as a mention or URL.
+
+
 # dseams 2.18.4 (2026-12-17)
 
 
