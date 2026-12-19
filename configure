@@ -14,6 +14,8 @@
 #
 #   DSEAMS_SYSTEM_ENGINE=1  find libseams and libseams_lang with pkg-config
 #                           (the seams and seams-lang modules), or
+#   DSEAMS_WITH_RGSAFEMATH  enabled (default), or disabled for an
+#                           explicitly matched pkg-config control build
 #   SEAMS_LIBDIR    the directory of libseams_lang, with SEAMS_INCLUDE the
 #                   directory of seams_lang.h, SEAMS_H_DIR that of seams.h
 #                   and SEAMS_SO_DIR that of libseams and seams_version.h.
@@ -73,10 +75,21 @@ if [ "${link_mode}" = pkg-config ]; then
     exit 1
   fi
   math_version=$(${PKG_CONFIG} --variable=rgsafemath_version seams)
-  if [ "${math_version}" = disabled ]; then
-    echo "configure: this engine lacks rgsafemath. Build seams-core with -Dwith_rgsafemath=enabled" >&2
-    exit 1
-  fi
+  case "${DSEAMS_WITH_RGSAFEMATH:-enabled}" in
+    enabled)
+      if [ "${math_version}" = disabled ]; then
+        echo "configure: this engine lacks rgsafemath. Build seams-core with -Dwith_rgsafemath=enabled" >&2
+        exit 1
+      fi ;;
+    disabled)
+      if [ "${math_version}" != disabled ]; then
+        echo "configure: the control build needs a seams.pc reporting rgsafemath_version=disabled" >&2
+        exit 1
+      fi ;;
+    *)
+      echo "configure: DSEAMS_WITH_RGSAFEMATH must be enabled or disabled" >&2
+      exit 1 ;;
+  esac
   echo "configure: rgsafemath ${math_version:-unknown (legacy seams.pc)}"
   libdir=$(${PKG_CONFIG} --variable=libdir seams)
   lang_libdir=$(${PKG_CONFIG} --variable=libdir seams-lang)

@@ -10,8 +10,10 @@ the package is prepared. Building this library needs Rust 1.89 or newer.
 
 For =DSEAMS_SYSTEM_ENGINE=1= the math backend belongs to the installed
 engine. Read its version with =pkg-config --variable=rgsafemath_version seams=.
-The value =disabled= is rejected. A missing field means the version is
-unknown. For a build specified through =SEAMS_LIBDIR=, check the
+The default rejects =disabled=. To reproduce the no-backend control
+only, set =DSEAMS_WITH_RGSAFEMATH=disabled= with =DSEAMS_SYSTEM_ENGINE=1=.
+This requires a =seams.pc= explicitly reporting =disabled=.
+A missing field means the version is unknown. For a build specified through =SEAMS_LIBDIR=, check the
 corresponding engine's =seams --features= output.
 
 * Compare the labels
