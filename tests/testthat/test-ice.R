@@ -49,6 +49,92 @@ test_that("CHILL+ on the mixed TIP4P frame matches the CLI", {
   expect_false(abs(got - 0.389362) < 1e-4)
 })
 
+test_that("CHILL+ under SEAMS_PRODUCT=ozaki-ii and SEAMS_SUM=repro matches default", {
+  if (!any(file.exists(file.path(.libPaths(), "dseams", "Meta", "package.rds")))) {
+    skip("dseams is not installed in .libPaths()")
+  }
+  fmt <- function(ice) {
+    paste(
+      paste(as.integer(attr(ice, "counts")), collapse = ","),
+      paste(as.integer(ice$label), collapse = ","),
+      sep = "|"
+    )
+  }
+  ih_ref <- chill_plus(read_frame(ice1h, type = -1L), graph = "cutoff")
+  tip_frame <- read_frame(tip, type = 2L)
+  tip_ref <- chill_plus(tip_frame, graph = "cutoff")
+  tip_mut_ref <- chill_plus(tip_frame, graph = "mutual")
+  expected <- paste(fmt(ih_ref), fmt(tip_ref), fmt(tip_mut_ref), sep = ";")
+
+  script <- tempfile(fileext = ".R")
+  out <- tempfile()
+  on.exit(unlink(c(script, out)), add = TRUE)
+  writeLines(
+    c(
+      "suppressPackageStartupMessages(library(dseams))",
+      "fmt <- function(ice) {",
+      "  paste(",
+      "    paste(as.integer(attr(ice, 'counts')), collapse = ','),",
+      "    paste(as.integer(ice$label), collapse = ','),",
+      "    sep = '|'",
+      "  )",
+      "}",
+      "ih <- chill_plus(read_frame(dseams_example('ice1h.lammpstrj'), type = -1L), graph = 'cutoff')",
+      "tf <- read_frame(dseams_example('exampleTraj.lammpstrj'), type = 2L)",
+      "tc <- chill_plus(tf, graph = 'cutoff')",
+      "tm <- chill_plus(tf, graph = 'mutual')",
+      "cat('OZAKI_REPRO:', paste(fmt(ih), fmt(tc), fmt(tm), sep = ';'), '\\n', sep = '')"
+    ),
+    script
+  )
+
+  # On Windows, system2(env=) is pasted onto the command line and is
+  # not the process environment. The child inherits the variables set here.
+  libs <- paste(.libPaths(), collapse = .Platform$path.sep)
+  vars <- c("R_LIBS", "R_LIBS_USER", "SEAMS_PRODUCT", "SEAMS_SUM")
+  old <- Sys.getenv(vars, unset = NA_character_)
+  Sys.setenv(
+    R_LIBS = libs,
+    R_LIBS_USER = libs,
+    SEAMS_PRODUCT = "ozaki-ii",
+    SEAMS_SUM = "repro"
+  )
+  on.exit({
+    missing <- is.na(old)
+    if (any(!missing)) {
+      do.call(Sys.setenv, as.list(old[!missing]))
+    }
+    if (any(missing)) {
+      Sys.unsetenv(vars[missing])
+    }
+  }, add = TRUE)
+
+  rscript <- file.path(
+    R.home("bin"),
+    if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript"
+  )
+  args <- c("--vanilla", shQuote(script))
+  status <- system2(rscript, args, stdout = out, stderr = out)
+  lines <- if (file.exists(out)) readLines(out, warn = FALSE) else character()
+  log <- paste(lines, collapse = "\n")
+  if (!identical(status, 0L)) {
+    cat(
+      sprintf(
+        "child status %s\ncommand: %s %s\n%s\n",
+        status,
+        rscript,
+        paste(args, collapse = " "),
+        if (nzchar(log)) log else "(no stdout or stderr)"
+      ),
+      file = stderr()
+    )
+  }
+  expect_identical(status, 0L)
+  hit <- grep("^OZAKI_REPRO:", lines, value = TRUE)
+  expect_length(hit, 1L)
+  expect_identical(sub("^OZAKI_REPRO:", "", hit[[1L]]), expected)
+})
+
 test_that("seeded cages under SEAMS_OFFLOAD match the host", {
   frame <- read_frame(nuc, type = 1L)
   saved_offload <- Sys.getenv("SEAMS_OFFLOAD", unset = NA)
