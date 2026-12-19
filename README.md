@@ -9,7 +9,7 @@ Steinhardt order parameters. The calculations are the
 
 ## Documentation
 
-- [Engine arithmetic and verification](docs/orgmode/arithmetic.org)
+- [Engine arithmetic and verification](https://github.com/d-SEAMS/dseams-r/blob/main/docs/orgmode/arithmetic.org)
 - [Function reference and vignette](https://r.dseams.info/)
 - [R chapter of the d-SEAMS book](https://docs.dseams.info/stable/r.html)
 - [Video walk-through](https://odysee.com/dseams-r:e0c4871fe0399cf259531b5961c436abd79acadb)
