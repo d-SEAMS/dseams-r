@@ -133,6 +133,16 @@ test_that("CHILL+ under SEAMS_PRODUCT=ozaki-ii and SEAMS_SUM=repro matches defau
   hit <- grep("^OZAKI_REPRO:", lines, value = TRUE)
   expect_length(hit, 1L)
   expect_identical(sub("^OZAKI_REPRO:", "", hit[[1L]]), expected)
+
+  for (product in c("dot2", "repro")) {
+    reduction <- if (product == "dot2") "neumaier" else "repro"
+    Sys.setenv(SEAMS_PRODUCT = product, SEAMS_SUM = reduction)
+    result <- system2(rscript, args, stdout = TRUE, stderr = TRUE)
+    expect_null(attr(result, "status"), info = paste(result, collapse = "\n"))
+    line <- grep("^OZAKI_REPRO:", result, value = TRUE)
+    expect_length(line, 1L)
+    expect_identical(sub("^OZAKI_REPRO:", "", line[[1L]]), expected, info = product)
+  }
 })
 
 test_that("seeded cages under SEAMS_OFFLOAD match the host", {

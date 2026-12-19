@@ -72,6 +72,12 @@ if [ "${link_mode}" = pkg-config ]; then
     echo "configure: the installed engine is ${have}; dseams ${version} needs seams-core ${version}" >&2
     exit 1
   fi
+  math_version=$(${PKG_CONFIG} --variable=rgsafemath_version seams)
+  if [ "${math_version}" = disabled ]; then
+    echo "configure: this engine lacks rgsafemath. Build seams-core with -Dwith_rgsafemath=enabled" >&2
+    exit 1
+  fi
+  echo "configure: rgsafemath ${math_version:-unknown (legacy seams.pc)}"
   libdir=$(${PKG_CONFIG} --variable=libdir seams)
   lang_libdir=$(${PKG_CONFIG} --variable=libdir seams-lang)
   echo "configure: linking the installed engine ${have} from ${libdir}"
