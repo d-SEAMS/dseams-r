@@ -23,7 +23,7 @@ def main():
     ]
     updates = {
         "DESCRIPTION": [(rf"^(Version: ){version_pattern}()$", version)],
-        "tools/seams-core.ref": [(r"^(SEAMS_CORE_REF=v)[^\n]+()$", version)],
+        "tools/seams-core.ref": [(rf"^(SEAMS_CORE_REF=)(?:v{version_pattern}|[0-9a-f]{{40}})()$", "v" + version)],
         "src/Makevars.win": [(rf"""(?<=\s)(-DSEAMS_LANG_VERSION='"){version_pattern}("')""", version)],
         "CITATION.cff": [
             (rf'^(version: "){version_pattern}(")$', version),

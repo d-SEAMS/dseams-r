@@ -19,19 +19,21 @@ if ! command -v python3 >/dev/null 2>&1; then
   echo "vendor-readers.sh: python3 is required to vendor readcon-core and chemfiles" >&2
   exit 1
 fi
+# Cargo vendor resolves the readcon manifest without compiling the static
+# library. The bundled build checks the compiler required by rgsafemath.
 if ! command -v cargo >/dev/null 2>&1 || ! command -v rustc >/dev/null 2>&1; then
-  echo "vendor-readers.sh: rustc >= 1.89 and cargo are required to vendor readcon-core" >&2
+  echo "vendor-readers.sh: rustc >= 1.88 and cargo are required to vendor readcon-core" >&2
   exit 1
 fi
 rustc_ok=$(rustc --version | awk '
   $1 == "rustc" {
     split($2, a, ".")
-    if (a[1] > 1 || (a[1] == 1 && a[2] >= 89)) ok = 1
+    if (a[1] > 1 || (a[1] == 1 && a[2] >= 88)) ok = 1
   }
   END { print ok + 0 }
 ')
 if [ "$rustc_ok" != 1 ]; then
-  echo "vendor-readers.sh: rustc >= 1.89 is required (found $(rustc --version))" >&2
+  echo "vendor-readers.sh: rustc >= 1.88 is required (found $(rustc --version))" >&2
   exit 1
 fi
 
@@ -188,9 +190,6 @@ for f in "$dest"/include/*.h "$dest"/include/*.hpp; do
     -e '/#pragma clang diagnostic/d' "$f" > "$f.tmp"
   mv "$f.tmp" "$f"
 done
-# The crates supply the Rust implementations. Their C++ headers live
-# in the release archive and share the reader's include directory.
-python3 "$pkg/tools/vendor-rgsafemath.py" "$root" "$dest"
 (
   cd "$dest"
   cargo vendor --locked vendor >/dev/null
@@ -204,6 +203,9 @@ if [ ! -f "$dest/vendor/linkcell/include/linkcell.hpp" ] ||
   echo "vendor-readers.sh: cargo vendor did not write the LinkCell C++ sources" >&2
   exit 1
 fi
+# The crates supply the Rust implementations. Their C++ headers live
+# in the release archive and share the reader's include directory.
+python3 "$pkg/tools/vendor-rgsafemath.py" "$root" "$dest"
 # Cargo looks up .cargo-checksum.json. That name is a hidden file, which
 # R CMD check notes. The tarball stores the same bytes as
 # cargo-checksum.json, and src/Makevars restores the dotted name before
