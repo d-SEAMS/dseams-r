@@ -11,14 +11,31 @@ install.packages("remotes")
 remotes::install_github("d-SEAMS/dseams-r")
 ```
 
-A C++20 compiler, GNU make, Cargo, rustc >= 1.88, cmake >= 3.15, and
+A C++20 compiler, GNU make, Cargo, rustc >= 1.89, cmake >= 3.15, and
 objcopy (from GNU binutils, or llvm-objcopy) are required. The package
 compiles the engine, readcon-core, and chemfiles as it installs.
+
+## Arithmetic
+
+The bundled build includes rgsafemath 0.9.0. The engine uses FP64 products
+and left-to-right sums by default. Run an R script in a separate process
+for each mode. For example, save the classification example from the
+README as `ice.R` and run
+
+```bash
+SEAMS_PRODUCT=dot2 SEAMS_SUM=neumaier Rscript --vanilla ice.R
+SEAMS_PRODUCT=repro SEAMS_SUM=repro Rscript --vanilla ice.R
+```
+
+Both commands should report 128 hexagonal ice sites. The second needs
+a build with reproducible products and rgsafemath 0.7.0 or newer.
+For a system installation, check `pkg-config --variable=rgsafemath_version seams`.
+Older installations may omit this field.
 
 ## Installing from source
 
 A source tarball made by `R CMD build` carries the engine sources, vendored
-readcon-core crates, and patched chemfiles, and installs without a
+readcon-core, LinkCell and rgsafemath crates, and patched chemfiles, and installs without a
 seams-core checkout or a network connection. In a git checkout,
 `configure` copies them from `SEAMS_CORE_SRC` (or `DSEAMS_ROOT`), or downloads
 the revision in `tools/seams-core.ref`. Set `DSEAMS_NO_DOWNLOAD=1` when the

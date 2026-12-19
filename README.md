@@ -9,6 +9,7 @@ Steinhardt order parameters. The calculations are the
 
 ## Documentation
 
+- [Engine arithmetic and verification](docs/orgmode/arithmetic.org)
 - [Function reference and vignette](https://r.dseams.info/)
 - [R chapter of the d-SEAMS book](https://docs.dseams.info/stable/r.html)
 - [Video walk-through](https://odysee.com/dseams-r:e0c4871fe0399cf259531b5961c436abd79acadb)
@@ -30,7 +31,8 @@ remotes::install_github("d-SEAMS/dseams-r")
 ```
 
 An `R CMD build` source tarball carries the engine, vendored Rust
-dependencies for readcon-core and Linkcell, and patched chemfiles. It
+dependencies for readcon-core, LinkCell and rgsafemath 0.9.0, and patched
+chemfiles. It
 installs without a separate seams-core checkout or a network connection.
 A git checkout copies the engine
 from `SEAMS_CORE_SRC` or downloads the revision in `tools/seams-core.ref`;

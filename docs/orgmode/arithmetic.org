@@ -1,0 +1,38 @@
+#+TITLE: Check the arithmetic in the R package
+#+OPTIONS: toc:nil num:nil
+
+* Identify the engine
+
+The source package builds rgsafemath 0.9.0 with readcon-core and LinkCell
+in one Rust static library. Cargo uses the versions in
+=tools/readcon-Cargo.lock=. The C++ headers are checked by digest when
+the package is prepared. Building this library needs Rust 1.89 or newer.
+
+For =DSEAMS_SYSTEM_ENGINE=1= the math backend belongs to the installed
+engine. Read its version with =pkg-config --variable=rgsafemath_version seams=.
+The value =disabled= is rejected. A missing field means the version is
+unknown. For a build specified through =SEAMS_LIBDIR=, check the
+corresponding engine's =seams --features= output.
+
+* Compare the labels
+
+Use a separate R process per setting. The engine reads its modes once.
+This command classifies the 128 sites of a hexagonal ice crystal.
+
+#+begin_src bash
+SEAMS_PRODUCT=dot2 SEAMS_SUM=neumaier Rscript --vanilla -e '
+  library(dseams)
+  frame <- read_frame(dseams_example("ice1h.lammpstrj"), type = -1L)
+  print(table(chill_plus(frame)$name))
+'
+#+end_src
+
+The default pair is =fp64= and =left=. The =repro= product needs
+rgsafemath 0.7.0 or newer and an engine that supports it. Use
+=SEAMS_PRODUCT=repro SEAMS_SUM=repro= with the pinned build.
+
+The subprocess check in =tests/testthat/test-ice.R= compares the counts
+and every label under Dot2, Ozaki-II and reproducible products. It uses
+the crystal and a mixed water frame, with cutoff and mutual neighbours
+for the latter. Run =R CMD check --no-manual= on the source tarball for
+each installation mode.

@@ -233,7 +233,7 @@ LinkingTo:
     RcppEigen (>= 0.3.4.0.0)
 VignetteBuilder: knitr
 SystemRequirements: C++20, GNU make, Cargo (Rust's package manager),
-    rustc (>= 1.88; on Windows with the x86_64-pc-windows-gnu target),
+    rustc (>= 1.89; on Windows with the x86_64-pc-windows-gnu target),
     cmake (>= 3.15), objcopy (GNU binutils or LLVM), SQLite3 (library and
     headers)
 NeedsCompilation: yes
