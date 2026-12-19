@@ -50,12 +50,14 @@ Version: 2.18.8
 Date: 2026-11-29
 Authors@R: c(
     person("Rohit", "Goswami", email = "rgoswami@ieee.org",
-           role = c("aut", "cre"),
+           role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0002-2393-8056")),
     person("Amrita", "Goswami", role = "aut",
            comment = c(ORCID = "0000-0001-8706-2383")),
     person("Ruhila", "Goswami", role = "ctb",
            comment = c(ORCID = "0000-0002-5443-9356")),
+    person("rgdesc developers", role = "cph",
+           comment = "rgsafemath crates and headers in src/readcon-core"),
     person("d-SEAMS core team", role = "cph",
            comment = "seams-core engine sources bundled in src/seams"),
     person("The Board of Trustees of the University of Illinois", role = "cph",
