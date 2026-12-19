@@ -5,7 +5,7 @@
 name = "readcon-core"
 version = "0.16.2"
 edition = "2024"
-rust-version = "1.88"
+rust-version = "1.89"
 license = "MIT"
 publish = false
 description = "Rust static library for trajectory reads and neighbour lists in dseams"
@@ -28,7 +28,8 @@ zstd = []
 [dependencies]
 dlpk = { version = "0.1.5", features = ["ndarray", "half"] }
 half = "1.8"
-linkcell = "=0.8.6"
+linkcell = "=0.8.7"
+rgsafemath = { package = "rgsafemath-capi", version = "=0.9.0", default-features = false }
 ndarray = "0.17"
 fast-float2 = "0.2"
 flate2 = "1"

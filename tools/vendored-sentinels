@@ -8,6 +8,11 @@ src/readcon-core/Cargo.toml
 src/readcon-core/Cargo.lock
 src/readcon-core/vendor/dlpk/
 src/readcon-core/vendor/linkcell/src/error.cpp
+src/readcon-core/vendor/rgsafemath-core/src/lib.rs
+src/readcon-core/vendor/rgsafemath-capi/src/lib.rs
+src/readcon-core/include/rgsafemath.h
+src/readcon-core/include/rgsafemath.hpp
+src/readcon-core/include/rgsafemath_version.h
 src/chemfiles/CMakeLists.txt
 src/chemfiles/src/Trajectory.cpp
 inst/extdata/tiny_multi_cuh2.con

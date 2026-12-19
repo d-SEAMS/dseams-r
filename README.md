@@ -15,7 +15,7 @@ Steinhardt order parameters. The calculations are the
 
 ## Installation
 
-A C++20 compiler, GNU make, Cargo, rustc >= 1.88, cmake >= 3.15,
+A C++20 compiler, GNU make, Cargo, rustc >= 1.89, cmake >= 3.15,
 objcopy (from GNU binutils, or llvm-objcopy), and the SQLite3 library and
 headers (Debian and Ubuntu `libsqlite3-dev`; the macOS SDK and Rtools have
 them) are required. On macOS the build needs `llvm-objcopy`, from `PATH`

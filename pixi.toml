@@ -28,7 +28,7 @@ libsqlite = ">=3.40"
 # readers environment supplies Rust and cargo-c so tools/install-readcon.sh
 # can install the upstream v0.16.2 the engine links.
 chemfiles = ">=0.10.4,<0.11"
-rust = ">=1.88,<2"
+rust = ">=1.89,<2"
 cargo-c = ">=0.10"
 
 [environments]

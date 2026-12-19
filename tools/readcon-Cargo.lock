@@ -154,9 +154,9 @@ checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
 
 [[package]]
 name = "linkcell"
-version = "0.8.6"
+version = "0.8.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fb935db33a0b24a4215ed02e5029fa05ee75a6b9b43a84cca8bd595637156a3f"
+checksum = "05f7b6560a72b223f0e8e7315fb9ad84af019310ece6731ee4f484d2fc629ee4"
 dependencies = [
  "capnp",
  "cc",
@@ -318,9 +318,25 @@ dependencies = [
  "memchr",
  "memmap2",
  "ndarray",
+ "rgsafemath-capi",
  "rustc-hash",
  "serde_json",
 ]
+
+[[package]]
+name = "rgsafemath-capi"
+version = "0.9.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2128c825614367c22e9db27b99c427d5b9c1df31dd6391eddf3397630be54c8f"
+dependencies = [
+ "rgsafemath-core",
+]
+
+[[package]]
+name = "rgsafemath-core"
+version = "0.9.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c050327310f1f8bc76f787bb34c1a9e843ae3af55100be2008aa78c14e13b66a"
 
 [[package]]
 name = "rustc-hash"

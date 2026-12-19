@@ -40,7 +40,7 @@ discover_reader_tools() {
 require_reader_tools() {
   _bt_label=$1
   if [ -z "${CARGO}" ] || [ -z "${CMAKE}" ] || ! command -v rustc >/dev/null 2>&1; then
-    printf '%s\n' "${_bt_label}: the bundled build needs rustc >= 1.88, cargo, and cmake >= 3.15 on PATH" >&2
+    printf '%s\n' "${_bt_label}: the bundled build needs rustc >= 1.89, cargo, and cmake >= 3.15 on PATH" >&2
     exit 1
   fi
   # cmake --install, which the chemfiles rule runs, is new in 3.15.
@@ -58,12 +58,12 @@ require_reader_tools() {
   _bt_rustc_ok=$(rustc --version | awk '
     $1 == "rustc" {
       split($2, a, ".")
-      if (a[1] > 1 || (a[1] == 1 && a[2] >= 88)) ok = 1
+      if (a[1] > 1 || (a[1] == 1 && a[2] >= 89)) ok = 1
     }
     END { print ok + 0 }
   ')
   if [ "${_bt_rustc_ok}" != 1 ]; then
-    printf '%s\n' "${_bt_label}: rustc >= 1.88 is required to build readcon-core (found $(rustc --version))" >&2
+    printf '%s\n' "${_bt_label}: rustc >= 1.89 is required to build readcon-core (found $(rustc --version))" >&2
     exit 1
   fi
   if [ -z "${OBJCOPY}" ]; then

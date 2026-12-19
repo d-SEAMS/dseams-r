@@ -74,7 +74,12 @@ readcon-core 0.16.2 (src/readcon-core)
 Rust crates in src/readcon-core/vendor (paths relative to
 src/readcon-core), pinned by tools/readcon-Cargo.lock:
 
-linkcell 0.8.6
+rgsafemath-capi 0.9.0
+rgsafemath-core 0.9.0
+  Licence: MIT (including the C and C++ headers under include/)
+  Text: vendor/rgsafemath-capi/LICENSE and vendor/rgsafemath-core/LICENSE
+
+linkcell 0.8.7
 minimage 0.3.0
   Licence: MIT
   Text: vendor/linkcell/LICENSE and vendor/minimage/LICENSE
