@@ -29,6 +29,11 @@ SEAMS_PRODUCT=dot2 SEAMS_SUM=neumaier Rscript --vanilla -e '
 '
 #+end_src
 
+The table should contain one class, =hexagonal=, with 128 entries.
+Check =dseams_version()= in this R process to identify the loaded
+engine. The 2.19.1 source package bundles the 2.19.1 engine. A system
+build can load a different version through the dynamic linker.
+
 The default pair is =fp64= and =left=. The =repro= product needs
 rgsafemath 0.7.0 or newer and an engine that supports it. Use
 =SEAMS_PRODUCT=repro SEAMS_SUM=repro= with the pinned build.
