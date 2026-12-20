@@ -108,7 +108,7 @@ test_that("the engine version is the package version", {
 
 # The release hook synchronizes this expectation with tools/seams-core.ref.
 test_that("the engine version is the pinned seams-core version", {
-  expect_identical(dseams_version(), "2.18.8")
+  expect_identical(dseams_version(), "2.19.0")
 })
 
 test_that(".onLoad honours the thread option and the core limit", {

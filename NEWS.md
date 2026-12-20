@@ -2,6 +2,18 @@
 
 <!-- towncrier release notes start -->
 
+# dseams 2.19.0 (2026-12-19)
+
+## Changed
+
+- The bundled engine uses rgsafemath 0.9.0 for compensated and reproducible
+  products and scaled norms. The source package includes the C++ headers
+  and Rust crates for offline installation. Building it requires rustc 1.89.
+- The pkg-config build checks the installed engine's rgsafemath setting.
+  The CHILL+ parity tests cover compensated and reproducible products on
+  both cutoff and mutual graphs.
+
+
 # dseams 2.18.8 (2026-12-19)
 
 ## Changed
