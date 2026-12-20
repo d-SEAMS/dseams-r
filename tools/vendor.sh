@@ -119,7 +119,20 @@ if [ -f "$dest/eq9_cover.cpp" ]; then
   mv "$dest/eq9_cover.cpp.tmp" "$dest/eq9_cover.cpp"
 fi
 
-# Two edits make the copy an R package. [[nodiscard]] goes, as the meson
+# Match Meson's contraction policy for the ring kernels. Clang reads
+# their STDC pragma. GCC needs its own spelling, and R requires portable
+# flags in Makevars for the rest of the package.
+for f in "$dest/ring_count_fast.cpp" "$dest/ring_count_dense.cpp"; do
+  {
+    echo '#if defined(__GNUC__) && !defined(__clang__)'
+    echo '#pragma GCC optimize("fp-contract=off")'
+    echo '#endif'
+    cat "$f"
+  } > "$f.tmp"
+  mv "$f.tmp" "$f"
+done
+
+# [[nodiscard]] goes, as the meson
 # build already silences it with -Wno-unused-result (R CMD check reports
 # those warnings and a package may not pass -Wno-* flags). Console output
 # and std::exit go through src/dseams_r_io.h (Writing R Extensions,

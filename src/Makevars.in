@@ -1,7 +1,7 @@
 CXX_STD = CXX20
 
 PKG_CPPFLAGS = @SEAMS_CPPFLAGS@
-PKG_CXXFLAGS = -ffp-contract=off @OPENMP_CXXFLAGS@
+PKG_CXXFLAGS = @OPENMP_CXXFLAGS@
 PKG_LIBS = @OPENMP_CXXFLAGS@ @SEAMS_LIBS@
 
 # Empty when the package links an installed engine. The bundled build
