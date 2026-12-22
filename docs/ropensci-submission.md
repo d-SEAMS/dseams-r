@@ -46,7 +46,7 @@ Language: <!--language-->en<!--end-language-->
 Package: dseams
 Type: Package
 Title: Ice Classification and Ring Statistics for Molecular Simulations
-Version: 2.19.0
+Version: 2.20.0
 Date: 2026-11-29
 Authors@R: c(
     person("Rohit", "Goswami", email = "rgoswami@ieee.org",
