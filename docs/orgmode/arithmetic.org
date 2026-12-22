@@ -10,11 +10,8 @@ the package is prepared. Building this library needs Rust 1.89 or newer.
 
 For =DSEAMS_SYSTEM_ENGINE=1= the math backend belongs to the installed
 engine. Read its version with =pkg-config --variable=rgsafemath_version seams=.
-The default rejects =disabled=. To reproduce the no-backend control
-only, set =DSEAMS_WITH_RGSAFEMATH=disabled= with =DSEAMS_SYSTEM_ENGINE=1=.
-This requires a =seams.pc= explicitly reporting =disabled=.
-A missing field means the version is unknown. For a build specified through =SEAMS_LIBDIR=, check the
-corresponding engine's =seams --features= output.
+For a build specified through =SEAMS_LIBDIR=, check the corresponding
+engine's =seams --features= output.
 
 * Compare the labels
 
@@ -31,12 +28,12 @@ SEAMS_PRODUCT=dot2 SEAMS_SUM=neumaier Rscript --vanilla -e '
 
 The table should contain one class, =hexagonal=, with 128 entries.
 Check =dseams_version()= in this R process to identify the loaded
-engine. The 2.19.1 source package bundles the 2.19.1 engine. A system
-build can load a different version through the dynamic linker.
+engine. The source package bundles the engine of its own version. A
+system build can load a different version through the dynamic linker.
 
-The default pair is =fp64= and =left=. The =repro= product needs
-rgsafemath 0.7.0 or newer and an engine that supports it. Use
-=SEAMS_PRODUCT=repro SEAMS_SUM=repro= with the pinned build.
+The default pair is =fp64= and =left=. Use
+=SEAMS_PRODUCT=repro SEAMS_SUM=repro= for dot products and sums that do
+not depend on the order of their terms.
 
 The subprocess check in =tests/testthat/test-ice.R= compares the counts
 and every label under Dot2, Ozaki-II and reproducible products. It uses
