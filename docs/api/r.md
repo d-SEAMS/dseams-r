@@ -6,13 +6,35 @@ data frames. The function reference,
 with a runnable example on every page, is
 <https://r.dseams.info/reference/>.
 
+[R-universe](https://d-seams.r-universe.dev/dseams) has packages for macOS
+and Windows, on Intel and ARM64, that need no compiler:
+
+```r
+install.packages(
+  "dseams",
+  repos = c("https://d-seams.r-universe.dev", "https://cloud.r-project.org")
+)
+```
+
+It has one for WebAssembly too. In
+[webR](https://docs.r-wasm.org/webr/latest/), install it with
+
+```r
+webr::install(
+  "dseams",
+  repos = c("https://d-seams.r-universe.dev", "https://repo.r-wasm.org")
+)
+```
+
+To build from source:
+
 ```r
 install.packages("remotes")
 remotes::install_github("d-SEAMS/dseams-r")
 ```
 
-A C++20 compiler, GNU make, Cargo, rustc >= 1.89, cmake >= 3.15, and
-objcopy (from GNU binutils, or llvm-objcopy) are required. On macOS the
+That needs a C++20 compiler, GNU make, Cargo, rustc >= 1.89, cmake >= 3.15,
+objcopy (from GNU binutils, or llvm-objcopy) and SQLite3. On macOS the
 objcopy that a rustup toolchain brings is enough. The package
 compiles the engine, readcon-core, and chemfiles as it installs.
 

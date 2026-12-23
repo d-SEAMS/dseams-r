@@ -19,7 +19,8 @@
 # is ELF and COFF names. Mach-O has its own list: each C symbol and its
 # target gain one leading underscore. The iostream targets are
 # the literal asm labels in src/dseams_r_io.cpp, which Mach-O does not
-# prefix.
+# prefix. WebAssembly members keep their names: LLVM's objcopy, the only
+# one that reads them, cannot rename a symbol there.
 # ___stdoutp and ___stderrp are the FILE* variables the macOS SDK uses
 # for stdout and stderr. They are renamed onto the FILE* objects
 # dseams_r_stdout and dseams_r_stderr, not onto functions.
@@ -134,12 +135,13 @@ bytes_at() {
 # from its magic number: 7f454c46 is ELF; cffaedfe, cefaedfe, feedfacf
 # and feedface are 64- and 32-bit Mach-O in either byte order; COFF starts
 # with its machine type (6486 x86-64, 4c01 i386, 64aa arm64, 41a6 arm64ec,
-# c401 armnt) or 0000ffff for an import or big object. The archive
-# layout is the common ar format: an 8-byte "!<arch>" line, then members
-# with 60-byte headers whose size field (bytes 49-58) is decimal, padded
-# to an even length. GNU and COFF symbol tables (/, /SYM64/), the GNU name
-# table (//) and the BSD __.SYMDEF table are not objects. A BSD name of
-# the form #1/N is stored in the first N bytes of the member.
+# c401 armnt) or 0000ffff for an import or big object; 0061736d is
+# WebAssembly. The archive layout is the common ar format: an 8-byte
+# "!<arch>" line, then members with 60-byte headers whose size field
+# (bytes 49-58) is decimal, padded to an even length. GNU and COFF symbol
+# tables (/, /SYM64/), the GNU name table (//) and the BSD __.SYMDEF table
+# are not objects. A BSD name of the form #1/N is stored in the first N
+# bytes of the member.
 archive_format() {
   a=$1
   [ -f "${a}" ] || die "${a} is not a file"
@@ -181,12 +183,16 @@ archive_format() {
             echo coff
             return 0
             ;;
+          0061736d)
+            echo wasm
+            return 0
+            ;;
         esac
         ;;
     esac
     off=$((data + size + size % 2))
   done
-  die "${a} has no ELF, Mach-O or COFF member"
+  die "${a} has no ELF, Mach-O, COFF or WebAssembly member"
 }
 
 usage() {
@@ -213,6 +219,38 @@ esac
 objcopy=$1
 archive=$2
 format=$(archive_format "${archive}")
+if [ "${format}" = wasm ]; then
+  echo "reader-symbols.sh: ${archive} holds WebAssembly objects; their names stay"
+  exit 0
+fi
+
+# Print the names of the map that an object of the archive refers to.
+# Fails without an nm that reads the archive. GNU nm passes over a member
+# it cannot read and still exits 0, so an answer without any undefined
+# symbol does not count.
+referenced_names() {
+  nm=$(find_tool nm llvm-nm)
+  [ -n "${nm}" ] || return 1
+  undefined=$("${nm}" -u -P "${archive}" 2>/dev/null) || return 1
+  printf '%s\n' "${undefined}" \
+    | awk -v names="$(emit_map "${format}" | awk '{ printf "%s ", $1 }')" '
+      BEGIN { n = split(names, a, " "); for (i = 1; i <= n; i++) want[a[i]] = 1 }
+      $2 == "U" { known = 1 }
+      ($1 in want) && !seen[$1]++ { print $1 }
+      END { exit !known }'
+}
+
+# A Windows archive from rustc can hold import members: a short record for
+# each function of a DLL, in place of an object. rustc writes them for its
+# gnullvm targets, and LLVM's objcopy stops at the first one. An archive
+# that refers to no name of the map needs no rewrite, so nm is asked first.
+if [ "${format}" = coff ] && names=$(referenced_names); then
+  if [ -z "${names}" ]; then
+    echo "reader-symbols.sh: ${archive} refers to none of the renamed symbols"
+    exit 0
+  fi
+  echo "reader-symbols.sh: ${archive} refers to $(echo "${names}" | tr '\n' ' ')"
+fi
 
 set -- "${objcopy}"
 while read -r from to; do

@@ -158,6 +158,11 @@ find_sqlite() {
       _bt_prefix=$("${PKG_CONFIG}" --variable=prefix sqlite3)
       SQLITE_LIBS=$("${PKG_CONFIG}" --libs sqlite3)
       CHEMFILES_CMAKE_ARGS="-DCMAKE_PREFIX_PATH=${_bt_prefix}"
+      # Emscripten's toolchain file keeps cmake inside its own sysroot, so
+      # the library is named outright.
+      if [ "${_bt_system}" = Emscripten ]; then
+        CHEMFILES_CMAKE_ARGS="'-DSQLite3_INCLUDE_DIR=${_bt_prefix}/include' '-DSQLite3_LIBRARY=${_bt_prefix}/lib/libsqlite3.a'"
+      fi
       echo "${_bt_label}: SQLite3 $("${PKG_CONFIG}" --modversion sqlite3) under ${_bt_prefix}"
       return 0
     fi

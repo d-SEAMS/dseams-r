@@ -59,7 +59,11 @@ fi
 . ./tools/bundled-tools.sh
 discover_reader_tools
 CHEMFILES_CMAKE_ARGS=""
+CHEMFILES_FLAGS=""
+RUST_TARGET_ARGS=""
+READCON_ARCHIVE=readcon-core/target/release/libreadcon_core.a
 READER_DEPS=""
+system_name=$(uname -s)
 
 if [ "${link_mode}" = pkg-config ]; then
   PKG_CONFIG=${PKG_CONFIG:-pkg-config}
@@ -123,25 +127,46 @@ else
   # The Makevars rule restores the name cargo looks up, before the build.
   sh tools/vendored-tree.sh --require-checksum configure || exit 1
   # Linux and other ELF hosts need libdl and libm beside the Rust staticlib.
-  # macOS exports those from libSystem. Windows is src/Makevars.win.
+  # macOS exports those from libSystem, and R for WebAssembly from its main
+  # module. Windows is src/Makevars.win.
   reader_syslibs="-lpthread -ldl -lm"
-  case "$(uname -s)" in
+  case "${system_name}" in
     Darwin) reader_syslibs="-lpthread" ;;
+    Emscripten) reader_syslibs="" ;;
   esac
   # find_sqlite sets SQLITE_LIBS and CHEMFILES_CMAKE_ARGS. R's CC is a
   # program with arguments, such as "clang -arch arm64".
   # shellcheck disable=SC2046
   find_sqlite configure $("${R_HOME}/bin/R" CMD config CC)
   reader_syslibs="${SQLITE_LIBS} ${reader_syslibs}"
+  # R for WebAssembly is cross-compiled: rwasm puts a uname that says
+  # Emscripten first on PATH. Cargo needs the target by name and writes
+  # below a directory of that name. C++ exceptions and longjmp are the
+  # WebAssembly ones, as in R itself; without the flags a throw ends the
+  # module. chemfiles turns on Emscripten's JavaScript exceptions, which
+  # exclude these. The compiler takes the last of two settings, and the
+  # flags of the build type follow those chemfiles adds.
+  if [ "${system_name}" = Emscripten ]; then
+    rust_target=wasm32-unknown-emscripten
+    RUST_TARGET_ARGS="--target ${rust_target}"
+    READCON_ARCHIVE=readcon-core/target/${rust_target}/release/libreadcon_core.a
+    CHEMFILES_FLAGS="-fwasm-exceptions -s SUPPORT_LONGJMP=wasm -s DISABLE_EXCEPTION_CATCHING=1"
+    emscripten_root=$(em-config EMSCRIPTEN_ROOT)
+    CHEMFILES_CMAKE_ARGS="'-DCMAKE_TOOLCHAIN_FILE=${emscripten_root}/cmake/Modules/Platform/Emscripten.cmake' ${CHEMFILES_CMAKE_ARGS}"
+  fi
   SEAMS_CPPFLAGS="-I. -Iseams -Iseams/include -Ireadcon-core/include -Ireadcon-core/vendor/linkcell/include -Ichemfiles-install/include -DSEAMS_STATIC -DSEAMS_EH_STATIC -DSEAMS_HAS_LINKCELL=1 -DSEAMS_HAS_RGSAFEMATH=1 -DSEAMS_HAS_READCON=1 -DSEAMS_HAS_CHEMFILES=1 -DSEAMS_CHEMFILES_PATCHED=1 -DSEAMS_LANG_VERSION='\"${version}\"'"
-  SEAMS_LIBS="readcon-core/target/release/libreadcon_core.a chemfiles-install/lib/libchemfiles.a ${reader_syslibs}"
-  READER_DEPS="readcon-core/target/release/libreadcon_core.a chemfiles-install/lib/libchemfiles.a"
+  SEAMS_LIBS="${READCON_ARCHIVE} chemfiles-install/lib/libchemfiles.a ${reader_syslibs}"
+  READER_DEPS="${READCON_ARCHIVE} chemfiles-install/lib/libchemfiles.a"
   SEAMS_CPPFLAGS="${SEAMS_CPPFLAGS} -DLINKCELL_EH_STATIC"
   ENGINE_OBJECTS='$(SEAMS_OBJECTS) linkcell_error.o'
   # An empty SHLIB_OPENMP_CXXFLAGS (Apple clang, for one) builds the
-  # engine loops single-threaded.
-  openmp=$(sed -n 's/^SHLIB_OPENMP_CXXFLAGS[[:space:]]*=[[:space:]]*//p' \
-    "${R_HOME}/etc${R_ARCH}/Makeconf")
+  # engine loops single-threaded. In a WebAssembly build R_HOME is the R of
+  # the build machine, and its flag says nothing about the target.
+  openmp=""
+  if [ "${system_name}" != Emscripten ]; then
+    openmp=$(sed -n 's/^SHLIB_OPENMP_CXXFLAGS[[:space:]]*=[[:space:]]*//p' \
+      "${R_HOME}/etc${R_ARCH}/Makeconf")
+  fi
   if [ -n "${openmp}" ]; then
     echo "configure: OpenMP via ${openmp}"
     SEAMS_CPPFLAGS="${SEAMS_CPPFLAGS} -DSEAMS_HAS_OPENMP=1"
@@ -198,5 +223,8 @@ sed -e "s|@SEAMS_CPPFLAGS@|${SEAMS_CPPFLAGS}|" \
   -e "s|@CMAKE@|${CMAKE}|" \
   -e "s|@OBJCOPY@|${OBJCOPY}|" \
   -e "s|@CHEMFILES_CMAKE_ARGS@|${CHEMFILES_CMAKE_ARGS}|" \
+  -e "s|@CHEMFILES_FLAGS@|${CHEMFILES_FLAGS}|" \
+  -e "s|@RUST_TARGET_ARGS@|${RUST_TARGET_ARGS}|" \
+  -e "s|@READCON_ARCHIVE@|${READCON_ARCHIVE}|" \
   -e "s|@READER_DEPS@|${READER_DEPS}|" \
   src/Makevars.in > src/Makevars

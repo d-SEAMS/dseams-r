@@ -47,7 +47,7 @@ Package: dseams
 Type: Package
 Title: Ice Classification and Ring Statistics for Molecular Simulations
 Version: 2.20.0
-Date: 2026-11-29
+Date: 2026-12-22
 Authors@R: c(
     person("Rohit", "Goswami", email = "rgoswami@ieee.org",
            role = c("aut", "cre", "cph"),
@@ -235,9 +235,9 @@ LinkingTo:
     RcppEigen (>= 0.3.4.0.0)
 VignetteBuilder: knitr
 SystemRequirements: C++20, GNU make, Cargo (Rust's package manager),
-    rustc (>= 1.89; on Windows with the x86_64-pc-windows-gnu target),
-    cmake (>= 3.15), objcopy (GNU binutils or LLVM), SQLite3 (library and
-    headers)
+    rustc (>= 1.89; on Windows with the x86_64-pc-windows-gnu target, or
+    aarch64-pc-windows-gnullvm on ARM64), cmake (>= 3.15), objcopy (GNU
+    binutils or LLVM), SQLite3 (library and headers)
 NeedsCompilation: yes
 Config/testthat/edition: 3
 X-schema.org-keywords: molecular-dynamics, trajectory-analysis, ice,
@@ -460,7 +460,7 @@ does not have yet. It is not requested by the checkboxes above.
 
 ## pkgcheck
 
-Continuous integration is the four workflows in `.github/workflows/`.
+Continuous integration is in `.github/workflows/`.
 The run history is the Actions page:
 <https://github.com/d-SEAMS/dseams-r/actions>.
 
@@ -484,6 +484,11 @@ The run history is the Actions page:
   `tools/check-test-inputs.R`, which fails unless the cubic-ice test read
   `mW_cubic.lammpstrj` with its pinned SHA-256 and did not skip. The
   bundled Linux and macOS jobs install qpdf.
+- `r-universe.yml` (`name: R-universe`) runs on pushes to `develop` and
+  `ci/**`, and on `workflow_dispatch`. It calls the build workflow of
+  <https://r-universe.dev> for Windows on x86-64 and ARM64 and for
+  WebAssembly, then loads the WebAssembly package in webR and runs the
+  tests that start no process.
 - `test-coverage.yml` (`name: test-coverage`) runs on pushes and pull
   requests to `main` and `release/**`, and on `workflow_dispatch`.
   It links the package to a seams-core build at the pin and runs covr

@@ -10,6 +10,9 @@ CARGO = @CARGO@
 CMAKE = @CMAKE@
 OBJCOPY = @OBJCOPY@
 CHEMFILES_CMAKE_ARGS = @CHEMFILES_CMAKE_ARGS@
+CHEMFILES_FLAGS = @CHEMFILES_FLAGS@
+RUST_TARGET_ARGS = @RUST_TARGET_ARGS@
+READCON_ARCHIVE = @READCON_ARCHIVE@
 READER_DEPS = @READER_DEPS@
 
 # Engine translation units copied by tools/vendor.sh. Keep one per line:
@@ -134,7 +137,7 @@ linkcell_error.o: readcon-core/vendor/linkcell/src/error.cpp
 # user's home, so CARGO_HOME is a directory inside the package.
 CARGO_HOME_DIR = $(CURDIR)/readcon-core/cargo-home
 
-readcon-core/target/release/libreadcon_core.a: readcon-core/Cargo.toml readcon-core/Cargo.lock
+$(READCON_ARCHIVE): readcon-core/Cargo.toml readcon-core/Cargo.lock
 	rustc --version
 	"$(CARGO)" --version
 	find readcon-core/vendor -name cargo-checksum.json -exec sh -c \
@@ -149,6 +152,7 @@ readcon-core/target/release/libreadcon_core.a: readcon-core/Cargo.toml readcon-c
 	  CFLAGS="$(CFLAGS) -DNDEBUG" CXXFLAGS="$(CXXFLAGS) -DNDEBUG" \
 	  RUSTFLAGS="-C relocation-model=pic -A non_camel_case_types" \
 	  "$(CARGO)" rustc -j 2 --offline --locked --release --lib --crate-type staticlib \
+	    $(RUST_TARGET_ARGS) \
 	    --manifest-path readcon-core/Cargo.toml \
 	    --config 'source.crates-io.replace-with="vendored-sources"' \
 	    --config 'source.vendored-sources.directory="readcon-core/vendor"' \
@@ -175,8 +179,8 @@ chemfiles-install/lib/libchemfiles.a: chemfiles/CMakeLists.txt
 	  -DCMAKE_CXX_COMPILER="$(firstword $(CXX))" \
 	  -DCMAKE_C_FLAGS="-O2 -fPIC -w -DNDEBUG" \
 	  -DCMAKE_CXX_FLAGS="-O2 -fPIC -w -DNDEBUG" \
-	  -DCMAKE_C_FLAGS_RELEASE="-O2 -DNDEBUG" \
-	  -DCMAKE_CXX_FLAGS_RELEASE="-O2 -DNDEBUG" \
+	  -DCMAKE_C_FLAGS_RELEASE="-O2 $(CHEMFILES_FLAGS) -DNDEBUG" \
+	  -DCMAKE_CXX_FLAGS_RELEASE="-O2 $(CHEMFILES_FLAGS) -DNDEBUG" \
 	  -DBUILD_SHARED_LIBS=OFF \
 	  -DCHFL_BUILD_TESTS=OFF \
 	  -DCHFL_BUILD_DOCUMENTATION=OFF \

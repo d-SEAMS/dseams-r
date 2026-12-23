@@ -154,9 +154,9 @@ checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
 
 [[package]]
 name = "linkcell"
-version = "0.8.7"
+version = "0.8.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "05f7b6560a72b223f0e8e7315fb9ad84af019310ece6731ee4f484d2fc629ee4"
+checksum = "a4bba0da44cc2cc7cc46cd56bd1de89434d286d876739f9af37a133d6db1eda8"
 dependencies = [
  "capnp",
  "cc",

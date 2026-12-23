@@ -9,8 +9,8 @@
   "issueTracker": "https://github.com/d-SEAMS/dseams-r/issues",
   "license": "MIT + file LICENSE",
   "version": "2.20.0",
-  "datePublished": "2026-11-29",
-  "dateModified": "2026-11-29",
+  "datePublished": "2026-12-22",
+  "dateModified": "2026-12-22",
   "programmingLanguage": {
     "@type": "ComputerLanguage",
     "name": "R",
@@ -446,7 +446,7 @@
       "name": "R",
       "version": ">= 4.2.0"
     },
-    "SystemRequirements": "C++20, GNU make, Cargo (Rust's package manager), rustc (>= 1.89; on Windows with the x86_64-pc-windows-gnu target), cmake (>= 3.15), objcopy (GNU binutils or LLVM), SQLite3 (library and headers)"
+    "SystemRequirements": "C++20, GNU make, Cargo (Rust's package manager), rustc (>= 1.89; on Windows with the x86_64-pc-windows-gnu target, or aarch64-pc-windows-gnullvm on ARM64), cmake (>= 3.15), objcopy (GNU binutils or LLVM), SQLite3 (library and headers)"
   },
   "keywords": ["molecular-dynamics", "trajectory-analysis", "ice", "clathrate-hydrates", "ring-statistics", "d-seams"],
   "fileSize": "142.736KB",
@@ -492,7 +492,7 @@
     },
     {
       "@type": "SoftwareSourceCode",
-      "datePublished": "2026-11-29",
+      "datePublished": "2026-12-22",
       "author": [
         {
           "@type": "Person",
