@@ -254,7 +254,7 @@ while read -r from to; do
   [ "${from}" = "${abort_from}" ] && continue
   set -- "$@" --redefine-sym "${from}=${to}"
 done < "${work}/map"
-"$@" "${work}/libmissed.a"
+run_objcopy "$@" "${work}/libmissed.a"
 undefined_symbols "${work}/libmissed.a" reader.o "${work}/missed-after" || exit 1
 if require_rewritten "${work}/missed-after" "${work}/reader-before" "${work}/map" \
   2> "${work}/missed.log"; then
