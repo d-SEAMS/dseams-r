@@ -75,6 +75,9 @@ jobs:
       # GitHub answers some blob pages with 503 under concurrent requests;
       # 503 says the host is busy, not that the link is gone, so it is
       # accepted. A 404 still fails.
+      # R-universe puts a browser check in front of its pages and answers
+      # every program with 403. Its API is open and gives 404 for a package
+      # or a universe that is not there, so those links are asked there.
       - name: Link check
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
@@ -91,6 +94,8 @@ jobs:
             --root-dir ${{ github.workspace }}/dseams/_site
             --remap "https://r.dseams.info file://${{ github.workspace }}/dseams/_site"
             --remap "https://github.com/d-SEAMS/dseams-r/blob/main file://${{ github.workspace }}/dseams"
+            --remap "^https://d-seams[.]r-universe[.]dev/?$ https://d-seams.r-universe.dev/api/packages"
+            --remap "^https://d-seams[.]r-universe[.]dev/dseams$ https://d-seams.r-universe.dev/api/packages/dseams"
             README.md _site
           token: ${{ secrets.GITHUB_TOKEN }}
       # Every page of the site as its published URL, for the live check.
@@ -123,7 +128,8 @@ jobs:
   # r.dseams.info and its links are resolved against that page, so a page
   # or a link that is missing from the live site fails the workflow. The
   # source links into this repository were checked against the checkout
-  # in the build job and are not fetched from GitHub again.
+  # in the build job and are not fetched from GitHub again. The links to
+  # R-universe are asked at its API, as in the build job.
   live:
     needs: deploy
     runs-on: ubuntu-latest
@@ -149,5 +155,7 @@ jobs:
             --max-concurrency 4
             --accept 200,202,206,429,503
             --exclude "^https://github\.com/d-SEAMS/dseams-r/blob/main/"
+            --remap "^https://d-seams[.]r-universe[.]dev/?$ https://d-seams.r-universe.dev/api/packages"
+            --remap "^https://d-seams[.]r-universe[.]dev/dseams$ https://d-seams.r-universe.dev/api/packages/dseams"
             ${{ steps.pages.outputs.urls }}
           token: ${{ secrets.GITHUB_TOKEN }}
