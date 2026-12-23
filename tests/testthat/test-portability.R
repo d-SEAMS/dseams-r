@@ -280,7 +280,7 @@ test_that("an archive with no object member is refused", {
   archive <- write_ar(file.path(dir, "lib.a"), list(notes.txt = charToRaw("text\n")))
   got <- run_capture("sh", c(script, stub, archive))
   expect_false(identical(got$status, 0L))
-  expect_true(any(grepl("has no ELF, Mach-O or COFF member", got$out, fixed = TRUE)))
+  expect_true(any(grepl("has no ELF, Mach-O, COFF or WebAssembly member", got$out, fixed = TRUE)))
   expect_false(file.exists(log))
 
   not_ar <- file.path(dir, "plain.o")
@@ -288,6 +288,74 @@ test_that("an archive with no object member is refused", {
   got <- run_capture("sh", c(script, "--format", not_ar))
   expect_false(identical(got$status, 0L))
   expect_true(any(grepl("is not an ar archive", got$out, fixed = TRUE)))
+})
+
+test_that("a WebAssembly archive keeps its names", {
+  root <- portability_root()
+  expect_false(is.null(root))
+  script <- file.path(root, "tools", "reader-symbols.sh")
+  dir <- tempfile("dseams-ar-")
+  dir.create(dir)
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  log <- file.path(dir, "objcopy.log")
+  stub <- recording_objcopy(dir, log)
+
+  archive <- write_ar(
+    file.path(dir, "lib.a"),
+    list(reader.o = object_bytes(c("00", "61", "73", "6d")))
+  )
+  got <- run_capture("sh", c(script, "--format", archive))
+  expect_identical(got$out, "wasm")
+  got <- run_capture("sh", c(script, stub, archive))
+  expect_identical(got$status, 0L, info = paste(got$out, collapse = "\n"))
+  expect_false(file.exists(log))
+})
+
+test_that("a COFF archive is rewritten unless nm finds none of the names", {
+  root <- portability_root()
+  expect_false(is.null(root))
+  script <- normalizePath(
+    file.path(root, "tools", "reader-symbols.sh"),
+    winslash = "/"
+  )
+  dir <- tempfile("dseams-nm-")
+  dir.create(file.path(dir, "bin"), recursive = TRUE)
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  log <- file.path(dir, "objcopy.log")
+  stub <- recording_objcopy(dir, log)
+  write_ar(
+    file.path(dir, "lib.a"),
+    list(reader.o = object_bytes(c("64", "aa", "02", "00")))
+  )
+  nm <- file.path(dir, "bin", "nm")
+  run <- file.path(dir, "run.sh")
+  writeLines(c(
+    sprintf("cd '%s'", normalizePath(dir, winslash = "/")),
+    "PATH=$(pwd)/bin:${PATH}",
+    "export PATH",
+    sprintf("sh '%s' ./%s lib.a", script, basename(stub))
+  ), run)
+
+  cases <- list(
+    list(symbols = c("memcpy U", "malloc U 0 0"), status = 0L, rewritten = FALSE),
+    list(symbols = c("memcpy U", "abort U"), status = 0L, rewritten = TRUE),
+    # An nm that cannot read the member, or the archive.
+    list(symbols = character(), status = 0L, rewritten = TRUE),
+    list(symbols = character(), status = 1L, rewritten = TRUE)
+  )
+  for (case in cases) {
+    info <- paste(c(case$status, case$symbols), collapse = "\n")
+    writeLines(c(
+      "#!/bin/sh",
+      sprintf("echo '%s'", c("lib.a[reader.o]:", case$symbols)),
+      sprintf("exit %d", case$status)
+    ), nm)
+    Sys.chmod(nm, "755")
+    unlink(log)
+    got <- run_capture("sh", run)
+    expect_identical(got$status, 0L, info = paste(c(info, got$out), collapse = "\n"))
+    expect_identical(file.exists(log), case$rewritten, info = info)
+  }
 })
 
 # The objcopy discover_reader_tools finds on a Mac with no program on
@@ -489,6 +557,16 @@ test_that("macOS takes SQLite3 from the SDK of the compiler", {
       "configure: SQLite3 3.51.0 under /usr",
       "-lsqlite3",
       "-DCMAKE_PREFIX_PATH=/usr"
+    )
+  )
+  # Emscripten's cmake files search the Emscripten sysroot only, so the
+  # library is named.
+  webr <- list(include = "", prefix = "/opt/webr/wasm", libs = "-lsqlite3")
+  expect_identical(
+    sqlite_setup(root, dir, "Emscripten", webr, header)[[3L]],
+    paste(
+      "'-DSQLite3_INCLUDE_DIR=/opt/webr/wasm/include'",
+      "'-DSQLite3_LIBRARY=/opt/webr/wasm/lib/libsqlite3.a'"
     )
   )
   none <- sqlite_setup(root, dir, "Linux", NULL, header)
