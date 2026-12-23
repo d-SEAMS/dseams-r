@@ -16,10 +16,30 @@ Steinhardt order parameters. The calculations are the
 
 ## Installation
 
-A C++20 compiler, GNU make, Cargo, rustc >= 1.89, cmake >= 3.15,
-objcopy (from GNU binutils, or llvm-objcopy), and the SQLite3 library and
-headers (Debian and Ubuntu `libsqlite3-dev`; the macOS SDK and Rtools have
-them) are required. On macOS the build needs LLVM's objcopy. It takes an
+[R-universe](https://d-seams.r-universe.dev/dseams) builds the `main` branch
+for macOS and Windows, on Intel and ARM64. These packages need no compiler:
+
+```r
+install.packages(
+  "dseams",
+  repos = c("https://d-seams.r-universe.dev", "https://cloud.r-project.org")
+)
+```
+
+It also builds the package for WebAssembly. In
+[webR](https://docs.r-wasm.org/webr/latest/), install it with
+
+```r
+webr::install(
+  "dseams",
+  repos = c("https://d-seams.r-universe.dev", "https://repo.r-wasm.org")
+)
+```
+
+A build from source needs a C++20 compiler, GNU make, Cargo, rustc >= 1.89,
+cmake >= 3.15, objcopy (from GNU binutils, or llvm-objcopy), and the SQLite3
+library and headers (Debian and Ubuntu `libsqlite3-dev`; the macOS SDK and
+Rtools have them). On macOS the build needs LLVM's objcopy. It takes an
 `llvm-objcopy` from `PATH` or from Homebrew's `llvm`, and otherwise the
 `rust-objcopy` of the rustup toolchain. On 64-bit Intel Windows,
 install Rtools and add the Rust target with `rustup target add x86_64-pc-windows-gnu`; on ARM64

@@ -38,6 +38,7 @@ and the C++ reference `binding_oracle` live in
 | `docs/` | API, tutorial and language-task pages for the d-SEAMS site |
 | `pixi.toml`, `pixi.lock` | R, compilers and every Suggests package for local checks |
 | `.github/workflows/r-cmd-check.yml` | Bundled checks on Linux, macOS and Windows; a linked check against seams-core built at the pin |
+| `.github/workflows/r-universe.yml` | The builder of <https://d-seams.r-universe.dev> for Windows and WebAssembly; `.github/webr-check.mjs` runs tests of the WebAssembly package in webR |
 | `.github/workflows/test-coverage.yml` | covr on the R code, linked against seams-core built at the pin, reported in the job summary |
 
 ## How the package finds the engine
@@ -69,7 +70,7 @@ not `Version` from DESCRIPTION.
 The same step vendors readcon-core (the wrap revision in that seams-core
 tree, crates included) and patched chemfiles 0.10.4. A tarball from
 `R CMD build` carries those copies and installs with no network. The
-bundled compile needs GNU make, Cargo, rustc >= 1.88, cmake >= 3.15,
+bundled compile needs GNU make, Cargo, rustc >= 1.89, cmake >= 3.15,
 and objcopy (or llvm-objcopy), and it always builds the CON reader and
 chemfiles. Cargo and CMake run at most two jobs, and Cargo's home is
 `src/readcon-core/cargo-home`, which the build removes. A linked engine
