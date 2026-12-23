@@ -17,17 +17,26 @@ def main():
 
     root = Path(__file__).resolve().parents[1]
     version = args.version
+    released = args.release_date.isoformat()
+    date_pattern = r"[0-9]{4}-[0-9]{2}-[0-9]{2}"
     codemeta_fields = [
         (rf'^(  "version": "){version_pattern}(",)$', version),
         (rf'^(      "description": "R package version ){version_pattern}(")$', version),
+        (rf'^(  "datePublished": "){date_pattern}(",)$', released),
+        (rf'^(  "dateModified": "){date_pattern}(",)$', released),
+        # The citation of the package itself. The other references carry a year.
+        (rf'^(      "datePublished": "){date_pattern}(",)$', released),
     ]
     updates = {
-        "DESCRIPTION": [(rf"^(Version: ){version_pattern}()$", version)],
+        "DESCRIPTION": [
+            (rf"^(Version: ){version_pattern}()$", version),
+            (rf"^(Date: ){date_pattern}()$", released),
+        ],
         "tools/seams-core.ref": [(rf"^(SEAMS_CORE_REF=)(?:v{version_pattern}|[0-9a-f]{{40}})()$", "v" + version)],
         "src/Makevars.win": [(rf"""(?<=\s)(-DSEAMS_LANG_VERSION='"){version_pattern}("')""", version)],
         "CITATION.cff": [
             (rf'^(version: "){version_pattern}(")$', version),
-            (r"^(date-released: )[0-9]{4}-[0-9]{2}-[0-9]{2}()$", args.release_date.isoformat()),
+            (rf"^(date-released: ){date_pattern}()$", released),
         ],
         "codemeta.json": codemeta_fields,
         "tests/testthat/codemeta.json": codemeta_fields,
