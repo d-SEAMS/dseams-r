@@ -290,6 +290,225 @@ test_that("an archive with no object member is refused", {
   expect_true(any(grepl("is not an ar archive", got$out, fixed = TRUE)))
 })
 
+# The objcopy discover_reader_tools finds on a Mac with no program on
+# PATH. rustc names SYSROOT as its toolchain.
+mac_objcopy <- function(root, dir, sysroot) {
+  tools <- normalizePath(
+    file.path(root, "tools", "bundled-tools.sh"),
+    winslash = "/"
+  )
+  script <- file.path(dir, "mac-tools.sh")
+  writeLines(c(
+    "sed_path=$(command -v sed)",
+    "sed() { \"${sed_path}\" \"$@\"; }",
+    "uname() { echo Darwin; }",
+    "rustc() {",
+    "  case \"$1\" in",
+    sprintf("    --print) echo '%s' ;;", sysroot),
+    "    -vV) printf 'rustc 1.89.0\\nhost: aarch64-apple-darwin\\n' ;;",
+    "  esac",
+    "}",
+    "PATH=/nonexistent",
+    sprintf(". '%s'", tools),
+    "discover_reader_tools",
+    "printf '%s\\n' \"${OBJCOPY}\""
+  ), script)
+  run_capture("sh", script)
+}
+
+test_that("macOS without an installed LLVM takes the objcopy rustc ships", {
+  root <- portability_root()
+  expect_false(is.null(root))
+  dir <- tempfile("dseams-mac-")
+  dir.create(dir)
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  sysroot <- file.path(normalizePath(dir, winslash = "/"), "toolchain")
+  shipped <- file.path(
+    sysroot, "lib", "rustlib", "aarch64-apple-darwin", "bin", "rust-objcopy"
+  )
+  # Homebrew's llvm comes first on a machine that has it.
+  kegs <- file.path(
+    c("/opt/homebrew/opt", "/usr/local/opt"), "llvm", "bin", "llvm-objcopy"
+  )
+  kegs <- kegs[file.access(kegs, 1L) == 0L]
+
+  got <- mac_objcopy(root, dir, sysroot)
+  expect_identical(got$status, 0L, info = paste(got$out, collapse = "\n"))
+  expect_identical(got$out, c(kegs, "")[[1L]])
+
+  dir.create(dirname(shipped), recursive = TRUE)
+  writeLines(c("#!/bin/sh", "exit 0"), shipped)
+  Sys.chmod(shipped, "755")
+  got <- mac_objcopy(root, dir, sysroot)
+  expect_identical(got$status, 0L, info = paste(got$out, collapse = "\n"))
+  expect_identical(got$out, c(kegs, shipped)[[1L]])
+})
+
+test_that("rust-objcopy runs with the libraries of its toolchain", {
+  root <- portability_root()
+  expect_false(is.null(root))
+  dir <- tempfile("dseams-objcopy-")
+  dir.create(dir)
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  tools <- normalizePath(
+    file.path(root, "tools", "bundled-tools.sh"),
+    winslash = "/"
+  )
+  script <- file.path(dir, "run.sh")
+
+  if (identical(Sys.info()[["sysname"]], "Darwin")) {
+    # The macOS loader removes DYLD_ variables from the environment of a
+    # script. Here the objcopy the build takes has to start.
+    writeLines(c(
+      sprintf(". '%s'", tools),
+      "run_objcopy \"$(darwin_objcopy)\" --version"
+    ), script)
+    got <- run_capture("sh", script)
+    expect_identical(got$status, 0L, info = paste(got$out, collapse = "\n"))
+    expect_match(got$out[[1L]], "llvm", ignore.case = TRUE)
+  } else {
+    # The variable means nothing here, and a script can report it.
+    lib <- file.path(normalizePath(dir, winslash = "/"), "toolchain", "lib")
+    shipped <- file.path(
+      lib, "rustlib", "aarch64-apple-darwin", "bin", "rust-objcopy"
+    )
+    other <- file.path(normalizePath(dir, winslash = "/"), "llvm-objcopy")
+    dir.create(dirname(shipped), recursive = TRUE)
+    for (stub in c(shipped, other)) {
+      writeLines(c(
+        "#!/bin/sh",
+        "printf '%s\\n' \"${DYLD_FALLBACK_LIBRARY_PATH-unset}\" \"$@\""
+      ), stub)
+      Sys.chmod(stub, "755")
+    }
+    writeLines(c(
+      "unset DYLD_FALLBACK_LIBRARY_PATH",
+      sprintf(". '%s'", tools),
+      sprintf("run_objcopy '%s' -x 'a b'", shipped),
+      sprintf("run_objcopy '%s' -x 'a b'", other)
+    ), script)
+    got <- run_capture("sh", script)
+    expect_identical(got$status, 0L, info = paste(got$out, collapse = "\n"))
+    expect_identical(got$out, c(lib, "-x", "a b", "unset", "-x", "a b"))
+  }
+})
+
+# What find_sqlite() prints, then its link flags and its cmake arguments, on
+# SYSTEM. MODULE has the answers of pkg-config for sqlite3, and NULL is a
+# machine without that module. The compiler finds sqlite3.h in HEADER.
+sqlite_setup <- function(root, dir, system, module, header) {
+  tools <- normalizePath(
+    file.path(root, "tools", "bundled-tools.sh"),
+    winslash = "/"
+  )
+  stubs <- file.path(normalizePath(dir, winslash = "/"), c("pkg-config", "cc"))
+  writeLines(c(
+    "#!/bin/sh",
+    "case \"$1 $2\" in",
+    sprintf("  '--exists sqlite3') exit %d ;;", as.integer(is.null(module))),
+    sprintf("  '--cflags-only-I sqlite3') echo '%s' ;;", module$include),
+    sprintf("  '--variable=prefix sqlite3') echo '%s' ;;", module$prefix),
+    sprintf("  '--libs sqlite3') echo '%s' ;;", module$libs),
+    "  '--modversion sqlite3') echo 3.51.0 ;;",
+    "esac"
+  ), stubs[[1L]])
+  writeLines(c(
+    "#!/bin/sh",
+    "read -r line",
+    "if [ \"$* $line\" = '-arch arm64 -E -x c - #include <sqlite3.h>' ]; then",
+    "  echo '# 1 \"<stdin>\"'",
+    sprintf("  echo '# 1 \"%s/sqlite3.h\" 1 3 4'", header),
+    "fi"
+  ), stubs[[2L]])
+  Sys.chmod(stubs, "755")
+  script <- file.path(dir, "sqlite.sh")
+  writeLines(c(
+    sprintf("uname() { echo %s; }", system),
+    sprintf("PKG_CONFIG='%s'", stubs[[1L]]),
+    sprintf(". '%s'", tools),
+    sprintf("find_sqlite configure '%s' -arch arm64", stubs[[2L]]),
+    "printf '%s\\n' \"${SQLITE_LIBS}\" \"${CHEMFILES_CMAKE_ARGS}\""
+  ), script)
+  got <- run_capture("sh", script)
+  expect_identical(got$status, 0L, info = paste(got$out, collapse = "\n"))
+  got$out
+}
+
+test_that("macOS takes SQLite3 from the SDK of the compiler", {
+  root <- portability_root()
+  expect_false(is.null(root))
+  dir <- tempfile("dseams-sqlite-")
+  dir.create(dir)
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+
+  # Homebrew's module names the Command Line Tools as its prefix and no
+  # include directory. The compiler here is Xcode's.
+  homebrew <- list(
+    include = "",
+    prefix = "/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk/usr",
+    libs = "-L/usr/lib -lsqlite3"
+  )
+  sdk <- paste0(
+    "/Applications/Xcode.app/Contents/Developer/Platforms/",
+    "MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr"
+  )
+  header <- paste0(sdk, "/include")
+  compiler_sdk <- c(
+    paste("configure: SQLite3 on the compiler's default path, in", header),
+    "-lsqlite3",
+    sprintf(
+      "'-DSQLite3_INCLUDE_DIR=%s' '-DSQLite3_LIBRARY=%s/lib/libsqlite3.tbd'",
+      header, sdk
+    )
+  )
+  expect_identical(sqlite_setup(root, dir, "Darwin", homebrew, header), compiler_sdk)
+  expect_identical(sqlite_setup(root, dir, "Darwin", NULL, header), compiler_sdk)
+
+  # A module that names an include directory is a library of its own, such
+  # as the one CRAN builds for macOS.
+  cran <- list(
+    include = "-I/opt/R/arm64/include",
+    prefix = "/opt/R/arm64",
+    libs = "-L/opt/R/arm64/lib -lsqlite3"
+  )
+  expect_identical(
+    sqlite_setup(root, dir, "Darwin", cran, header),
+    c(
+      "configure: SQLite3 3.51.0 under /opt/R/arm64",
+      cran$libs,
+      "-DCMAKE_PREFIX_PATH=/opt/R/arm64"
+    )
+  )
+
+  # Elsewhere the prefix of the module holds, and cmake searches its
+  # default paths when there is none.
+  debian <- list(include = "", prefix = "/usr", libs = "-lsqlite3")
+  expect_identical(
+    sqlite_setup(root, dir, "Linux", debian, header),
+    c(
+      "configure: SQLite3 3.51.0 under /usr",
+      "-lsqlite3",
+      "-DCMAKE_PREFIX_PATH=/usr"
+    )
+  )
+  none <- sqlite_setup(root, dir, "Linux", NULL, header)
+  expect_match(none[[1L]], "no sqlite3 pkg-config module", fixed = TRUE)
+  expect_identical(none[-1L], c("-lsqlite3", ""))
+
+  if (identical(Sys.info()[["sysname"]], "Darwin")) {
+    # The compiler R names has the header in its own SDK.
+    script <- file.path(dir, "header.sh")
+    writeLines(c(
+      sprintf(". '%s'", file.path(root, "tools", "bundled-tools.sh")),
+      sprintf("sqlite_header_dir $('%s' CMD config CC)", file.path(R.home("bin"), "R"))
+    ), script)
+    got <- run_capture("sh", script)
+    expect_identical(got$status, 0L, info = paste(got$out, collapse = "\n"))
+    expect_length(got$out, 1L)
+    expect_true(file.exists(file.path(got$out, "sqlite3.h")), info = got$out)
+  }
+})
+
 # The floor tools/chemfiles-cmake-floor.py writes: CMake 4 refuses a
 # minimum below 3.5, and CMake 3.31 warns below a policy version of 3.10.
 cmake_floor_problems <- function(text, where) {

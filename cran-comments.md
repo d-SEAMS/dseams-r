@@ -17,8 +17,10 @@ silences those warnings with `-Wno-unused-result`) and the engine's
 console output and `exit` go through `src/dseams_r_io.cpp` to
 `Rprintf`/`REprintf` and an R error. The same file provides the symbols
 the bundled readers would otherwise resolve to `abort`, `exit`, and the
-C and C++ consoles. On macOS that rewrite needs llvm-objcopy. GNU
-objcopy does not rewrite Mach-O archives.
+C and C++ consoles. On macOS that rewrite needs LLVM's objcopy, because
+GNU objcopy does not rewrite Mach-O archives. rustc ships LLVM's as
+`rust-objcopy`, and `configure` takes it when no `llvm-objcopy` is
+installed.
 
 `molfiles/src/ply.c` and `molfiles/src/ply.h` (Georgia Institute of
 Technology, 1998) permit use, copying, modification, and distribution

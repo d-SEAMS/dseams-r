@@ -12,7 +12,8 @@ remotes::install_github("d-SEAMS/dseams-r")
 ```
 
 A C++20 compiler, GNU make, Cargo, rustc >= 1.89, cmake >= 3.15, and
-objcopy (from GNU binutils, or llvm-objcopy) are required. The package
+objcopy (from GNU binutils, or llvm-objcopy) are required. On macOS the
+objcopy that a rustup toolchain brings is enough. The package
 compiles the engine, readcon-core, and chemfiles as it installs.
 
 ## Arithmetic

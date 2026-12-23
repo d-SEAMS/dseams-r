@@ -1,0 +1,1 @@
+On macOS the bundled chemfiles takes SQLite3 from the SDK of the compiler. With Xcode selected, the Command Line Tools installed and Homebrew's `pkg-config` on `PATH`, `configure` named the SDK of the Command Line Tools, and the C++ compile stopped in libc++'s headers.
