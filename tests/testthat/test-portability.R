@@ -290,6 +290,60 @@ test_that("an archive with no object member is refused", {
   expect_true(any(grepl("is not an ar archive", got$out, fixed = TRUE)))
 })
 
+# The objcopy discover_reader_tools finds on a Mac with no program on
+# PATH. rustc names SYSROOT as its toolchain.
+mac_objcopy <- function(root, dir, sysroot) {
+  tools <- normalizePath(
+    file.path(root, "tools", "bundled-tools.sh"),
+    winslash = "/"
+  )
+  script <- file.path(dir, "mac-tools.sh")
+  writeLines(c(
+    "sed_path=$(command -v sed)",
+    "sed() { \"${sed_path}\" \"$@\"; }",
+    "uname() { echo Darwin; }",
+    "rustc() {",
+    "  case \"$1\" in",
+    sprintf("    --print) echo '%s' ;;", sysroot),
+    "    -vV) printf 'rustc 1.89.0\\nhost: aarch64-apple-darwin\\n' ;;",
+    "  esac",
+    "}",
+    "PATH=/nonexistent",
+    sprintf(". '%s'", tools),
+    "discover_reader_tools",
+    "printf '%s\\n' \"${OBJCOPY}\""
+  ), script)
+  run_capture("sh", script)
+}
+
+test_that("macOS without an installed LLVM takes the objcopy rustc ships", {
+  root <- portability_root()
+  expect_false(is.null(root))
+  dir <- tempfile("dseams-mac-")
+  dir.create(dir)
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  sysroot <- file.path(normalizePath(dir, winslash = "/"), "toolchain")
+  shipped <- file.path(
+    sysroot, "lib", "rustlib", "aarch64-apple-darwin", "bin", "rust-objcopy"
+  )
+  # Homebrew's llvm comes first on a machine that has it.
+  kegs <- file.path(
+    c("/opt/homebrew/opt", "/usr/local/opt"), "llvm", "bin", "llvm-objcopy"
+  )
+  kegs <- kegs[file.access(kegs, 1L) == 0L]
+
+  got <- mac_objcopy(root, dir, sysroot)
+  expect_identical(got$status, 0L, info = paste(got$out, collapse = "\n"))
+  expect_identical(got$out, c(kegs, "")[[1L]])
+
+  dir.create(dirname(shipped), recursive = TRUE)
+  writeLines(c("#!/bin/sh", "exit 0"), shipped)
+  Sys.chmod(shipped, "755")
+  got <- mac_objcopy(root, dir, sysroot)
+  expect_identical(got$status, 0L, info = paste(got$out, collapse = "\n"))
+  expect_identical(got$out, c(kegs, shipped)[[1L]])
+})
+
 # The floor tools/chemfiles-cmake-floor.py writes: CMake 4 refuses a
 # minimum below 3.5, and CMake 3.31 warns below a policy version of 3.10.
 cmake_floor_problems <- function(text, where) {

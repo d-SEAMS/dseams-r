@@ -16,50 +16,18 @@ die() {
   exit 1
 }
 
-find_tool() {
-  for tool in "$@"; do
-    if command -v "${tool}" >/dev/null 2>&1; then
-      command -v "${tool}"
-      return 0
-    fi
-  done
-  return 0
-}
+# find_tool and darwin_objcopy, the search configure runs.
+. "${root}/tools/bundled-tools.sh"
 
 objcopy_is_llvm() {
   "$1" --version 2>/dev/null | awk 'NR==1 { print tolower($0) }' | grep -q llvm
 }
 
-# Homebrew llvm is keg-only, so llvm-objcopy is often absent from PATH.
-# brew names the keg; without brew on PATH, its two default prefixes
-# (Apple silicon, then Intel) are tried, as configure does.
-brew_llvm_objcopy() {
-  if command -v brew >/dev/null 2>&1 \
-    && prefix=$(brew --prefix llvm 2>/dev/null) \
-    && [ -n "${prefix}" ] && [ -x "${prefix}/bin/llvm-objcopy" ]; then
-    printf '%s\n' "${prefix}/bin/llvm-objcopy"
-    return 0
-  fi
-  for keg in /opt/homebrew/opt/llvm/bin /usr/local/opt/llvm/bin; do
-    if [ -x "${keg}/llvm-objcopy" ]; then
-      printf '%s\n' "${keg}/llvm-objcopy"
-      return 0
-    fi
-  done
-  return 0
-}
-
 case "${system_name}" in
   Darwin)
-    objcopy=$(find_tool llvm-objcopy)
+    objcopy=$(darwin_objcopy)
     if [ -z "${objcopy}" ]; then
-      objcopy=$(brew_llvm_objcopy)
-    fi
-    if [ -z "${objcopy}" ]; then
-      objcopy=$(find_tool objcopy)
-    fi
-    if [ -z "${objcopy}" ]; then
-      die "llvm-objcopy is not on PATH and Homebrew llvm was not found"
+      die "no llvm-objcopy on PATH or in Homebrew llvm, and no rust-objcopy beside rustc"
     fi
     if ! objcopy_is_llvm "${objcopy}"; then
       die "on Darwin, llvm-objcopy is required for Mach-O symbol rewriting (found ${objcopy})"
@@ -72,6 +40,8 @@ case "${system_name}" in
     fi
     ;;
 esac
+
+printf 'check-reader-symbols.sh: objcopy is %s\n' "${objcopy}"
 
 nm=$(find_tool nm llvm-nm)
 if [ -z "${nm}" ]; then

@@ -1,9 +1,9 @@
 #!/bin/sh
 # Tools a bundled build needs. configure and configure.win source this
 # file. The functions set CARGO, CMAKE and OBJCOPY in the caller, and
-# they refuse a rustc, cmake or objcopy the build cannot use. The
-# discovery matches the historical configure behaviour, including the
-# macOS search for Homebrew's llvm-objcopy.
+# they refuse a rustc, cmake or objcopy the build cannot use.
+# tools/check-reader-symbols.sh takes darwin_objcopy from here, so that it
+# tests the program the build runs.
 
 find_tool() {
   for _bt_tool in "$@"; do
@@ -15,25 +15,46 @@ find_tool() {
   return 0
 }
 
+# Print the path of LLVM's objcopy on macOS, or nothing. GNU objcopy does
+# not rewrite Mach-O archives. The first of these is taken:
+# 1. llvm-objcopy on PATH.
+# 2. Homebrew's. Its llvm is keg-only, so this copy is often not on PATH.
+#    brew names the keg; the two default prefixes (Apple silicon, then
+#    Intel) serve when brew is not on PATH.
+# 3. rust-objcopy, the copy rustc strips Mach-O files with. It is part of
+#    the rustc component and sits beside rust-lld, outside PATH.
+darwin_objcopy() {
+  _bt_found=$(find_tool llvm-objcopy)
+  if [ -n "${_bt_found}" ]; then
+    printf '%s\n' "${_bt_found}"
+    return 0
+  fi
+  set -- /opt/homebrew/opt/llvm/bin/llvm-objcopy /usr/local/opt/llvm/bin/llvm-objcopy
+  if command -v brew >/dev/null 2>&1 \
+    && _bt_prefix=$(brew --prefix llvm 2>/dev/null); then
+    set -- "${_bt_prefix}/bin/llvm-objcopy" "$@"
+  fi
+  if command -v rustc >/dev/null 2>&1 \
+    && _bt_prefix=$(rustc --print sysroot 2>/dev/null); then
+    _bt_host=$(rustc -vV 2>/dev/null | sed -n 's/^host: //p')
+    set -- "$@" "${_bt_prefix}/lib/rustlib/${_bt_host}/bin/rust-objcopy"
+  fi
+  for _bt_found in "$@"; do
+    if [ -x "${_bt_found}" ]; then
+      printf '%s\n' "${_bt_found}"
+      return 0
+    fi
+  done
+  return 0
+}
+
 discover_reader_tools() {
   CARGO=$(find_tool cargo)
   CMAKE=$(find_tool cmake)
-  OBJCOPY=$(find_tool objcopy llvm-objcopy)
   if [ "$(uname -s)" = Darwin ]; then
-    OBJCOPY=$(find_tool llvm-objcopy)
-    # Homebrew's llvm is keg-only, so its llvm-objcopy is often not on PATH.
-    # brew names the keg; without brew on PATH, its two default prefixes
-    # (Apple silicon, then Intel) are tried.
-    if [ -z "${OBJCOPY}" ] && command -v brew >/dev/null 2>&1 \
-      && _bt_llvm_prefix=$(brew --prefix llvm 2>/dev/null) \
-      && [ -x "${_bt_llvm_prefix}/bin/llvm-objcopy" ]; then
-      OBJCOPY="${_bt_llvm_prefix}/bin/llvm-objcopy"
-    fi
-    for _bt_keg in /opt/homebrew/opt/llvm/bin /usr/local/opt/llvm/bin; do
-      if [ -z "${OBJCOPY}" ] && [ -x "${_bt_keg}/llvm-objcopy" ]; then
-        OBJCOPY="${_bt_keg}/llvm-objcopy"
-      fi
-    done
+    OBJCOPY=$(darwin_objcopy)
+  else
+    OBJCOPY=$(find_tool objcopy llvm-objcopy)
   fi
 }
 
@@ -67,7 +88,7 @@ require_reader_tools() {
     exit 1
   fi
   if [ -z "${OBJCOPY}" ]; then
-    printf '%s\n' "${_bt_label}: objcopy (GNU binutils) or llvm-objcopy (required on macOS, on PATH or from Homebrew llvm) is needed to build the bundled readers" >&2
+    printf '%s\n' "${_bt_label}: objcopy (GNU binutils) or llvm-objcopy is needed to build the bundled readers; on macOS it is LLVM's, from PATH, from Homebrew llvm, or the rust-objcopy of a rustup toolchain" >&2
     exit 1
   fi
   # A program named llvm-objcopy can be a wrapper around another objcopy.
