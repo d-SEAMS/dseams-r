@@ -469,9 +469,9 @@ The run history is the Actions page:
   `workflow_dispatch`. The bundled job copies the engine at the pin in
   `tools/seams-core.ref` and runs `R CMD check --no-manual --as-cran`
   on Linux (R release and devel), macOS, and Windows. Linux installs
-  binutils and qpdf. The macOS job installs Homebrew llvm and puts its `bin`
-  directory on `PATH`, because rewriting the bundled readers needs
-  llvm-objcopy. Linux and macOS then run `tools/check-reader-symbols.sh`
+  binutils and qpdf. The macOS job installs no LLVM: the bundled readers
+  are rewritten with the `rust-objcopy` of the Rust toolchain, and a step
+  checks that. Linux and macOS run `tools/check-reader-symbols.sh`
   and fail if objcopy, nm, ar, or the C compiler is missing. On the
   Linux release cell that job also checks that `cpp11::cpp_register()`
   leaves `R/cpp11.R` and `src/cpp11.cpp` unchanged. The linked job
