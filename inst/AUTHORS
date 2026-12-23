@@ -32,7 +32,7 @@ rgsafemath-core 0.9.0
   Copyright: Rohit Goswami and rgdesc developers
   Source: https://github.com/OmniPotentRPC/rgsafemath
 
-linkcell 0.8.7
+linkcell 0.8.8
 minimage 0.3.0
   Copyright: Rohit Goswami
   Sources: https://github.com/d-SEAMS/linkcell and https://github.com/lode-org/minimage
