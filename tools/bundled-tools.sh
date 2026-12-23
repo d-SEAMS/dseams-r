@@ -122,6 +122,57 @@ require_reader_tools() {
   fi
 }
 
+# Print the directory in which a compiler, given with its arguments, finds
+# sqlite3.h without an -I flag, or nothing.
+sqlite_header_dir() {
+  printf '%s\n' '#include <sqlite3.h>' \
+    | "$@" -E -x c - 2>/dev/null \
+    | sed -n 's|^#[^"]*"\(.*\)/sqlite3\.h".*|\1|p' \
+    | sed -n 1p
+}
+
+# chemfiles' dmsplugin needs SQLite3. Set SQLITE_LIBS to the link flags and
+# CHEMFILES_CMAKE_ARGS to what cmake needs to find the library. The
+# arguments are the name of the calling script and the C compiler with its
+# own arguments.
+#
+# A pkg-config module gives the prefix. On macOS every SDK has SQLite3, and
+# Homebrew's module for it names the SDK of the Command Line Tools as the
+# prefix, but no include directory. The compiler may use another SDK, such
+# as Xcode's, and the C headers of a second SDK on its command line hide
+# those of libc++. In that case, and without a module, cmake gets the
+# directory in which the compiler itself finds the header; cmake adds no
+# flag for a directory the compiler searches anyway.
+# shellcheck disable=SC2034 # configure reads both variables
+find_sqlite() {
+  _bt_label=$1
+  shift
+  PKG_CONFIG=${PKG_CONFIG:-pkg-config}
+  SQLITE_LIBS="-lsqlite3"
+  CHEMFILES_CMAKE_ARGS=""
+  _bt_system=$(uname -s)
+  if command -v "${PKG_CONFIG}" >/dev/null 2>&1 \
+    && "${PKG_CONFIG}" --exists sqlite3; then
+    if [ "${_bt_system}" != Darwin ] \
+      || [ -n "$("${PKG_CONFIG}" --cflags-only-I sqlite3)" ]; then
+      _bt_prefix=$("${PKG_CONFIG}" --variable=prefix sqlite3)
+      SQLITE_LIBS=$("${PKG_CONFIG}" --libs sqlite3)
+      CHEMFILES_CMAKE_ARGS="-DCMAKE_PREFIX_PATH=${_bt_prefix}"
+      echo "${_bt_label}: SQLite3 $("${PKG_CONFIG}" --modversion sqlite3) under ${_bt_prefix}"
+      return 0
+    fi
+  fi
+  if [ "${_bt_system}" = Darwin ]; then
+    _bt_include=$(sqlite_header_dir "$@")
+    if [ -n "${_bt_include}" ]; then
+      CHEMFILES_CMAKE_ARGS="'-DSQLite3_INCLUDE_DIR=${_bt_include}' '-DSQLite3_LIBRARY=${_bt_include%/include}/lib/libsqlite3.tbd'"
+      echo "${_bt_label}: SQLite3 on the compiler's default path, in ${_bt_include}"
+      return 0
+    fi
+  fi
+  echo "${_bt_label}: no sqlite3 pkg-config module; CMake looks for SQLite3 in its default paths"
+}
+
 # Makevars.win bakes SEAMS_LANG_VERSION. Unix configure substitutes the
 # version from DESCRIPTION instead, so a stale Windows file would build
 # the wrong string. vendor.sh and configure.win both call this.

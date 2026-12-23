@@ -393,6 +393,122 @@ test_that("rust-objcopy runs with the libraries of its toolchain", {
   }
 })
 
+# What find_sqlite() prints, then its link flags and its cmake arguments, on
+# SYSTEM. MODULE has the answers of pkg-config for sqlite3, and NULL is a
+# machine without that module. The compiler finds sqlite3.h in HEADER.
+sqlite_setup <- function(root, dir, system, module, header) {
+  tools <- normalizePath(
+    file.path(root, "tools", "bundled-tools.sh"),
+    winslash = "/"
+  )
+  stubs <- file.path(normalizePath(dir, winslash = "/"), c("pkg-config", "cc"))
+  writeLines(c(
+    "#!/bin/sh",
+    "case \"$1 $2\" in",
+    sprintf("  '--exists sqlite3') exit %d ;;", as.integer(is.null(module))),
+    sprintf("  '--cflags-only-I sqlite3') echo '%s' ;;", module$include),
+    sprintf("  '--variable=prefix sqlite3') echo '%s' ;;", module$prefix),
+    sprintf("  '--libs sqlite3') echo '%s' ;;", module$libs),
+    "  '--modversion sqlite3') echo 3.51.0 ;;",
+    "esac"
+  ), stubs[[1L]])
+  writeLines(c(
+    "#!/bin/sh",
+    "read -r line",
+    "if [ \"$* $line\" = '-arch arm64 -E -x c - #include <sqlite3.h>' ]; then",
+    "  echo '# 1 \"<stdin>\"'",
+    sprintf("  echo '# 1 \"%s/sqlite3.h\" 1 3 4'", header),
+    "fi"
+  ), stubs[[2L]])
+  Sys.chmod(stubs, "755")
+  script <- file.path(dir, "sqlite.sh")
+  writeLines(c(
+    sprintf("uname() { echo %s; }", system),
+    sprintf("PKG_CONFIG='%s'", stubs[[1L]]),
+    sprintf(". '%s'", tools),
+    sprintf("find_sqlite configure '%s' -arch arm64", stubs[[2L]]),
+    "printf '%s\\n' \"${SQLITE_LIBS}\" \"${CHEMFILES_CMAKE_ARGS}\""
+  ), script)
+  got <- run_capture("sh", script)
+  expect_identical(got$status, 0L, info = paste(got$out, collapse = "\n"))
+  got$out
+}
+
+test_that("macOS takes SQLite3 from the SDK of the compiler", {
+  root <- portability_root()
+  expect_false(is.null(root))
+  dir <- tempfile("dseams-sqlite-")
+  dir.create(dir)
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+
+  # Homebrew's module names the Command Line Tools as its prefix and no
+  # include directory. The compiler here is Xcode's.
+  homebrew <- list(
+    include = "",
+    prefix = "/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk/usr",
+    libs = "-L/usr/lib -lsqlite3"
+  )
+  sdk <- paste0(
+    "/Applications/Xcode.app/Contents/Developer/Platforms/",
+    "MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr"
+  )
+  header <- paste0(sdk, "/include")
+  compiler_sdk <- c(
+    paste("configure: SQLite3 on the compiler's default path, in", header),
+    "-lsqlite3",
+    sprintf(
+      "'-DSQLite3_INCLUDE_DIR=%s' '-DSQLite3_LIBRARY=%s/lib/libsqlite3.tbd'",
+      header, sdk
+    )
+  )
+  expect_identical(sqlite_setup(root, dir, "Darwin", homebrew, header), compiler_sdk)
+  expect_identical(sqlite_setup(root, dir, "Darwin", NULL, header), compiler_sdk)
+
+  # A module that names an include directory is a library of its own, such
+  # as the one CRAN builds for macOS.
+  cran <- list(
+    include = "-I/opt/R/arm64/include",
+    prefix = "/opt/R/arm64",
+    libs = "-L/opt/R/arm64/lib -lsqlite3"
+  )
+  expect_identical(
+    sqlite_setup(root, dir, "Darwin", cran, header),
+    c(
+      "configure: SQLite3 3.51.0 under /opt/R/arm64",
+      cran$libs,
+      "-DCMAKE_PREFIX_PATH=/opt/R/arm64"
+    )
+  )
+
+  # Elsewhere the prefix of the module holds, and cmake searches its
+  # default paths when there is none.
+  debian <- list(include = "", prefix = "/usr", libs = "-lsqlite3")
+  expect_identical(
+    sqlite_setup(root, dir, "Linux", debian, header),
+    c(
+      "configure: SQLite3 3.51.0 under /usr",
+      "-lsqlite3",
+      "-DCMAKE_PREFIX_PATH=/usr"
+    )
+  )
+  none <- sqlite_setup(root, dir, "Linux", NULL, header)
+  expect_match(none[[1L]], "no sqlite3 pkg-config module", fixed = TRUE)
+  expect_identical(none[-1L], c("-lsqlite3", ""))
+
+  if (identical(Sys.info()[["sysname"]], "Darwin")) {
+    # The compiler R names has the header in its own SDK.
+    script <- file.path(dir, "header.sh")
+    writeLines(c(
+      sprintf(". '%s'", file.path(root, "tools", "bundled-tools.sh")),
+      sprintf("sqlite_header_dir $('%s' CMD config CC)", file.path(R.home("bin"), "R"))
+    ), script)
+    got <- run_capture("sh", script)
+    expect_identical(got$status, 0L, info = paste(got$out, collapse = "\n"))
+    expect_length(got$out, 1L)
+    expect_true(file.exists(file.path(got$out, "sqlite3.h")), info = got$out)
+  }
+})
+
 # The floor tools/chemfiles-cmake-floor.py writes: CMake 4 refuses a
 # minimum below 3.5, and CMake 3.31 warns below a policy version of 3.10.
 cmake_floor_problems <- function(text, where) {
