@@ -2,6 +2,31 @@
 
 <!-- towncrier release notes start -->
 
+# dseams 2.20.1 (2026-12-23)
+
+## Added
+
+- The package builds for WebAssembly, so [webR](https://docs.r-wasm.org/webr/latest/)
+  can run it in a browser. R-universe serves that build.
+
+## Changed
+
+- The source package bundles seams-core 2.20.1, which takes linkcell 0.8.8. No
+  result changes. The
+  [engine changelog](https://github.com/d-SEAMS/seams-core/blob/v2.20.1/CHANGELOG.md)
+  lists what is new.
+
+## Fixed
+
+- On macOS `configure` takes the `rust-objcopy` that rustc ships when neither `PATH` nor Homebrew has an `llvm-objcopy`. The bundled build needs no LLVM installation there.
+- On macOS the bundled chemfiles takes SQLite3 from the SDK of the compiler. With Xcode selected, the Command Line Tools installed and Homebrew's `pkg-config` on `PATH`, `configure` named the SDK of the Command Line Tools, and the C++ compile stopped in libc++'s headers.
+- The package builds on Windows on ARM64. LLVM's objcopy stopped at the import
+  members that rustc puts in the reader archive there. The archive refers to
+  none of the symbols the build renames, so `tools/reader-symbols.sh` leaves it
+  as it is.
+- `DESCRIPTION` and `codemeta.json` name the day of the release.
+
+
 # dseams 2.20.0 (2026-12-22)
 
 ## Changed
