@@ -16,12 +16,8 @@ die() {
   exit 1
 }
 
-# find_tool and darwin_objcopy, the search configure runs.
+# The search configure runs, and its check that the objcopy is LLVM's.
 . "${root}/tools/bundled-tools.sh"
-
-objcopy_is_llvm() {
-  "$1" --version 2>/dev/null | awk 'NR==1 { print tolower($0) }' | grep -q llvm
-}
 
 case "${system_name}" in
   Darwin)
@@ -30,6 +26,7 @@ case "${system_name}" in
       die "no llvm-objcopy on PATH or in Homebrew llvm, and no rust-objcopy beside rustc"
     fi
     if ! objcopy_is_llvm "${objcopy}"; then
+      run_objcopy "${objcopy}" --version >&2 || :
       die "on Darwin, llvm-objcopy is required for Mach-O symbol rewriting (found ${objcopy})"
     fi
     ;;

@@ -2,8 +2,8 @@
 # Tools a bundled build needs. configure and configure.win source this
 # file. The functions set CARGO, CMAKE and OBJCOPY in the caller, and
 # they refuse a rustc, cmake or objcopy the build cannot use.
-# tools/check-reader-symbols.sh takes darwin_objcopy from here, so that it
-# tests the program the build runs.
+# tools/reader-symbols.sh runs its objcopy through run_objcopy, and
+# tools/check-reader-symbols.sh tests the objcopy configure would take.
 
 find_tool() {
   for _bt_tool in "$@"; do
@@ -46,6 +46,30 @@ darwin_objcopy() {
     fi
   done
   return 0
+}
+
+# Run an objcopy with its arguments. The rust-objcopy that rustc 1.98 to
+# 1.100 ship for Apple silicon needs libLLVM.dylib from the lib directory
+# of its toolchain and does not look there by itself
+# (https://github.com/rust-lang/rust/issues/164063). rustup names that
+# directory in DYLD_FALLBACK_LIBRARY_PATH for rustc; this does the same
+# for a direct call.
+run_objcopy() {
+  case "$1" in
+    */lib/rustlib/*/bin/rust-objcopy)
+      DYLD_FALLBACK_LIBRARY_PATH="${1%/rustlib/*}" "$@"
+      ;;
+    *)
+      "$@"
+      ;;
+  esac
+}
+
+# True when the program is LLVM's objcopy and starts. A program named
+# llvm-objcopy can be a wrapper around another objcopy. Only LLVM's
+# rewrites Mach-O symbol names, and its --version says LLVM.
+objcopy_is_llvm() {
+  run_objcopy "$1" --version 2>/dev/null | sed -n 1p | grep -i -q llvm
 }
 
 discover_reader_tools() {
@@ -91,11 +115,9 @@ require_reader_tools() {
     printf '%s\n' "${_bt_label}: objcopy (GNU binutils) or llvm-objcopy is needed to build the bundled readers; on macOS it is LLVM's, from PATH, from Homebrew llvm, or the rust-objcopy of a rustup toolchain" >&2
     exit 1
   fi
-  # A program named llvm-objcopy can be a wrapper around another objcopy.
-  # Only LLVM's rewrites Mach-O symbol names, and its --version says LLVM.
-  if [ "$(uname -s)" = Darwin ] \
-    && ! "${OBJCOPY}" --version 2>/dev/null | sed -n 1p | grep -i -q llvm; then
-    printf '%s\n' "${_bt_label}: on macOS the bundled readers need LLVM's llvm-objcopy; ${OBJCOPY} --version does not report LLVM" >&2
+  if [ "$(uname -s)" = Darwin ] && ! objcopy_is_llvm "${OBJCOPY}"; then
+    printf '%s\n' "${_bt_label}: on macOS the bundled readers need LLVM's llvm-objcopy; ${OBJCOPY} --version does not report LLVM:" >&2
+    run_objcopy "${OBJCOPY}" --version >&2 || :
     exit 1
   fi
 }

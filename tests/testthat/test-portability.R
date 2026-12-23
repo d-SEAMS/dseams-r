@@ -344,6 +344,55 @@ test_that("macOS without an installed LLVM takes the objcopy rustc ships", {
   expect_identical(got$out, c(kegs, shipped)[[1L]])
 })
 
+test_that("rust-objcopy runs with the libraries of its toolchain", {
+  root <- portability_root()
+  expect_false(is.null(root))
+  dir <- tempfile("dseams-objcopy-")
+  dir.create(dir)
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  tools <- normalizePath(
+    file.path(root, "tools", "bundled-tools.sh"),
+    winslash = "/"
+  )
+  script <- file.path(dir, "run.sh")
+
+  if (identical(Sys.info()[["sysname"]], "Darwin")) {
+    # The macOS loader removes DYLD_ variables from the environment of a
+    # script. Here the objcopy the build takes has to start.
+    writeLines(c(
+      sprintf(". '%s'", tools),
+      "run_objcopy \"$(darwin_objcopy)\" --version"
+    ), script)
+    got <- run_capture("sh", script)
+    expect_identical(got$status, 0L, info = paste(got$out, collapse = "\n"))
+    expect_match(got$out[[1L]], "llvm", ignore.case = TRUE)
+  } else {
+    # The variable means nothing here, and a script can report it.
+    lib <- file.path(normalizePath(dir, winslash = "/"), "toolchain", "lib")
+    shipped <- file.path(
+      lib, "rustlib", "aarch64-apple-darwin", "bin", "rust-objcopy"
+    )
+    other <- file.path(normalizePath(dir, winslash = "/"), "llvm-objcopy")
+    dir.create(dirname(shipped), recursive = TRUE)
+    for (stub in c(shipped, other)) {
+      writeLines(c(
+        "#!/bin/sh",
+        "printf '%s\\n' \"${DYLD_FALLBACK_LIBRARY_PATH-unset}\" \"$@\""
+      ), stub)
+      Sys.chmod(stub, "755")
+    }
+    writeLines(c(
+      "unset DYLD_FALLBACK_LIBRARY_PATH",
+      sprintf(". '%s'", tools),
+      sprintf("run_objcopy '%s' -x 'a b'", shipped),
+      sprintf("run_objcopy '%s' -x 'a b'", other)
+    ), script)
+    got <- run_capture("sh", script)
+    expect_identical(got$status, 0L, info = paste(got$out, collapse = "\n"))
+    expect_identical(got$out, c(lib, "-x", "a b", "unset", "-x", "a b"))
+  }
+})
+
 # The floor tools/chemfiles-cmake-floor.py writes: CMake 4 refuses a
 # minimum below 3.5, and CMake 3.31 warns below a policy version of 3.10.
 cmake_floor_problems <- function(text, where) {

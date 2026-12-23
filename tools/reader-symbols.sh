@@ -27,6 +27,9 @@
 # its dllimport slot __imp___acrt_iob_func.
 set -eu
 
+# run_objcopy
+. "$(dirname "$0")/bundled-tools.sh"
+
 generic_map() {
   cat << 'EOF'
 abort dseams_r_abort
@@ -219,4 +222,4 @@ done << EOF
 $(emit_map "${format}")
 EOF
 set -- "$@" "${archive}"
-"$@"
+run_objcopy "$@"
