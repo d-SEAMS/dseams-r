@@ -28,16 +28,16 @@ template:
     after_body: |
       <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
         <a href="https://antics.turtletech.us/share/c01fab7f-d337-4a9d-a633-b8dcc22818e3">
-          <img src="/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+          <img src="https://r.dseams.info/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
         </a>
         <a href="https://scimap.rgoswami.me/reports/dseams-r#adoption">
-          <img src="/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+          <img src="https://r.dseams.info/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
         </a>
         <a href="https://scimap.rgoswami.me/reports/dseams-r#citation">
-          <img src="/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+          <img src="https://r.dseams.info/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
         </a>
         <a href="https://snapper.turtletech.us/community/">
-          <img src="/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+          <img src="https://r.dseams.info/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
         </a>
         <button type="button" class="sembr-toggle" aria-pressed="false">
           One sentence per line <span class="sembr-state">off</span>
