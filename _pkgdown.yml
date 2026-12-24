@@ -7,7 +7,43 @@ template:
       <link rel="stylesheet" href="/dseams/dseams-tokens.css">
       <link rel="stylesheet" href="/dseams/dseams-family.css">
       <link rel="stylesheet" href="/dseams/dseams-pkgdown.css">
-      <script defer src="https://antics-api.turtletech.us/antics.js"></script>
+      <script defer src="https://antics-api.turtletech.us/antics.js" data-token="41a7a5a136834c2488f5d37aab4436ca" data-errors="true"></script>
+      <script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+      <style>
+      .manual-services{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:1rem 0;max-width:100%;box-sizing:border-box}
+      .manual-services a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+      .manual-services img{max-width:100%;height:auto}
+      html:not([data-sembr]) .manual-services .sembr-toggle{display:none}
+      .manual-services button.sembr-toggle{min-height:44px;white-space:normal;color:inherit}
+      .manual-services :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+      .manual-services .service-provider{font-size:.9em;text-decoration:underline}
+      @media(max-width:44rem){
+        article,main,.document,.navigation-next,.navigation-prev,.rgdesc-hero span,.rgdesc-btn{min-width:0;overflow-wrap:anywhere}
+        :is(article,main,.document) :is(code,.literal,.sig,.sig-param,.pre):not(pre *){white-space:normal;overflow-wrap:anywhere}
+        .navigation-next,.navigation-prev,.navigation-title,.navigation-prev span,.navigation-next span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+        :is(article,main,.document) pre{max-width:100%;overflow-x:auto}
+        :is(article,main,.document) table{display:block;max-width:100%;overflow-x:auto}
+      }
+      </style>
+    after_body: |
+      <div class="manual-services" role="group" aria-label="Reading, citations and statistics">
+        <a href="https://antics.turtletech.us/share/c01fab7f-d337-4a9d-a633-b8dcc22818e3">
+          <img src="/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+        </a>
+        <a href="https://scimap.rgoswami.me/reports/dseams-r#adoption">
+          <img src="/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy" referrerpolicy="no-referrer">
+        </a>
+        <a href="https://scimap.rgoswami.me/reports/dseams-r#citation">
+          <img src="/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+        </a>
+        <a href="https://snapper.turtletech.us/community/">
+          <img src="/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy" referrerpolicy="no-referrer">
+        </a>
+        <button type="button" class="sembr-toggle" aria-pressed="false">
+          One sentence per line <span class="sembr-state">off</span>
+        </button>
+        <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+      </div>
     before_body: |
       <nav class="dseams-family" aria-label="d-SEAMS">
         <a class="dseams-family__brand" href="https://dseams.info/">d-SEAMS</a>
