@@ -17,7 +17,7 @@ assessment is `srr-standards.md`.
 After acceptance, rOpenSci can co-submit a short paper to the Journal of
 Open Source Software. No such paper is in the repository yet; write one
 before asking for the co-submission in the review thread. It is separate
-from the CRAN upload and from this issue.
+from the R package archive (CRAN) upload and from this issue.
 
 ---
 
@@ -25,18 +25,18 @@ from the CRAN upload and from this issue.
 Below, please enter values for (1) submitting author GitHub handle (replacing "@github_handle@); and (2) Repository URL (replacing "https://repourl"). Values for additional package authors may also be specified, replacing "@github_handle1", "@github_handle2" - delete these if not needed. DO NOT DELETE HTML SYMBOLS (everything between "<!" and ">"). Replace only "@github_handle" and "https://repourl". This comment may be deleted once it has been read and understood.
 --->
 
-Submitting Author Name: Rohit Goswami
-Submitting Author Github Handle: <!--author1-->@HaoZeke<!--end-author1-->
-Other Package Authors Github handles: (comma separated, delete if none) <!--author-others-->@amritagos, @RuhiRG<!--end-author-others-->
-Repository:  <!--repourl-->https://github.com/d-SEAMS/dseams-r<!--end-repourl-->
-Version submitted: 2.15.0
-Submission type: <!--submission-type-->Standard<!--end-submission-type-->
-Editor: <!--editor--> TBD <!--end-editor-->
-Reviewers: <!--reviewers-list--> TBD <!--end-reviewers-list-->
-<!--due-dates-list--><!--end-due-dates-list-->
-Archive: TBD
-Version accepted: TBD
-Language: <!--language-->en<!--end-language-->
+- Submitting Author Name: Rohit Goswami
+- Submitting Author Github Handle: <!--author1-->@HaoZeke<!--end-author1-->
+- Other Package Authors Github handles: (comma separated, delete if none) <!--author-others-->@amritagos, @RuhiRG<!--end-author-others-->
+- Repository: <!--repourl-->https://github.com/d-SEAMS/dseams-r<!--end-repourl-->
+- Version submitted: 2.15.0
+- Submission type: <!--submission-type-->Standard<!--end-submission-type-->
+- Editor: <!--editor--> TBD <!--end-editor-->
+- Reviewers: <!--reviewers-list--> TBD <!--end-reviewers-list-->
+- <!--due-dates-list--><!--end-due-dates-list-->
+- Archive: TBD
+- Version accepted: TBD
+- Language: <!--language-->en<!--end-language-->
 
 ---
 
@@ -270,123 +270,116 @@ author (`aut`) and Ruhila Goswami a contributor (`ctb`) in the DESCRIPTION.
 
 - Explain how and why the package falls under these categories (briefly, 1-2 sentences):
 
-  `dseams` is not a wrapper in the rOpenSci sense: the [package fit
+  `dseams` compiles the d-SEAMS C++ engine directly into the R package
+  (`LinkingTo: cpp11, RcppEigen`) rather than calling an external program
+  at run time. The [package fit
   policies](https://devguide.ropensci.org/softwarereview_policies.html#package-categories)
-  define "scientific software wrappers" as packages that wrap "non-R
-  utility programs", and say this "does not include wrappers of other R
-  packages or C/C++ libraries that can be included in R packages"; the
-  d-SEAMS engine is C++ compiled into `dseams` itself (`LinkingTo: cpp11,
-  RcppEigen`), not an external program invoked at run time. `data munging`
-  fits what the package actually does: [the
+  restrict "scientific software wrappers" to packages wrapping "non-R
+  utility programs" and exclude bundled C/C++ libraries. `data munging`
+  matches the package's I/O surface: [the
   guide](https://devguide.ropensci.org/softwarereview_policies.html#package-categories)
   describes that category as tools "for handling data in specific
   scientific formats generated from scientific workflows". `read_frame()`
-  (`R/dseams.R:50-62`) parses LAMMPS dump and XYZ trajectories (the output
-  format of a molecular-dynamics workflow) into an R-native
-  `dseams_frame`. That said, it is not a clean "reformat the file into a
-  data frame" fit: `chill_plus()` (`R/dseams.R:144-156`) assigns each atom
-  one of nine CHILL+ labels from a computed q3 order parameter and the
-  published Nguyen-and-Molinero decision rule; `cages()`
-  (`R/dseams.R:176-187`) and `primitive_rings()` (`R/dseams.R:209-222`)
-  build a neighbour graph from the coordinates and classify or count ring
-  and cage membership in it, values that are not present in the input
-  file at all; and `symmetry()` (`R/dseams.R:286-294`) assigns a
-  shell-symmetry code from an RMSD to a reference ice template.
+  (`R/dseams.R:50-62`) parses LAMMPS dump and Cartesian coordinate (XYZ)
+  trajectories from a molecular-dynamics workflow into an R-native
+  `dseams_frame`. The package also goes beyond plain reformatting.
+  `chill_plus()` (`R/dseams.R:144-156`) assigns each atom one of nine
+  `CHILL+` labels (Nguyen and Molinero's ice-classification algorithm)
+  from a computed q3 order parameter. `cages()` (`R/dseams.R:176-187`)
+  and `primitive_rings()` (`R/dseams.R:209-222`) build a neighbour graph
+  from the coordinates and classify or count ring and cage membership.
+  `symmetry()` (`R/dseams.R:286-294`) assigns a shell-symmetry code from
+  a root-mean-square deviation (RMSD) to a reference ice template.
   `steinhardt()` (`R/dseams.R:321-336`) and `q4_q6()` (`R/dseams.R:354-364`)
-  are the closest to a plain reformat, computing bond-orientational order
-  parameters per atom and returning them as data frames. See the
+  are closest to a plain reformat, computing bond-orientational order
+  parameters per atom and returning data frames. See the
   presubmission-inquiry note below.
 
--   Who is the target audience and what are scientific applications of this package?
+- Who is the target audience and what are scientific applications of this package?
 
-  People who analyse molecular-dynamics trajectories of water, ice, and
-  clathrate hydrates in R. The functions label hexagonal and cubic ice,
-  count rings and cages, and report hydrogen-bond, density, coordination,
-  and order-parameter summaries for a frame read from LAMMPS or XYZ, or
-  from a chemfiles or readcon file when that reader is compiled in.
+  This package serves researchers who analyse molecular-dynamics
+  trajectories of water, ice, and clathrate hydrates alongside other R
+  packages. Its functions label hexagonal and cubic ice and count rings
+  and cages. They also report hydrogen-bond, density, coordination, and
+  order-parameter summaries for a frame read from LAMMPS, XYZ,
+  chemfiles, or readcon inputs.
 
--   Are there other R packages that accomplish the same thing? If so, how does yours differ or meet [our criteria for best-in-category](https://ropensci.github.io/dev_guide/policies.html#overlap)?
+- Are there other R packages that accomplish the same thing? If so, how does yours differ or meet [our criteria for best-in-category](https://ropensci.github.io/dev_guide/policies.html#overlap)?
 
-  Checked the live CRAN package index
+  We checked the live CRAN package index
   (<https://CRAN.R-project.org/web/packages/available_packages_by_name.html>;
-  the command, the date, and every title hit are in
-  `docs/cran-search.log`) for "chill", "clathrate", "hydrate",
-  "molecular dynamics" and "franzblau": no CRAN package performs CHILL+
-  ice classification, Franzblau primitive rings, or a clathrate/cage
-  census. The only genuine "chill" hits are agricultural chill-hour
-  models (`ChillModels`, `chillR`), an unrelated domain (a plain
-  substring search on "chill" also matches `Achilles`, a clinical
-  data-source package, which is neither agricultural nor related to
-  ice). "molecular dynamics" matches two packages, not one: `SOMMD`
-  does self-organising-map analysis of simulation output, not
-  structure classification, and `xvm` reads and plots 'GROMACS' own
-  scalar time series ('XVG'/'XPM' files: RMSD, energy, temperature),
-  not 'LAMMPS' dumps or 'XYZ' trajectories, and computes none of
-  CHILL+ labels, primitive rings, or cage or shell-symmetry classification.
-  Neither package does what `dseams` does. Outside CRAN,
-  [OVITO](https://www.ovito.org/) is, by its own description, "scientific
-  data visualization and analysis software for particle-based simulation
-  models" and can identify some of the same structures, but is not an R
-  package and is not itself the d-SEAMS engine. `dseams` is the R
-  binding of the d-SEAMS C++ engine; on `ice1h.lammpstrj` (every atom),
-  the published CHILL+ reference count of 128 hexagonal waters that
-  `R/dseams.R:120-121` documents and
-  `tests/testthat/test-ice.R:10-11` asserts is the same count the engine's own
-  Python and Julia binding docs record for the identical input
+  the command, date, and title hits are in `docs/cran-search.log`) for
+  "chill", "clathrate", "hydrate", "molecular dynamics", and "franzblau".
+  No CRAN package performs `CHILL+` ice classification, Franzblau
+  primitive rings, or a clathrate/cage census. The only genuine "chill"
+  hits are agricultural chill-hour models (`ChillModels`, `chillR`), an
+  unrelated domain (a substring search on "chill" also matches `Achilles`,
+  a clinical data-source package). "molecular dynamics" matches two
+  packages: `SOMMD` performs self-organising-map analysis of simulation
+  output rather than structure classification, and `xvm` reads and plots
+  GROMACS scalar time series (`.xvg`/`.xpm` files: RMSD, energy,
+  temperature) rather than LAMMPS dumps or XYZ trajectories, without
+  computing `CHILL+` labels, primitive rings, cages, or shell symmetry.
+  Neither package covers what `dseams` computes. Outside CRAN,
+  [`OVITO`](https://www.ovito.org/) (Open Visualisation Tool) is standalone
+  visualisation and analysis software for particle-based simulations that
+  identifies some of the same structures, rather than an R package or the
+  d-SEAMS engine itself. `dseams` is the R binding of the d-SEAMS C++
+  engine. On `ice1h.lammpstrj` (every atom), `R/dseams.R:120-121`
+  documents and `tests/testthat/test-ice.R:10-11` asserts the published
+  `CHILL+` reference count of 128 hexagonal waters. That value matches
+  the count recorded in the engine's Python and Julia binding docs for
+  the same input
   ([`docs/api/python.md`](https://github.com/d-SEAMS/seams-core/blob/main/docs/api/python.md):
-  "the same call returns 128 at index 1"; 
+  "the same call returns 128 at index 1";
   [`docs/api/julia.md`](https://github.com/d-SEAMS/seams-core/blob/main/docs/api/julia.md):
-  "published CHILL+ at 3.5 angstrom is 128 hexagonal"), in both
-  `d-SEAMS/seams-core`.   The 256 primitive-ring count on the same file is
-  this package's own tested value (`R/dseams.R:121`,
-  `tests/testthat/test-ice.R:14`); this review did not find the same
-  figure documented for the Python or Julia bindings specifically, so it
-  is not claimed as cross-binding-verified.
+  128 hexagonal waters at 3.5 A), both in `d-SEAMS/seams-core`. The 256
+  primitive-ring count on that file is this package's own tested value
+  (`R/dseams.R:121`, `tests/testthat/test-ice.R:14`), unverified against
+  the Python or Julia docs.
 
--   (If applicable) Does your package comply with our [guidance around _Ethics, Data Privacy and Human Subjects Research_](https://devguide.ropensci.org/policies.html#ethics-data-privacy-and-human-subjects-research)?
+- (If applicable) Does your package comply with our [guidance around _Ethics, Data Privacy and Human Subjects Research_](https://devguide.ropensci.org/policies.html#ethics-data-privacy-and-human-subjects-research)?
 
-  Not applicable. The package reads molecular-simulation trajectories. It
-  does not collect or process data about people.
+  Not applicable. The package reads molecular-simulation trajectories and
+  processes physical coordinate data only, with no human-subject data.
 
--   If you made a pre-submission inquiry, please paste the link to the corresponding issue, forum post, or other discussion, or `@tag` the editor you contacted.
+- If you made a pre-submission inquiry, please paste the link to the corresponding issue, forum post, or other discussion, or `@tag` the editor you contacted.
 
   No pre-submission inquiry yet; see the recommendation and draft text
   below.
 
--   Explain reasons for any [`pkgcheck` items](https://docs.ropensci.org/pkgcheck/) which your package is unable to pass.
+- Explain reasons for any [`pkgcheck` items](https://docs.ropensci.org/pkgcheck/) which your package is unable to pass.
 
-  This revision does not quote a pkgcheck run. The check section below
-  records `R CMD check --as-cran` and the testthat summaries from this
-  tree. Standards from the
-  statistical-software track are assessed in
-  `srr-standards.md`. `dseams` is not statistical
-  software, so the category standards (Bayesian, regression, machine
-  learning, distributions, exploratory data analysis, spatial, time
-  series, unsupervised learning) do not apply, and the package does not
-  carry `@srrstats` tags.
+  This revision omits a `pkgcheck` run and records `R CMD check --as-cran`
+  and `testthat` summaries from this tree instead. Statistical-software
+  standards are assessed in `srr-standards.md`. Because `dseams` is
+  structural-analysis software rather than statistical software, the
+  statistical category standards (Bayesian, regression, machine learning,
+  distributions, exploratory data analysis, spatial, time series,
+  unsupervised learning) remain inapplicable and `@srrstats` tags are
+  omitted.
 
   Two exported names that other packages also use are kept:
 
   - Function names duplicated in other packages: `positions()` is also
-    exported by `mixvlmc`, `splus2R` and `splusTimeSeries`, and
-    `symmetry()` by `DecomposeR` and `xnet`. Both names are kept because
-    they are the plain English names for what they return here (the atom
-    coordinate matrix of a frame, and its shell-symmetry code),
-    `dseams` does not depend on or re-export those packages, and
-    neither name collides inside this package's own namespace.
+    exported by `mixvlmc`, `splus2R`, and `splusTimeSeries`, and
+    `symmetry()` by `DecomposeR` and `xnet`. Both names stay because they
+    are the plain English names for what they return here (the atom
+    coordinate matrix of a frame, and its shell-symmetry code). `dseams`
+    stays independent of those packages, avoids re-exporting them, and has
+    no collision inside its own namespace.
 
 ### Presubmission inquiry
 
 None of the listed categories is an exact match: `data munging` is the
-closest honest fit (see above), but `chill_plus()`, `cages()`,
-`primitive_rings()` and `symmetry()` classify structures (CHILL+ ice
-labels, ring and cage membership, shell symmetry) computed from a
-neighbour graph, rather than only reshaping values already present in
-the input file (see the function-by-function detail above). Given that,
-a pre-submission inquiry to confirm scope before opening the full review
-issue is the right next step, rather than asserting a category that may
-not survive editor triage. The following is a draft of that inquiry, for
-Rohit to review, edit and post himself; it has not been sent.
+closest fit (see above), while `chill_plus()`, `cages()`,
+`primitive_rings()`, and `symmetry()` classify structures (`CHILL+` ice
+labels, ring and cage membership, and shell symmetry) computed from a
+neighbour graph rather than only reformatting values already present in
+the input file. A pre-submission inquiry to confirm scope before opening
+the full review issue is therefore the right next step, rather than
+asserting a category that may fail editor triage. The draft inquiry
+follows for Rohit to review, edit, and post himself; it remains unsent.
 
 > **Draft presubmission inquiry (not yet posted)**
 >
@@ -394,19 +387,19 @@ Rohit to review, edit and post himself; it has not been sent.
 > ice/water structural-analysis engine
 >
 > `dseams` (<https://github.com/d-SEAMS/dseams-r>) reads LAMMPS dump and
-> XYZ molecular-dynamics trajectories and returns R data frames of CHILL+
-> ice labels, Franzblau primitive ring counts, hexagonal/double-diamond
-> cage membership, and Steinhardt bond-orientational order parameters,
-> computed by the bundled d-SEAMS C++ engine (compiled into the package,
-> not called as an external program). I am unsure which package-fit
-> category this falls under. `scientific software wrappers` is excluded
-> by its own definition, since the engine is a C++ library linked into
-> the package rather than a wrapped external utility. `data munging`
-> looks closest, since the package parses a scientific file format
-> produced by a simulation workflow into structured, documented data
-> frames, but several of its functions classify structures rather than
-> only reshape them. Does `dseams` fit the Software Peer Review scope,
-> and if so under which category?
+> XYZ molecular-dynamics trajectories and returns R data frames of
+> `CHILL+` ice labels, Franzblau primitive ring counts, hexagonal and
+> double-diamond cage membership, and Steinhardt bond-orientational order
+> parameters, computed by the bundled d-SEAMS C++ engine (compiled into
+> the package rather than called as an external program). I am unsure
+> which package-fit category this falls under. `scientific software
+> wrappers` is excluded by its own definition, since the engine is a C++
+> library linked into the package rather than a wrapped external utility.
+> `data munging` looks closest, since the package parses a scientific file
+> format produced by a simulation workflow into structured, documented
+> data frames, though four of its functions classify structures rather
+> than only reformatting them. Does `dseams` fit the Software Peer Review
+> scope, and if so under which category?
 
 ## Technical checks
 
@@ -417,15 +410,15 @@ Confirm each of the following by checking the box.
 
 This package:
 
-- [x] does not violate the Terms of Service of any service it interacts with.
-- [x] has a CRAN and OSI accepted license.
+- [x] complies with the Terms of Service of every service it interacts with.
+- [x] carries a CRAN and Open Source Initiative (OSI) accepted licence.
 - [x] contains a [README with instructions for installing the development version](https://ropensci.github.io/dev_guide/building.html#readme).
 - [x] includes [documentation with examples for all functions, created with roxygen2](https://ropensci.github.io/dev_guide/building.html#documentation).
 - [x] contains a vignette with examples of its essential functions and uses.
 - [x] has a [test suite](https://ropensci.github.io/dev_guide/building.html#testing).
 - [x] has [continuous integration](https://ropensci.github.io/dev_guide/ci.html), including reporting of test coverage.
 
-## Use of Generative AI
+## Generative AI use
 
 - [x] Generative AI tools were used to produce some of the material in this submission.
 
@@ -433,35 +426,36 @@ Generative AI tools were used while drafting and revising parts of this reposito
 
 ## Publication options
 
-- [x] Do you intend for this package to go on CRAN?
-- [ ] Do you intend for this package to go on Bioconductor?
+- [x] Do you plan for this package to go on CRAN?
+- [ ] Do you plan for this package to go on Bioconductor?
 
-- [ ] Do you wish to submit an Applications Article about your package to [Methods in Ecology and Evolution](http://besjournals.onlinelibrary.wiley.com/hub/journal/10.1111/(ISSN)2041-210X/)? If so:
+- [ ] Do you wish to submit an Applications Article about your package to [Methods in Ecology and Evolution (MEE)](http://besjournals.onlinelibrary.wiley.com/hub/journal/10.1111/(ISSN)2041-210X/)? If so:
 
 <details>
-<summary>MEE Options</summary>
+<summary>MEE options</summary>
 
 - [ ] The package is novel and will be of interest to the broad readership of the journal.
 - [ ] The manuscript describing the package is no longer than 3000 words.
-- [ ] You intend to archive the code for the package in a long-term repository which meets the requirements of the journal (see [MEE's Policy on Publishing Code](https://besjournals.onlinelibrary.wiley.com/hub/journal/2041210x/policyonpublishingcode.html))
+- [ ] You plan to archive the code for the package in a long-term repository that meets the requirements of the journal (see [MEE's Policy on Publishing Code](https://besjournals.onlinelibrary.wiley.com/hub/journal/2041210x/policyonpublishingcode.html)).
 - (*Scope: Do consider MEE's [Aims and Scope](http://besjournals.onlinelibrary.wiley.com/hub/journal/10.1111/(ISSN)2041-210X/aims-and-scope/read-full-aims-and-scope.html) for your manuscript. We make no guarantee that your manuscript will be within MEE scope.*)
-- (*Although not required, we strongly recommend having a full manuscript prepared when you submit here.*)
-- (*Please do not submit your package separately to Methods in Ecology and Evolution*)
+- (*Although optional, we strongly recommend having a full manuscript prepared when you submit here.*)
+- (*Please submit your package to Methods in Ecology and Evolution through rOpenSci rather than separately.*)
 
 </details>
 
 After software review, rOpenSci can co-submit an accepted package to the
-Journal of Open Source Software. That needs a paper, which the repository
-does not have yet. It is not requested by the checkboxes above.
+Journal of Open Source Software. That option requires a companion paper,
+which remains unwritten in this repository and unchecked in the boxes
+above.
 
 ## Code of conduct
 
-- [x] I agree to abide by [rOpenSci's Code of Conduct](https://ropensci.org/code-of-conduct/) during the review process and in maintaining my package should it be accepted.
+- [x] I agree to follow [rOpenSci's Code of Conduct](https://ropensci.org/code-of-conduct/) during review and while maintaining the package after acceptance.
 
-## pkgcheck
+## Package checks (`pkgcheck`)
 
-Continuous integration is in `.github/workflows/`.
-The run history is the Actions page:
+Continuous integration lives in `.github/workflows/`.
+The run history is on the Actions page:
 <https://github.com/d-SEAMS/dseams-r/actions>.
 
 - `r-cmd-check.yml` (`name: R-CMD-check`) runs on pushes and pull
@@ -476,13 +470,14 @@ The run history is the Actions page:
   Linux release cell that job also checks that `cpp11::cpp_register()`
   leaves `R/cpp11.R` and `src/cpp11.cpp` unchanged. The linked job
   builds seams-core at that pin with `-Dwith_chemfiles=enabled
-  -Dwith_readcon=enabled`, so the linked engine has the chemfiles VMD
-  molfile readers and the `.con` readers the bundled copy has, runs `tools/check-reader-symbols.sh`,
-  and runs `R CMD check --no-manual` with the package linked against
-  that build. Both jobs set `_R_CHECK_FORCE_SUGGESTS_=true` and
+  -Dwith_readcon=enabled`, so the linked engine has the chemfiles Visual
+  Molecular Dynamics (VMD) molfile readers and the `.con` readers the
+  bundled copy has, runs `tools/check-reader-symbols.sh`, and runs
+  `R CMD check --no-manual` with the package linked against that build.
+  Both jobs set `_R_CHECK_FORCE_SUGGESTS_=true` and
   `DSEAMS_REQUIRE_DATA=1`, and after the check run
   `tools/check-test-inputs.R`, which fails unless the cubic-ice test read
-  `mW_cubic.lammpstrj` with its pinned SHA-256 and did not skip. The
+  `mW_cubic.lammpstrj` with its pinned SHA-256 without skipping. The
   bundled Linux and macOS jobs install qpdf.
 - `r-universe.yml` (`name: R-universe`) runs on pushes to `develop` and
   `ci/**`, and on `workflow_dispatch`. It calls the build workflow of
@@ -491,17 +486,17 @@ The run history is the Actions page:
   tests that start no process.
 - `test-coverage.yml` (`name: test-coverage`) runs on pushes and pull
   requests to `main` and `release/**`, and on `workflow_dispatch`.
-  It links the package to a seams-core build at the pin and runs covr
-  on the R code (`.github/coverage.R`). `.covrignore` lists `src` and
-  `.pixi`, so the engine copy and the C and C++ glue under `src/` are
-  outside that figure. The workflow writes the per-file table to the
-  job summary and uploads the coverage object as an artifact. It does
-  not upload the figure to a coverage service.
+  This job links the package to a seams-core build at the pin and runs
+  covr on the R code (`.github/coverage.R`). `.covrignore` excludes
+  `src` and `.pixi`, keeping the engine copy and C/C++ glue under `src/`
+  outside that figure.   The workflow writes the per-file table to the job
+  summary and saves the coverage object as an artefact rather than
+  uploading to an external coverage service.
 - `pkgdown.yml` (`name: pkgdown`) runs on pushes and pull requests to
-  `main`, and on `workflow_dispatch`. It builds the pkgdown site,
-  checks the site and README links, and on a push to `main` publishes
-  the site to GitHub Pages (<https://r.dseams.info/>). A later job
-  checks the links on the published pages.
+  `main`, and on `workflow_dispatch`. This workflow generates the pkgdown
+  site, checks the site and README links, and on a push to `main`
+  publishes the site to GitHub Pages (<https://r.dseams.info/>). A later
+  job checks the links on the published pages.
 - `release.yml` (`name: Release`) runs on a `v*` tag. It checks that
   the tag names the `Version` field in DESCRIPTION and that
   `tools/seams-core.ref` pins `d-SEAMS/seams-core` at that tag, runs
@@ -510,27 +505,28 @@ The run history is the Actions page:
 
 `molfiles/src/ply.c` and `molfiles/src/ply.h` (Georgia Institute of
 Technology, 1998) permit use, copying, modification, and distribution
-on condition that the software is not sold. They are shipped and are
-not compiled. `molfiles/src/plyplugin.cxx` includes `ply.c`, so that
-condition would apply if plyplugin were compiled. plyplugin is not in
-the compiled list. `LICENSE.note` states this. DESCRIPTION keeps
-`License: MIT + file LICENSE` and sets `License_restricts_use: yes`.
+on condition that the software is not sold. Both files are bundled
+without being compiled. `molfiles/src/plyplugin.cxx` includes `ply.c`,
+so that condition would apply if plyplugin were compiled. plyplugin is
+excluded from the compiled list. `LICENSE.note` states this. DESCRIPTION
+keeps `License: MIT + file LICENSE` and sets `License_restricts_use: yes`.
 File `LICENSE` names those restricted components. `Authors@R` credits
 Olaf Lenz for `vtfplugin.c` as well as Henri Menke.
 
 `pkgcheck` was not run for this revision.
 
-`R CMD check --as-cran --no-manual` ran on Ubuntu 24.04.5 LTS with
-pixi R 4.5.3 (conda-forge, compiled by gcc 14.4.0), with qpdf 11.9.0
-and checkbashisms on `PATH`. The CRAN incoming checks were on.
-`_R_CHECK_FORCE_SUGGESTS_=true` and
+`R CMD check --as-cran --no-manual` ran on Ubuntu 24.04.5 long-term
+support (LTS) with pixi R 4.5.3 (conda-forge, compiled by gcc 14.4.0),
+with qpdf 11.9.0 and checkbashisms on `PATH`. The CRAN incoming checks
+were on. `_R_CHECK_FORCE_SUGGESTS_=true` and
 `_R_CHECK_COMPILATION_FLAGS_KNOWN_=-march=nocona` were set (the latter
 names the conda-forge toolchain flag). `DSEAMS_ROOT` was a seams-core
 v2.15.0 tree and `DSEAMS_REQUIRE_DATA=1`. `SEAMS_LIBDIR` was unset, so
 the check compiled the bundled engine. The install printed
 `rustc 1.100.1 (20ddd0171 2026-11-25)`,
 `cargo 1.100.1 (3acc79c0c 2026-11-05)` and cmake 3.28.3. R prints curly
-quotes; they are written as ASCII apostrophes below.
+quotes, written below as American Standard Code for Information
+Interchange (ASCII) apostrophes.
 
 The bundled check, which compiles the engine copy as CRAN does, finished:
 
@@ -553,18 +549,18 @@ Where each note comes from:
 
 - New submission and the size of the tarball: the package. The tarball
   carries the engine, readcon-core with its vendored crates, and
-  chemfiles with every reader and format it builds, so installing needs
-  no network. No reader, format or licence file is left out to make it
+  chemfiles with every compiled reader and format, so installing needs
+  no network. No reader, format, or licence file is left out to make it
   smaller. Rebuilds of the same tree on the same toolchain may differ
   by a few kilobytes, so the size is not fixed.
 
-Installed size was INFO (15.1Mb, libs 14.4Mb) from this toolchain
+Installed size was `INFO` (15.1 MB, libs 14.4 MB) from this toolchain
 (R 4.5.3, rustc 1.100.1, Ubuntu 24.04.5 LTS). Future file timestamps
 were OK and the compilation-flags check was OK.
 
 Without qpdf on `PATH` the same R also reports
 `'qpdf' is needed for checks on size reduction of PDFs` as a WARNING;
-that comes from the host, not the package.
+that warning reflects the host environment.
 
 A linked check against a seams-core v2.15.0 build (`SEAMS_LIBDIR`) was
 not re-run for this revision.
@@ -578,15 +574,16 @@ The testthat run inside the bundled check printed:
 The two skips are `SEAMS_BIN is not set` (`test-ice.R` line 77) and
 `SEAMS_CPP_ORACLE is not set` (`test-doc-examples.R` line 99): those
 tests compare against the seams-core executable and the C++ oracle of
-the build the package links, and a bundled build links none.
+the linked build, whereas a bundled build links none.
 
-This tree lists `codemeta.json` in `.Rbuildignore`, so the built source
-has no top-level copy and a check of this tree does not report that NOTE.
-The install test parses `tests/testthat/codemeta.json`.
+This bundled tree also lists `codemeta.json` in `.Rbuildignore`, so the
+built source has no top-level copy and a check of this tree stays free of
+that NOTE. The install test parses `tests/testthat/codemeta.json`.
 
-In the Ubuntu bundled check, the cubic-ice test read `mW_cubic.lammpstrj` with SHA-256
+In the Ubuntu bundled check, the cubic-ice test read `mW_cubic.lammpstrj`
+with SHA-256
 `66d854880bb9431abc9eb25d68b0622d94a0160dd03e1ac7d636343d9830485d`.
-That 1.4 MB file is not in the package. With no copy in
+That 1.4 MB file stays outside the package. With no copy in
 `$DSEAMS_ROOT/input/traj` or `DSEAMS_INPUT_CACHE` and no
 `$DSEAMS_ROOT/input/fetch.py`, the test downloads the pinned copy, and
 on CRAN it skips instead with:
@@ -604,19 +601,22 @@ skipped with `... and huggingface.co is not reachable` when
 `R CMD check` runs `test_check("dseams")` from `tests/testthat.R`
 inside the unpacked source, where `00_pkg_src` still has
 `tools/check-submission.R` and `tools/reader-symbols.sh`, so that run
-does not skip the submission test or the symbol-map tests. `docs/` and
-`codemeta.json` are listed in `.Rbuildignore` and are not in
+exercises both the submission test and the symbol-map tests. `docs/` and
+`codemeta.json` are listed in `.Rbuildignore` and stay out of
 `00_pkg_src`. The install test parses `tests/testthat/codemeta.json`
 with base R and compares its version, licence, and authors with
 DESCRIPTION.
 
-Names shared with other packages stay. `positions()` is the frame
-coordinate matrix and `symmetry()` is the shell-symmetry code. `dseams` does not depend on the other packages that export
-those names, and neither name collides inside this package.
+Exported names shared with other packages also stay in the same install
+surface. `positions()` returns the frame coordinate matrix and
+`symmetry()` returns the shell-symmetry code. `dseams` stays independent
+of the other packages exporting those names, and neither name collides
+inside this package.
 
 `tests/testthat/test-ice.R` compares a mean Steinhardt q3 to 0.374897
 with `expect_equal(..., tolerance = 1e-4)`. `tests/testthat/test-s3.R`
 compares two means with `expect_equal(..., tolerance = 0)`.
 
-`srr-standards.md` is the srr assessment. The package is not
-statistical software, so it does not carry `@srrstats` tags.
+`srr-standards.md` is the srr assessment. Because the package is
+structural-analysis software rather than statistical software, `@srrstats`
+tags are omitted.
