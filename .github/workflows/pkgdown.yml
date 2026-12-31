@@ -75,9 +75,10 @@ jobs:
       # GitHub answers some blob pages with 503 under concurrent requests;
       # 503 says the host is busy, not that the link is gone, so it is
       # accepted. A 404 still fails.
-      # R-universe puts a browser check in front of its pages and answers
-      # every program with 403. Its API is open and gives 404 for a package
-      # or a universe that is not there, so those links are asked there.
+      # R-universe and ORCID put a browser check in front of their pages
+      # and answer every program with 403. Their APIs are open and give 404
+      # for a package, a universe or an author record that is not there, so
+      # those links are asked there.
       - name: Link check
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
@@ -96,6 +97,7 @@ jobs:
             --remap "https://github.com/d-SEAMS/dseams-r/blob/main file://${{ github.workspace }}/dseams"
             --remap "^https://d-seams[.]r-universe[.]dev/?$ https://d-seams.r-universe.dev/api/packages"
             --remap "^https://d-seams[.]r-universe[.]dev/dseams$ https://d-seams.r-universe.dev/api/packages/dseams"
+            --remap "^https://orcid[.]org/0000- https://pub.orcid.org/v3.0/0000-"
             README.md _site
           token: ${{ secrets.GITHUB_TOKEN }}
       # Every page of the site as its published URL, for the live check.
@@ -129,7 +131,7 @@ jobs:
   # or a link that is missing from the live site fails the workflow. The
   # source links into this repository were checked against the checkout
   # in the build job and are not fetched from GitHub again. The links to
-  # R-universe are asked at its API, as in the build job.
+  # R-universe and ORCID are asked at their APIs, as in the build job.
   live:
     needs: deploy
     runs-on: ubuntu-latest
@@ -157,5 +159,6 @@ jobs:
             --exclude "^https://github\.com/d-SEAMS/dseams-r/blob/main/"
             --remap "^https://d-seams[.]r-universe[.]dev/?$ https://d-seams.r-universe.dev/api/packages"
             --remap "^https://d-seams[.]r-universe[.]dev/dseams$ https://d-seams.r-universe.dev/api/packages/dseams"
+            --remap "^https://orcid[.]org/0000- https://pub.orcid.org/v3.0/0000-"
             ${{ steps.pages.outputs.urls }}
           token: ${{ secrets.GITHUB_TOKEN }}
