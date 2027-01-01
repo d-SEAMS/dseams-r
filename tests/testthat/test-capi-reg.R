@@ -11,7 +11,7 @@ test_that("libseams routines are registered on dseams_capi", {
   expect_true("seams_r_voronoi" %in% capi)
   expect_true("seams_r_directed_hbonds" %in% capi)
   expect_true("seams_r_brine" %in% capi)
-  expect_identical(length(capi), 46L)
+  expect_identical(length(capi), 47L)
   sys <- seams_system_new()
   expect_s3_class(sys, "dseams_system")
   expect_identical(seams_system_count(sys), 0L)

@@ -426,6 +426,38 @@ seams_voronoi <- function(sys, seed_radius = 0) {
   cells
 }
 
+#' SOAP power spectrum of every atom
+#'
+#' With the built-in backend one atom has
+#' `n_max * (n_max + 1) / 2 * (l_max + 1)` entries. They run over the pairs
+#' `(k, k')` of radial functions with `k <= k'`, and over the degree fastest.
+#'
+#' @param sys A `dseams_system` with a periodic cell.
+#' @param n_max Number of radial functions, at least 1.
+#' @param l_max Largest degree of the spherical harmonics.
+#' @param cutoff Neighbour cutoff in angstrom.
+#' @param sigma Width of the Gaussians in angstrom.
+#' @param route `"component"` is the faster route. `"angle"` sums over
+#'   the spherical harmonics of the library. The two agree to rounding. `"process"` takes the
+#'   route that the environment variable `SEAMS_SOAP` names, or
+#'   `"component"`. An engine built with rgdesc has a route of its own and
+#'   refuses the other two.
+#' @return A numeric matrix with one column for each atom.
+#' @examples
+#' sys <- seams_system_new()
+#' seams_system_read(sys, dseams_example("ice1h.lammpstrj"))
+#' dim(seams_soap(sys, n_max = 2L, l_max = 2L))
+#' @export
+seams_soap <- function(sys, n_max = 4L, l_max = 4L, cutoff = 3.5, sigma = 0.5,
+                       route = c("process", "component", "angle")) {
+  stopifnot(inherits(sys, "dseams_system"))
+  route <- match.arg(route)
+  .Call(.capi[["seams_r_soap"]], sys, as.integer(n_max), as.integer(l_max),
+    as.numeric(cutoff), as.numeric(sigma),
+    match(route, c("process", "component", "angle")) - 1L
+  )
+}
+
 #' Number density along one cell axis.
 #'
 #' @param sys A `dseams_system`.

@@ -44,6 +44,7 @@
   X(seams_r_signature, 4) \
   X(seams_r_signature_edge, 6) \
   X(seams_r_site, 2) \
+  X(seams_r_soap, 6) \
   X(seams_r_steinhardt, 4) \
   X(seams_r_system, 0) \
   X(seams_r_system_symmetry, 2) \

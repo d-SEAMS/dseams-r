@@ -574,6 +574,32 @@ SEXP seams_r_voronoi(SEXP ext, SEXP seed) {
   return out;
 }
 
+SEXP seams_r_soap(SEXP ext, SEXP n_max, SEXP l_max, SEXP cutoff, SEXP sigma, SEXP route) {
+  seams_system *sys = sys_of(ext);
+  const int n = Rf_asInteger(n_max);
+  const int l = Rf_asInteger(l_max);
+  const double reach = Rf_asReal(cutoff);
+  const double width = Rf_asReal(sigma);
+  const int path = Rf_asInteger(route);
+  size_t entries = 0;
+  /* Without an array the call returns only the entries of one atom. */
+  if (seams_soap_spectrum_route(sys, n, l, reach, width, path, NULL, 0, NULL, 0, &entries) !=
+      SEAMS_OK) {
+    die(sys);
+  }
+  if (entries > INT_MAX) {
+    error("SOAP spectra exceed the R row limit");
+  }
+  const int atoms = seams_system_count(sys);
+  SEXP out = PROTECT(allocMatrix(REALSXP, (int)entries, atoms));
+  if (seams_soap_spectrum_route(sys, n, l, reach, width, path, REAL(out),
+                                entries * (size_t)atoms, NULL, 0, &entries) != SEAMS_OK) {
+    die(sys);
+  }
+  UNPROTECT(1);
+  return out;
+}
+
 SEXP seams_r_density(SEXP ext, SEXP type, SEXP bins, SEXP axis) {
   seams_system *sys = sys_of(ext);
   const int type_v = Rf_asInteger(type);

@@ -90,6 +90,7 @@
   "seams_r_signature",
   "seams_r_signature_edge",
   "seams_r_site",
+  "seams_r_soap",
   "seams_r_steinhardt",
   "seams_r_system",
   "seams_r_system_symmetry",
