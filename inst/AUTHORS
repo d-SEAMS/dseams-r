@@ -18,7 +18,7 @@ the source package.
     (https://github.com/mammasmias/IterativeRotationsAssignments)
 
 
-2. readcon-core 0.16.2 (src/readcon-core)
+2. readcon-core 0.27.4 (src/readcon-core)
 
   Authors: Rohit Goswami
   License: MIT
@@ -27,13 +27,19 @@ the source package.
 
 3. Rust crates vendored in src/readcon-core/vendor
 
-rgsafemath-capi 0.9.0
-rgsafemath-core 0.9.0
+rgsafemath-algo 0.26.0
+rgsafemath-capi 0.26.0
+rgsafemath-core 0.25.0
+rgsafemath-core 0.26.0
   Copyright: Rohit Goswami and rgdesc developers
+  rgsafemath-algo/src/assignment: anneal core developers (2023) and
+    Theochem @ Haskoli Islands (2022)
+  include/rgsafemath_log.hpp, include/rgsafemath_scalar.hpp: Arm Limited
+    (1999-2026)
   Source: https://github.com/OmniPotentRPC/rgsafemath
 
-linkcell 0.8.8
-minimage 0.3.0
+linkcell 0.11.0
+minimage 0.5.0
   Copyright: Rohit Goswami
   Sources: https://github.com/d-SEAMS/linkcell and https://github.com/lode-org/minimage
 
@@ -80,7 +86,12 @@ autocfg 1.5.1
   License: Apache-2.0 OR MIT
   Source: https://github.com/cuviper/autocfg
 
-capnp 0.21.7
+block-buffer 0.10.4
+  Authors: RustCrypto Developers
+  License: MIT OR Apache-2.0
+  Source: https://github.com/RustCrypto/utils
+
+capnp 0.27.3
   Author: David Renshaw
   Copyright: Sandstorm Development Group, Inc. and contributors (LICENSE
     and source headers), and David Renshaw and contributors (source headers)
@@ -92,6 +103,11 @@ cfg-if 1.0.5
   License: MIT OR Apache-2.0
   Source: https://github.com/rust-lang/cfg-if
 
+cpufeatures 0.2.17
+  Authors: RustCrypto Developers
+  License: MIT OR Apache-2.0
+  Source: https://github.com/RustCrypto/utils
+
 crc32fast 1.5.5
   Authors: Sam Rijs, Alex Crichton
   License: MIT OR Apache-2.0
@@ -102,13 +118,23 @@ crunchy 0.2.4
   License: MIT
   Source: https://github.com/eira-fransham/crunchy
 
+crypto-common 0.1.7
+  Authors: RustCrypto Developers
+  License: MIT OR Apache-2.0
+  Source: https://github.com/RustCrypto/traits
+
+digest 0.10.7
+  Authors: RustCrypto Developers
+  License: MIT OR Apache-2.0
+  Source: https://github.com/RustCrypto/traits
+
 dlpk 0.1.5
   Authors: Guillaume Fraux, Rohit Goswami
   Copyright: the dlpk developers (LICENSE-MIT)
   License: MIT OR Apache-2.0
   Source: https://github.com/metatensor/dlpk
 
-embedded-io 0.6.1
+embedded-io 0.7.1
   Copyright: the embedded-io authors (LICENSE-MIT)
   License: MIT OR Apache-2.0
   Source: https://github.com/rust-embedded/embedded-hal
@@ -122,6 +148,11 @@ flate2 1.1.11
   Authors: Alex Crichton, Josh Triplett
   License: MIT OR Apache-2.0
   Source: https://github.com/rust-lang/flate2-rs
+
+generic-array 0.14.7
+  Authors: Bartłomiej Kamiński, Aaron Trent
+  License: MIT
+  Source: https://github.com/fizyk20/generic-array
 
 half 2.4.1
   Authors: Kathryn Long
@@ -160,6 +191,11 @@ memmap2 0.9.12
   Authors: Dan Burkert, Yevhenii Reizner, The Contributors
   License: MIT OR Apache-2.0
   Source: https://github.com/RazrFalcon/memmap2-rs
+
+metrology 0.2.6
+  Authors: Daniel Garden
+  License: MIT
+  Source: https://github.com/FusionVault/physica
 
 miniz_oxide 0.9.1
   Authors: Frommi, oyvindln, Rich Geldreich
@@ -225,6 +261,12 @@ rustc-hash 2.1.3
   License: Apache-2.0 OR MIT
   Source: https://github.com/rust-lang/rustc-hash
 
+ryu 1.0.24
+  Authors: David Tolnay
+  Copyright: Ulf Adams (2018, source headers)
+  License: Apache-2.0 OR BSL-1.0
+  Source: https://github.com/dtolnay/ryu
+
 serde 1.0.229
   Authors: Erick Tryzelaar, David Tolnay
   License: MIT OR Apache-2.0
@@ -247,6 +289,11 @@ serde_json 1.0.154
   src/lexical is derived from the lexical crate: Alexander Huszagh;
     MIT OR Apache-2.0
 
+sha2 0.10.9
+  Authors: RustCrypto Developers
+  License: MIT OR Apache-2.0
+  Source: https://github.com/RustCrypto/hashes
+
 simd-adler32 0.3.10
   Authors: Marvin Countryman
   License: MIT
@@ -257,11 +304,22 @@ syn 3.0.10
   License: MIT OR Apache-2.0
   Source: https://github.com/dtolnay/syn
 
+typenum 1.20.1
+  Authors: Paho Lurie-Gregg (holder named in LICENSE-MIT; Cargo.toml lists
+    no authors)
+  License: MIT OR Apache-2.0
+  Source: https://github.com/paholg/typenum
+
 unicode-ident 1.0.27
   Authors: David Tolnay
   Copyright: Unicode, Inc. (1991-2023) for the data under LICENSE-UNICODE
   License: (MIT OR Apache-2.0) AND Unicode-3.0
   Source: https://github.com/dtolnay/unicode-ident
+
+version_check 0.9.5
+  Authors: Sergio Benitez
+  License: MIT OR Apache-2.0
+  Source: https://github.com/SergioBenitez/version_check
 
 zlib-rs 0.6.8
   Authors: Trifecta Tech Foundation (Cargo.toml lists no authors;

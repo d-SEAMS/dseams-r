@@ -20,20 +20,21 @@ if ! command -v python3 >/dev/null 2>&1; then
   exit 1
 fi
 # Cargo vendor resolves the readcon manifest without compiling the static
-# library. The bundled build checks the compiler required by rgsafemath.
+# library. The bundled build checks the compiler required by LinkCell.
 if ! command -v cargo >/dev/null 2>&1 || ! command -v rustc >/dev/null 2>&1; then
-  echo "vendor-readers.sh: rustc >= 1.88 and cargo are required to vendor readcon-core" >&2
+  echo "vendor-readers.sh: rustc >= 1.91.1 and cargo are required to vendor readcon-core" >&2
   exit 1
 fi
 rustc_ok=$(rustc --version | awk '
   $1 == "rustc" {
     split($2, a, ".")
-    if (a[1] > 1 || (a[1] == 1 && a[2] >= 88)) ok = 1
+    split(a[3], p, "-")
+    if (a[1] > 1 || (a[1] == 1 && (a[2] > 91 || (a[2] == 91 && p[1] >= 1)))) ok = 1
   }
   END { print ok + 0 }
 ')
 if [ "$rustc_ok" != 1 ]; then
-  echo "vendor-readers.sh: rustc >= 1.88 is required (found $(rustc --version))" >&2
+  echo "vendor-readers.sh: rustc >= 1.91.1 is required (found $(rustc --version))" >&2
   exit 1
 fi
 
@@ -91,21 +92,24 @@ if [ -z "$readcon_src" ]; then
       exit 1
       ;;
   esac
-  git clone --depth 1 --branch "$readcon_rev" "$readcon_url" "$work/readcon-core"
+  # The wrap names a tag or a commit. git clone --branch takes only a tag.
+  git init -q "$work/readcon-core"
+  git -C "$work/readcon-core" fetch -q --depth 1 "$readcon_url" "$readcon_rev"
+  git -C "$work/readcon-core" checkout -q FETCH_HEAD
   readcon_src=$work/readcon-core
 fi
 if [ ! -f "$readcon_src/src/lib.rs" ] || [ ! -f "$readcon_src/include/readcon-core.hpp" ]; then
   echo "vendor-readers.sh: $readcon_src is not a readcon-core tree" >&2
   exit 1
 fi
-# The engine wraps readcon-core 0.16.2 or newer. tools/readcon-Cargo.toml
-# replaces this tree's manifest and always records 0.16.2, so the version
+# The engine wraps readcon-core 0.19.0 or newer. tools/readcon-Cargo.toml
+# replaces this tree's manifest and always records 0.27.4, so the version
 # is read here, from the tree's own Cargo.toml. The wrap revision and
-# READCON_SRC both reach this check. A pre-release of 0.16.2, such as
-# 0.16.2-rc1, is older than that release. A numeric coercion of the whole
-# field would accept it, because awk turns "2-rc1" into 2. A trailing
+# READCON_SRC both reach this check. A pre-release of 0.19.0, such as
+# 0.19.0-rc1, is older than that release. A numeric coercion of the whole
+# field would accept it, because awk turns "0-rc1" into 0. A trailing
 # TOML comment and single quotes are not part of the version. Leaving
-# them in the field makes a 0.16.2 release fail the numeric check.
+# them in the field makes a 0.19.0 release fail the numeric check.
 if [ ! -f "$readcon_src/Cargo.toml" ]; then
   echo "vendor-readers.sh: $readcon_src Cargo.toml has no package version" >&2
   exit 1
@@ -151,7 +155,7 @@ readcon_ok=$(awk -v have="$readcon_ver" 'BEGIN {
   }
   if (have !~ /^[0-9]+(\.[0-9]+)*$/) { print 0; exit }
   split(have, A, ".")
-  split("0.16.2", B, ".")
+  split("0.19.0", B, ".")
   for (i = 1; i <= 3; i++) {
     ai = A[i] + 0
     bi = B[i] + 0
@@ -163,7 +167,7 @@ readcon_ok=$(awk -v have="$readcon_ver" 'BEGIN {
   print 1
 }')
 if [ "$readcon_ok" != 1 ]; then
-  echo "vendor-readers.sh: readcon-core $readcon_ver is older than 0.16.2" >&2
+  echo "vendor-readers.sh: readcon-core $readcon_ver is older than 0.19.0" >&2
   exit 1
 fi
 
@@ -174,6 +178,8 @@ cp "$pkg/tools/readcon-Cargo.toml" "$dest/Cargo.toml"
 cp "$pkg/tools/readcon-Cargo.lock" "$dest/Cargo.lock"
 cp "$readcon_src/build.rs" "$readcon_src/LICENSE" "$dest/"
 cp -R "$readcon_src/src" "$readcon_src/include" "$dest/"
+# build.rs compares this file with the version of the manifest.
+sed -n 's/^version = "\(.*\)"$/\1/p' "$dest/Cargo.toml" > "$dest/VERSION"
 cat >> "$dest/src/lib.rs" <<'EOF'
 
 // Include the C ABI for the C++ engine in the Rust static library.

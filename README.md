@@ -36,7 +36,7 @@ webr::install(
 )
 ```
 
-A build from source needs a C++20 compiler, GNU make, Cargo, rustc >= 1.89,
+A build from source needs a C++20 compiler, GNU make, Cargo, rustc >= 1.91.1,
 cmake >= 3.15, objcopy (from GNU binutils, or llvm-objcopy), and the SQLite3
 library and headers (Debian and Ubuntu `libsqlite3-dev`; the macOS SDK and
 Rtools have them). On macOS the build needs LLVM's objcopy. It takes an
@@ -52,7 +52,7 @@ remotes::install_github("d-SEAMS/dseams-r")
 ```
 
 An `R CMD build` source tarball carries the engine, vendored Rust
-dependencies for readcon-core, LinkCell and rgsafemath 0.9.0, and patched
+dependencies for readcon-core, LinkCell and rgsafemath 0.26.0, and patched
 chemfiles. It
 installs without a separate seams-core checkout or a network connection.
 A git checkout copies the engine

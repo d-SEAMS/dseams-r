@@ -8,9 +8,9 @@
   "codeRepository": "https://github.com/d-SEAMS/dseams-r",
   "issueTracker": "https://github.com/d-SEAMS/dseams-r/issues",
   "license": "MIT + file LICENSE",
-  "version": "2.20.1",
-  "datePublished": "2026-12-23",
-  "dateModified": "2026-12-23",
+  "version": "2.20.4",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
   "programmingLanguage": {
     "@type": "ComputerLanguage",
     "name": "R",
@@ -130,6 +130,10 @@
       "@type": "Person",
       "givenName": "Andrzej",
       "familyName": "Krzemienski"
+    },
+    {
+      "@type": "Organization",
+      "name": "Arm Limited"
     },
     {
       "@type": "Person",
@@ -345,6 +349,10 @@
       "name": "The Rust Project Developers"
     },
     {
+      "@type": "Organization",
+      "name": "Theochem @ Haskoli Islands"
+    },
+    {
       "@type": "Person",
       "givenName": "Toru",
       "familyName": "Niina"
@@ -352,6 +360,11 @@
     {
       "@type": "Organization",
       "name": "Twitter, Inc."
+    },
+    {
+      "@type": "Person",
+      "givenName": "Ulf",
+      "familyName": "Adams"
     },
     {
       "@type": "Person",
@@ -446,7 +459,7 @@
       "name": "R",
       "version": ">= 4.2.0"
     },
-    "SystemRequirements": "C++20, GNU make, Cargo (Rust's package manager), rustc (>= 1.89; on Windows with the x86_64-pc-windows-gnu target, or aarch64-pc-windows-gnullvm on ARM64), cmake (>= 3.15), objcopy (GNU binutils or LLVM), SQLite3 (library and headers)"
+    "SystemRequirements": "C++20, GNU make, Cargo (Rust's package manager), rustc (>= 1.91.1; on Windows with the x86_64-pc-windows-gnu target, or aarch64-pc-windows-gnullvm on ARM64), cmake (>= 3.15), objcopy (GNU binutils or LLVM), SQLite3 (library and headers)"
   },
   "keywords": ["molecular-dynamics", "trajectory-analysis", "ice", "clathrate-hydrates", "ring-statistics", "d-seams"],
   "fileSize": "142.736KB",
@@ -492,7 +505,7 @@
     },
     {
       "@type": "SoftwareSourceCode",
-      "datePublished": "2026-12-23",
+      "datePublished": "2026-12-24",
       "author": [
         {
           "@type": "Person",
@@ -510,7 +523,7 @@
       ],
       "name": "dseams: Ice Classification and Ring Statistics for Molecular Simulations",
       "url": "https://github.com/d-SEAMS/dseams-r",
-      "description": "R package version 2.20.1"
+      "description": "R package version 2.20.4"
     }
   ],
   "releaseNotes": "https://github.com/d-SEAMS/dseams-r/blob/main/NEWS.md",

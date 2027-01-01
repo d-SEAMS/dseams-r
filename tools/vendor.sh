@@ -78,12 +78,16 @@ for name in $engine; do
 done
 # seams_lang.cpp and seams_api.cpp share one shared object here, and both
 # define seams_last_error and seams_path_nframes (with different
-# signatures). The copied seams_lang.h renames the seams_lang pair, so
-# dseams.cpp reaches seams_lang and seams_call.c reaches the C API.
-awk '{ print } /^#define SEAMS_LANG_H_$/ {
-  print "#define seams_last_error seams_lang_last_error"
-  print "#define seams_path_nframes seams_lang_path_nframes"
-}' "$root/bindings/cxx/seams_lang.h" > "$dest/seams_lang.h"
+# signatures). In seams_lang.cpp those are the former names of
+# seams_lang_last_error and seams_lang_path_nframes. The copy leaves them
+# out, so seams_call.c reaches the C API.
+cp "$root/bindings/cxx/seams_lang.h" "$dest/"
+awk '
+  /^const char \*seams_last_error\(void\) \{.*\}$/ { next }
+  /^int seams_path_nframes\(const char \*path\) \{.*\}$/ { next }
+  { print }
+' "$dest/seams_lang.cpp" > "$dest/seams_lang.cpp.tmp"
+mv "$dest/seams_lang.cpp.tmp" "$dest/seams_lang.cpp"
 # sort and comm both run with LC_ALL=C, so that both use byte order. In
 # en_US.UTF-8, the rust coreutils in Ubuntu 26.04 sort by the locale but
 # comm compares bytes, and comm then rejects the sorted lists.
@@ -93,14 +97,7 @@ defs() {
     printf '%s\n' "$raw" | LC_ALL=C sort -u
   fi
 }
-renamed=$(sed -n 's/^#define \(seams_[A-Za-z0-9_]*\) seams_lang_.*/\1/p' "$dest/seams_lang.h")
-defs "$dest/seams_lang.cpp" > "$dest/.lang_all_defs"
-rc=0
-grep -vxF "$renamed" "$dest/.lang_all_defs" > "$dest/.lang_defs" || rc=$?
-rm -f "$dest/.lang_all_defs"
-if [ "$rc" -gt 1 ]; then
-  exit "$rc"
-fi
+defs "$dest/seams_lang.cpp" > "$dest/.lang_defs"
 defs "$dest/seams_api.cpp" > "$dest/.api_defs"
 clash=$(LC_ALL=C comm -12 "$dest/.lang_defs" "$dest/.api_defs")
 rm -f "$dest/.lang_defs" "$dest/.api_defs"

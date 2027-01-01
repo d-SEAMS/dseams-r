@@ -139,7 +139,7 @@ def key_words(h):
     s = re.sub(r"[0-9,\-–.:;()\[\]\"'\\]+", " ", s)
     # Licence prose and Windows resource keys that sit on notice lines.
     stop = {"BSD", "MIT", "License", "Licence", "LICENSE", "See", "The", "THE",
-            "Agreement", "VALUE", "Legal", "LegalCopyright"}
+            "Agreement", "VALUE", "Legal", "LegalCopyright", "Portions"}
     return [w for w in s.split() if len(w) > 2 and not w.islower() and w not in stop]
 
 

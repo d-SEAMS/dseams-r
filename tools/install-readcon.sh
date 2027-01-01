@@ -2,14 +2,14 @@
 # Install upstream readcon-core into a prefix with cargo-c.
 #
 # conda-forge does not ship readcon-core. The engine links the C++ header
-# and pkg-config module from lode-org/readcon-core, tag v0.16.2, which is
-# the revision seams-core 2.14.1 wraps. cargo-c writes readcon-core.pc,
+# and pkg-config module from lode-org/readcon-core, tag v0.27.4, which is
+# the revision the pinned seams-core wraps. cargo-c writes readcon-core.pc,
 # libreadcon_core, and include/readcon-core.hpp.
 #
 #   sh tools/install-readcon.sh [prefix]
 #
 # The prefix defaults to CONDA_PREFIX. READCON_REF selects the tag
-# (default v0.16.2). READCON_SRC, when set, is an existing checkout and
+# (default v0.27.4). READCON_SRC, when set, is an existing checkout and
 # is not cloned.
 
 set -e
@@ -20,7 +20,7 @@ if [ -z "$prefix" ]; then
   exit 1
 fi
 
-ref=${READCON_REF:-v0.16.2}
+ref=${READCON_REF:-v0.27.4}
 src=${READCON_SRC:-}
 cloned=""
 if [ -z "$src" ]; then

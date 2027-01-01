@@ -12,6 +12,13 @@ src/readcon-core/vendor/rgsafemath-core/src/lib.rs
 src/readcon-core/vendor/rgsafemath-capi/src/lib.rs
 src/readcon-core/include/rgsafemath.h
 src/readcon-core/include/rgsafemath.hpp
+src/readcon-core/include/rgsafemath_exact.hpp
+src/readcon-core/include/rgsafemath_geometry.hpp
+src/readcon-core/include/rgsafemath_lanes.hpp
+src/readcon-core/include/rgsafemath_lanes_body.hpp
+src/readcon-core/include/rgsafemath_lanes_each.hpp
+src/readcon-core/include/rgsafemath_log.hpp
+src/readcon-core/include/rgsafemath_scalar.hpp
 src/readcon-core/include/rgsafemath_version.h
 src/chemfiles/CMakeLists.txt
 src/chemfiles/src/Trajectory.cpp

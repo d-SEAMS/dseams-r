@@ -373,7 +373,7 @@ mac_objcopy <- function(root, dir, sysroot) {
     "rustc() {",
     "  case \"$1\" in",
     sprintf("    --print) echo '%s' ;;", sysroot),
-    "    -vV) printf 'rustc 1.89.0\\nhost: aarch64-apple-darwin\\n' ;;",
+    "    -vV) printf 'rustc 1.91.1\\nhost: aarch64-apple-darwin\\n' ;;",
     "  esac",
     "}",
     "PATH=/nonexistent",

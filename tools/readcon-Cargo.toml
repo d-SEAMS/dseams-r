@@ -1,11 +1,11 @@
 # Slim manifest for the static library the R package links. Optional
-# features are declared so rustc's check-cfg stays quiet, and none of
-# them is enabled: the CON reader does not need Python, CUDA, or chemfiles.
+# features are declared so rustc's check-cfg stays quiet. Only the C ABI
+# is enabled: the CON reader does not need Python, CUDA, or chemfiles.
 [package]
 name = "readcon-core"
-version = "0.16.2"
+version = "0.27.4"
 edition = "2024"
-rust-version = "1.89"
+rust-version = "1.91.1"
 license = "MIT"
 publish = false
 description = "Rust static library for trajectory reads and neighbour lists in dseams"
@@ -15,28 +15,45 @@ name = "readcon_core"
 crate-type = ["staticlib"]
 
 [features]
-default = []
+default = ["capi"]
+benchmark = []
+borrow-path-counts = []
+capi = []
 chemfiles = []
+chemfiles-from-sources = []
 cuda = []
+global_mimalloc = []
 grammar = []
+local_dynamic_tls = []
 metatensor = []
+mimalloc-allocator = []
+mpi = []
 parallel = []
 python = []
+race-hooks = []
 rpc = []
+static_system_alloc = []
 zstd = []
 
 [dependencies]
 dlpk = { version = "0.1.5", features = ["ndarray", "half"] }
 half = "1.8"
-linkcell = "=0.8.8"
-rgsafemath = { package = "rgsafemath-capi", version = "=0.9.0", default-features = false }
+linkcell = "=0.11.0"
+rgsafemath = { package = "rgsafemath-capi", version = "=0.26.0", default-features = false }
 ndarray = "0.17"
 fast-float2 = "0.2"
 flate2 = "1"
 serde_json = { version = "1", features = ["float_roundtrip"] }
 memchr = "2"
 memmap2 = "0.9"
+libc = "0.2"
+metrology = "0.2.6"
+ryu = "1.0"
+serde = "1"
 rustc-hash = "2"
+
+[build-dependencies]
+sha2 = "0.10"
 
 [profile.release]
 lto = false

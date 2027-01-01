@@ -7,7 +7,7 @@ together with the R glue, readcon-core, and patched chemfiles 0.10.4.
 `tools/vendor.sh` makes that copy from the seams-core release named in
 `tools/seams-core.ref` when the source package is built. The tarball carries the engine, the vendored readcon-core crates, and
 chemfiles, so installation runs offline. Building the bundled copy needs
-GNU's Not Unix (GNU) make, Cargo, rustc >= 1.89 (on Windows with the
+GNU's Not Unix (GNU) make, Cargo, rustc >= 1.91.1 (on Windows with the
 `x86_64-pc-windows-gnu` target, which R's MinGW toolchain links), cmake >=
 3.15, objcopy (or llvm-objcopy), and SQLite3, which chemfiles' DESRES `.dms`
 reader links, as `SystemRequirements` states. Cargo and CMake run with at most

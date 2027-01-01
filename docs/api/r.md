@@ -33,14 +33,14 @@ install.packages("remotes")
 remotes::install_github("d-SEAMS/dseams-r")
 ```
 
-That needs a C++20 compiler, GNU make, Cargo, rustc >= 1.89, cmake >= 3.15,
+That needs a C++20 compiler, GNU make, Cargo, rustc >= 1.91.1, cmake >= 3.15,
 objcopy (from GNU binutils, or llvm-objcopy) and SQLite3. On macOS the
 objcopy that a rustup toolchain brings is enough. The package
 compiles the engine, readcon-core, and chemfiles as it installs.
 
 ## Arithmetic
 
-The bundled build includes rgsafemath 0.9.0. The engine uses FP64 products
+The bundled build includes rgsafemath 0.26.0. The engine uses FP64 products
 and left-to-right sums by default. Run an R script in a separate process
 for each mode. For example, save the classification example from the
 README as `ice.R` and run

@@ -4,7 +4,7 @@
 # tools/ensure-vendored.sh, which runs tools/vendor.sh, which runs
 # tools/vendor-readers.sh. That script is the detection path: READCON_SRC
 # when it is set, otherwise the wrap revision. The manifest it installs is
-# tools/readcon-Cargo.toml, whose version is always 0.16.2, so the tree's
+# tools/readcon-Cargo.toml, whose version is always 0.27.4, so the tree's
 # own Cargo.toml is what says whether the sources are old. A pre-release
 # of that version is older than the release.
 
@@ -92,12 +92,12 @@ posix_dir <- function(path) {
   out[[1L]]
 }
 
-# rustc >= 1.88 and cargo are required before the crate is read. These
+# rustc >= 1.91.1 and cargo are required before the crate is read. These
 # stubs answer that probe. cargo records that the script kept going and
 # then stops, so the case does not download chemfiles or build the crate.
 write_tool_stubs <- function(dir) {
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
-  write_lf(file.path(dir, "rustc"), c("#!/bin/sh", "echo 'rustc 1.88.0'"))
+  write_lf(file.path(dir, "rustc"), c("#!/bin/sh", "echo 'rustc 1.91.1'"))
   write_lf(
     file.path(dir, "cargo"),
     c(
@@ -110,7 +110,7 @@ write_tool_stubs <- function(dir) {
   dir
 }
 
-plant_reader_core <- function(dir, revision = "v0.16.2", url = NULL) {
+plant_reader_core <- function(dir, revision = "v0.19.0", url = NULL) {
   dir.create(file.path(dir, "subprojects"), recursive = TRUE, showWarnings = FALSE)
   dir.create(file.path(dir, "scripts"), recursive = TRUE, showWarnings = FALSE)
   dir.create(file.path(dir, "cmake"), recursive = TRUE, showWarnings = FALSE)
@@ -164,7 +164,7 @@ plant_reader_pkg <- function(dir) {
   dir.create(file.path(dir, "tools"), recursive = TRUE, showWarnings = FALSE)
   # vendor-readers.sh copies this file onto the tree and runs
   # `cargo vendor` on it. Production tools/readcon-Cargo.toml is a
-  # [package] table whose version is always 0.16.2. A bare version
+  # [package] table whose version is always 0.27.4. A bare version
   # line has no [package] table, and cargo.exe exits 101 with
   # "manifest is missing either a [package] or a [workspace]".
   write_lf(
@@ -172,7 +172,7 @@ plant_reader_pkg <- function(dir) {
     c(
       "[package]",
       "name = \"readcon-core\"",
-      "version = \"0.16.2\"",
+      "version = \"0.19.0\"",
       "edition = \"2024\""
     )
   )
@@ -288,7 +288,7 @@ expect_readcon_rejected <- function(got, version, marker) {
   expect_identical(got$status, 1L, info = text)
   expect_true(
     any(grepl(
-      paste0("readcon-core ", version, " is older than 0.16.2"),
+      paste0("readcon-core ", version, " is older than 0.19.0"),
       got$out,
       fixed = TRUE
     )),
@@ -297,7 +297,7 @@ expect_readcon_rejected <- function(got, version, marker) {
   expect_false(file.exists(marker), info = text)
 }
 
-test_that("vendor-readers.sh rejects readcon-core older than 0.16.2", {
+test_that("vendor-readers.sh rejects readcon-core older than 0.19.0", {
   root <- reader_bounds_root()
   expect_false(is.null(root))
   expect_true(nzchar(Sys.which("python3")))
@@ -307,14 +307,14 @@ test_that("vendor-readers.sh rejects readcon-core older than 0.16.2", {
   on.exit(unlink(base, recursive = TRUE), add = TRUE)
   stubs <- write_tool_stubs(file.path(base, "stubs"))
   core <- plant_reader_core(file.path(base, "core"))
-  src <- plant_readcon_tree(file.path(base, "old"), "0.16.1")
+  src <- plant_readcon_tree(file.path(base, "old"), "0.18.1")
   pkg <- plant_reader_pkg(file.path(base, "pkg"))
   marker <- file.path(base, "cargo-marker")
   got <- run_vendor_readers(script, core, pkg, stubs, marker, src)
-  expect_readcon_rejected(got, "0.16.1", marker)
+  expect_readcon_rejected(got, "0.18.1", marker)
 })
 
-test_that("vendor-readers.sh rejects a wrap revision older than 0.16.2", {
+test_that("vendor-readers.sh rejects a wrap revision older than 0.19.0", {
   root <- reader_bounds_root()
   expect_false(is.null(root))
   expect_true(nzchar(Sys.which("python3")))
@@ -323,20 +323,20 @@ test_that("vendor-readers.sh rejects a wrap revision older than 0.16.2", {
   base <- tempfile("dseams-readcon-wrap-")
   dir.create(base)
   on.exit(unlink(base, recursive = TRUE), add = TRUE)
-  repo <- plant_readcon_repo(file.path(base, "repo"), "0.16.1")
+  repo <- plant_readcon_repo(file.path(base, "repo"), "0.18.1")
   stubs <- write_tool_stubs(file.path(base, "stubs"))
   core <- plant_reader_core(
     file.path(base, "core"),
-    revision = "v0.16.1",
+    revision = "v0.18.1",
     url = posix_dir(repo)
   )
   pkg <- plant_reader_pkg(file.path(base, "pkg"))
   marker <- file.path(base, "cargo-marker")
   got <- run_vendor_readers(script, core, pkg, stubs, marker)
-  expect_readcon_rejected(got, "0.16.1", marker)
+  expect_readcon_rejected(got, "0.18.1", marker)
 })
 
-test_that("vendor-readers.sh accepts readcon-core 0.16.2 and later", {
+test_that("vendor-readers.sh accepts readcon-core 0.19.0 and later", {
   root <- reader_bounds_root()
   expect_false(is.null(root))
   expect_true(nzchar(Sys.which("python3")))
@@ -346,14 +346,14 @@ test_that("vendor-readers.sh accepts readcon-core 0.16.2 and later", {
   on.exit(unlink(base, recursive = TRUE), add = TRUE)
   stubs <- write_tool_stubs(file.path(base, "stubs"))
   core <- plant_reader_core(file.path(base, "core"))
-  for (version in c("0.16.2", "0.16.10", "0.17.0", "0.16.3-rc1")) {
+  for (version in c("0.19.0", "0.19.10", "0.20.0", "0.19.1-rc1")) {
     src <- plant_readcon_tree(file.path(base, paste0("src-", version)), version)
     pkg <- plant_reader_pkg(file.path(base, paste0("pkg-", version)))
     marker <- file.path(base, paste0("cargo-", version))
     unlink(marker)
     got <- run_vendor_readers(script, core, pkg, stubs, marker, src)
     text <- paste(got$out, collapse = "\n")
-    expect_false(any(grepl("older than 0.16.2", got$out, fixed = TRUE)), info = text)
+    expect_false(any(grepl("older than 0.19.0", got$out, fixed = TRUE)), info = text)
     expect_true(file.exists(marker), info = text)
     expect_identical(got$status, 1L, info = text)
     installed <- readLines(
@@ -365,7 +365,7 @@ test_that("vendor-readers.sh accepts readcon-core 0.16.2 and later", {
       c(
         "[package]",
         "name = \"readcon-core\"",
-        "version = \"0.16.2\"",
+        "version = \"0.19.0\"",
         "edition = \"2024\""
       ),
       info = text
@@ -373,7 +373,7 @@ test_that("vendor-readers.sh accepts readcon-core 0.16.2 and later", {
   }
 })
 
-test_that("vendor-readers.sh rejects a 0.16.2 pre-release", {
+test_that("vendor-readers.sh rejects a 0.19.0 pre-release", {
   root <- reader_bounds_root()
   expect_false(is.null(root))
   expect_true(nzchar(Sys.which("python3")))
@@ -383,7 +383,7 @@ test_that("vendor-readers.sh rejects a 0.16.2 pre-release", {
   on.exit(unlink(base, recursive = TRUE), add = TRUE)
   stubs <- write_tool_stubs(file.path(base, "stubs"))
   core <- plant_reader_core(file.path(base, "core"))
-  version <- "0.16.2-rc1"
+  version <- "0.19.0-rc1"
   src <- plant_readcon_tree(file.path(base, "rc"), version)
   # Text-mode writeLines on Windows ends each of these lines with CRLF.
   write_crlf(
@@ -403,7 +403,7 @@ test_that("vendor-readers.sh rejects a 0.16.2 pre-release", {
 
 # A comment after the closing quote, and a single-quoted value, are
 # ordinary TOML. The version gate used to keep the comment and the
-# single quotes in the field, then refuse 0.16.2 as older.
+# single quotes in the field, then refuse 0.19.0 as older.
 test_that("vendor-readers.sh reads a commented or single-quoted release", {
   root <- reader_bounds_root()
   expect_false(is.null(root))
@@ -415,7 +415,7 @@ test_that("vendor-readers.sh reads a commented or single-quoted release", {
   stubs <- write_tool_stubs(file.path(base, "stubs"))
   core <- plant_reader_core(file.path(base, "core"))
   write_release <- function(label, line) {
-    src <- plant_readcon_tree(file.path(base, paste0("src-", label)), "0.16.2")
+    src <- plant_readcon_tree(file.path(base, paste0("src-", label)), "0.19.0")
     write_lf(
       file.path(src, "Cargo.toml"),
       c(
@@ -436,14 +436,14 @@ test_that("vendor-readers.sh reads a commented or single-quoted release", {
     )
   }
   for (case in list(
-    list("comment", "version = \"0.16.2\" # note"),
-    list("single", "version = '0.16.2'"),
-    list("single-comment", "version = '0.16.2' # note")
+    list("comment", "version = \"0.19.0\" # note"),
+    list("single", "version = '0.19.0'"),
+    list("single-comment", "version = '0.19.0' # note")
   )) {
     got <- write_release(case[[1L]], case[[2L]])
     text <- paste(got$got$out, collapse = "\n")
     expect_false(
-      any(grepl("older than 0.16.2", got$got$out, fixed = TRUE)),
+      any(grepl("older than 0.19.0", got$got$out, fixed = TRUE)),
       info = text
     )
     expect_true(file.exists(got$marker), info = text)
@@ -451,11 +451,11 @@ test_that("vendor-readers.sh reads a commented or single-quoted release", {
   }
   refused <- write_release(
     "rc-comment",
-    "version = \"0.16.2-rc1\" # note"
+    "version = \"0.19.0-rc1\" # note"
   )
-  expect_readcon_rejected(refused$got, "0.16.2-rc1", refused$marker)
-  refused <- write_release("old-single", "version = '0.16.1'")
-  expect_readcon_rejected(refused$got, "0.16.1", refused$marker)
+  expect_readcon_rejected(refused$got, "0.19.0-rc1", refused$marker)
+  refused <- write_release("old-single", "version = '0.18.1'")
+  expect_readcon_rejected(refused$got, "0.18.1", refused$marker)
 })
 
 test_that("a drive-letter stubs directory is one PATH entry", {

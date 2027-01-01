@@ -66,7 +66,7 @@ plugin, may not become part of closed-source software, and the source
 package, which contains ply.c, may not be sold.
 
 
-readcon-core 0.16.2 (src/readcon-core)
+readcon-core 0.27.4 (src/readcon-core)
   License: MIT
   Text: src/readcon-core/LICENSE
 
@@ -74,14 +74,23 @@ readcon-core 0.16.2 (src/readcon-core)
 Rust crates in src/readcon-core/vendor (paths relative to
 src/readcon-core), pinned by tools/readcon-Cargo.lock:
 
-rgsafemath-capi 0.9.0
-rgsafemath-core 0.9.0
+rgsafemath-algo 0.26.0
+rgsafemath-capi 0.26.0
+rgsafemath-core 0.25.0
+rgsafemath-core 0.26.0
   Copyright (c) 2026 Rohit Goswami and rgdesc developers
   Licence: MIT (including the C and C++ headers under include/)
-  Text: vendor/rgsafemath-capi/LICENSE and vendor/rgsafemath-core/LICENSE
+  Text: vendor/rgsafemath-capi/LICENSE, vendor/rgsafemath-core/LICENSE and
+    vendor/rgsafemath-core-0.25.0/LICENSE
+  rgsafemath-algo/src/assignment: Copyright (c) 2023 anneal core
+    developers, MIT; text in vendor/rgsafemath-algo/LICENSE-ANNEAL.txt
+    Portions Copyright (c) 2022 Theochem @ Haskoli Islands (source
+    headers), MIT
+  include/rgsafemath_log.hpp and include/rgsafemath_scalar.hpp: adapted
+    from Arm Optimized Routines, Copyright (c) 1999-2026 Arm Limited, MIT
 
-linkcell 0.8.8
-minimage 0.3.0
+linkcell 0.11.0
+minimage 0.5.0
   Licence: MIT
   Text: vendor/linkcell/LICENSE and vendor/minimage/LICENSE
 
@@ -112,7 +121,11 @@ autocfg 1.5.1
   License: Apache-2.0 OR MIT
   Text: vendor/autocfg/LICENSE-APACHE, vendor/autocfg/LICENSE-MIT
 
-capnp 0.21.7
+block-buffer 0.10.4
+  License: MIT OR Apache-2.0
+  Text: vendor/block-buffer/LICENSE-APACHE, vendor/block-buffer/LICENSE-MIT
+
+capnp 0.27.3
   License: MIT
   Text: vendor/capnp/LICENSE
   Copyright: Sandstorm Development Group, Inc. and contributors (LICENSE
@@ -122,6 +135,10 @@ cfg-if 1.0.5
   License: MIT OR Apache-2.0
   Text: vendor/cfg-if/LICENSE-APACHE, vendor/cfg-if/LICENSE-MIT
 
+cpufeatures 0.2.17
+  License: MIT OR Apache-2.0
+  Text: vendor/cpufeatures/LICENSE-APACHE, vendor/cpufeatures/LICENSE-MIT
+
 crc32fast 1.5.5
   License: MIT OR Apache-2.0
   Text: vendor/crc32fast/LICENSE-APACHE, vendor/crc32fast/LICENSE-MIT
@@ -130,12 +147,20 @@ crunchy 0.2.4
   License: MIT
   Text: vendor/crunchy/LICENSE
 
+crypto-common 0.1.7
+  License: MIT OR Apache-2.0
+  Text: vendor/crypto-common/LICENSE-APACHE, vendor/crypto-common/LICENSE-MIT
+
+digest 0.10.7
+  License: MIT OR Apache-2.0
+  Text: vendor/digest/LICENSE-APACHE, vendor/digest/LICENSE-MIT
+
 dlpk 0.1.5
   License: MIT OR Apache-2.0
   Text: vendor/dlpk/LICENSE-APACHE, vendor/dlpk/LICENSE-MIT
   LICENSE-MIT: Copyright 2025 dlpk developers
 
-embedded-io 0.6.1
+embedded-io 0.7.1
   License: MIT OR Apache-2.0
   Text: vendor/embedded-io/LICENSE-APACHE, vendor/embedded-io/LICENSE-MIT
 
@@ -146,6 +171,10 @@ fast-float2 0.2.4
 flate2 1.1.11
   License: MIT OR Apache-2.0
   Text: vendor/flate2/LICENSE-APACHE, vendor/flate2/LICENSE-MIT
+
+generic-array 0.14.7
+  License: MIT
+  Text: vendor/generic-array/LICENSE
 
 half 2.4.1
   License: MIT OR Apache-2.0
@@ -183,6 +212,10 @@ memmap2 0.9.12
   License: MIT OR Apache-2.0
   Text: vendor/memmap2/LICENSE-APACHE, vendor/memmap2/LICENSE-MIT
   vendor/memmap2/README.md names Dan Burkert and Yevhenii Reizner.
+
+metrology 0.2.6
+  License: MIT
+  Text: vendor/metrology/LICENSE
 
 miniz_oxide 0.9.1
   License: MIT OR Zlib OR Apache-2.0
@@ -245,6 +278,11 @@ rustc-hash 2.1.3
   License: Apache-2.0 OR MIT
   Text: vendor/rustc-hash/LICENSE-APACHE, vendor/rustc-hash/LICENSE-MIT
 
+ryu 1.0.24
+  License: Apache-2.0 OR BSL-1.0
+  Text: vendor/ryu/LICENSE-APACHE, vendor/ryu/LICENSE-BOOST
+  Copyright: 2018 Ulf Adams (source headers)
+
 serde 1.0.229
   License: MIT OR Apache-2.0
   Text: vendor/serde/LICENSE-APACHE, vendor/serde/LICENSE-MIT
@@ -263,6 +301,12 @@ serde_json 1.0.154
   vendor/serde_json/src/lexical is derived from the lexical crate,
     also MIT OR Apache-2.0. Its header names Alexander Huszagh.
 
+sha2 0.10.9
+  License: MIT OR Apache-2.0
+  Text: vendor/sha2/LICENSE-APACHE, vendor/sha2/LICENSE-MIT
+  Copyright: 2006-2009 Graydon Hoare, 2009-2013 Mozilla
+    Foundation, and 2016 Artyom Pavlov
+
 simd-adler32 0.3.10
   License: MIT
   Text: vendor/simd-adler32/LICENSE.md
@@ -271,6 +315,10 @@ syn 3.0.10
   License: MIT OR Apache-2.0
   Text: vendor/syn/LICENSE-APACHE, vendor/syn/LICENSE-MIT
 
+typenum 1.20.1
+  License: MIT OR Apache-2.0
+  Text: vendor/typenum/LICENSE-APACHE, vendor/typenum/LICENSE-MIT
+
 unicode-ident 1.0.27
   License: (MIT OR Apache-2.0) AND Unicode-3.0
   Text:
@@ -278,6 +326,10 @@ unicode-ident 1.0.27
     vendor/unicode-ident/LICENSE-MIT
     vendor/unicode-ident/LICENSE-UNICODE
   LICENSE-UNICODE: Copyright 1991-2023 Unicode, Inc.
+
+version_check 0.9.5
+  License: MIT OR Apache-2.0
+  Text: vendor/version_check/LICENSE-APACHE, vendor/version_check/LICENSE-MIT
 
 zlib-rs 0.6.8
   License: Zlib

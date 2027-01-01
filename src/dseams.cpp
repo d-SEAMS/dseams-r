@@ -9,6 +9,7 @@
 #include <cpp11/strings.hpp>
 
 #include "dseams_r_io.h"
+#define SEAMS_LANG_DISABLE_DEPRECATED
 #include "seams_lang.h"
 
 #include <R_ext/Rdynload.h>
@@ -93,7 +94,7 @@ bool linked_reader(const char *suffix, const char *body) {
     seams_frame_free(held);
     return true;
   }
-  const char *err = seams_last_error();
+  const char *err = seams_lang_last_error();
   return err == nullptr || std::strstr(err, "not in this build") == nullptr;
 }
 #endif
@@ -113,7 +114,7 @@ seams_frame *need(SEXP ptr) {
 cpp11::sexp read_frame_(std::string path, int frame, int type_filter) {
   seams_frame *held = seams_frame_read(path.c_str(), frame, type_filter);
   if (held == nullptr) {
-    cpp11::stop("%s", seams_last_error());
+    cpp11::stop("%s", seams_lang_last_error());
   }
   return cpp11::sexp(static_cast<SEXP>(frame_ptr(held)));
 }
@@ -131,9 +132,9 @@ int nframes_(std::string path) {
     }
     return n;
   }
-  const int n = seams_path_nframes(path.c_str());
+  const int n = seams_lang_path_nframes(path.c_str());
   if (n < 0) {
-    cpp11::stop("%s", seams_last_error());
+    cpp11::stop("%s", seams_lang_last_error());
   }
   return n;
 }
@@ -215,7 +216,7 @@ cpp11::data_frame chill_plus_(SEXP ptr, double cutoff, int type,
   int counts[9] = {};
   if (seams_frame_chill_plus_rule(frame, cutoff, type, graph.c_str(),
                                   rule.c_str(), labels.data(), counts) != 0) {
-    cpp11::stop("%s", seams_last_error());
+    cpp11::stop("%s", seams_lang_last_error());
   }
   const int *types = seams_frame_types(frame);
   const int *ids = seams_frame_ids(frame);
@@ -243,7 +244,7 @@ cpp11::data_frame rings_(SEXP ptr, double cutoff, int type, std::string graph,
   std::vector<int> counts(static_cast<std::size_t>(max_depth + 1), 0);
   if (seams_frame_rings(frame, cutoff, type, graph.c_str(), max_depth,
                         counts.data(), static_cast<int>(counts.size())) != 0) {
-    cpp11::stop("%s", seams_last_error());
+    cpp11::stop("%s", seams_lang_last_error());
   }
   int rows = 0;
   for (int size = 3; size <= max_depth; ++size) {
@@ -279,7 +280,7 @@ cpp11::data_frame steinhardt_(SEXP ptr, double cutoff, int type, int order_l,
                      : seams_frame_steinhardt_graph(frame, cutoff, type, order_l,
                                                     graph.c_str(), ql.data(), qlbar.data());
   if (rc != 0) {
-    cpp11::stop("%s", seams_last_error());
+    cpp11::stop("%s", seams_lang_last_error());
   }
   const int *ids = seams_frame_ids(frame);
   cpp11::writable::integers atom(n);
@@ -306,7 +307,7 @@ cpp11::data_frame q4_q6_(SEXP ptr, double cutoff, int type) {
   std::vector<double> q6bar(static_cast<std::size_t>(n));
   if (seams_frame_q4_q6(frame, cutoff, type, q4.data(), q6.data(), q4bar.data(),
                        q6bar.data()) != 0) {
-    cpp11::stop("%s", seams_last_error());
+    cpp11::stop("%s", seams_lang_last_error());
   }
   const int *ids = seams_frame_ids(frame);
   cpp11::writable::integers atom(n);
@@ -335,7 +336,7 @@ cpp11::data_frame cages_(SEXP ptr, double cutoff, int type, int k,
   int n_hex = 0, n_cubic = 0, n_water = 0, n_both = 0;
   if (seams_frame_cages(frame, cutoff, type, k, graph.c_str(), 0, per.data(),
                         &n_hex, &n_cubic, &n_water, &n_both) != 0) {
-    cpp11::stop("%s", seams_last_error());
+    cpp11::stop("%s", seams_lang_last_error());
   }
   const int *ids = seams_frame_ids(frame);
   cpp11::writable::integers atom(n);
@@ -364,7 +365,7 @@ double jump_tau90_(SEXP first, SEXP second, double dt, int oxygen_type,
   const seams_frame *b = need(second);
   double tau = 0.0;
   if (seams_frames_jump_tau90(a, b, dt, oxygen_type, hydrogen_type, &tau) != 0) {
-    cpp11::stop("%s", seams_last_error());
+    cpp11::stop("%s", seams_lang_last_error());
   }
   return tau;
 }
@@ -377,7 +378,7 @@ cpp11::integers signature_cages_(SEXP ptr, double cutoff, int type,
   int n_atoms = 0;
   if (seams_frame_signature(frame, cutoff, type, graph.c_str(), spec.c_str(),
                             &n_cages, &n_atoms) != 0) {
-    cpp11::stop("%s", seams_last_error());
+    cpp11::stop("%s", seams_lang_last_error());
   }
   cpp11::writable::integers out(2);
   out[0] = n_cages;
@@ -391,7 +392,7 @@ cpp11::integers symmetry_(SEXP ptr, double shell_rmsd) {
   const int n = seams_frame_nop(frame);
   std::vector<int> raw(static_cast<std::size_t>(std::max(n, 0)));
   if (n > 0 && seams_frame_symmetry(frame, shell_rmsd, raw.data()) != 0) {
-    cpp11::stop("%s", seams_last_error());
+    cpp11::stop("%s", seams_lang_last_error());
   }
   cpp11::writable::integers labels(n);
   for (int i = 0; i < n; ++i) {

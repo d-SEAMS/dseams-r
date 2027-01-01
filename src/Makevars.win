@@ -1,6 +1,6 @@
 CXX_STD = CXX20
 
-PKG_CPPFLAGS = -I. -Iseams -Iseams/include -Ireadcon-core/include -Ireadcon-core/vendor/linkcell/include -Ichemfiles-install/include -DSEAMS_STATIC -DSEAMS_EH_STATIC -DSEAMS_HAS_LINKCELL=1 -DSEAMS_HAS_RGSAFEMATH=1 -DSEAMS_LANG_VERSION='"2.20.1"' -DSEAMS_HAS_OPENMP=1 -DSEAMS_HAS_READCON=1 -DSEAMS_HAS_CHEMFILES=1 -DSEAMS_CHEMFILES_PATCHED=1
+PKG_CPPFLAGS = -I. -Iseams -Iseams/include -Ireadcon-core/include -Ireadcon-core/vendor/linkcell/include -Ichemfiles-install/include -DSEAMS_STATIC -DSEAMS_EH_STATIC -DSEAMS_HAS_LINKCELL=1 -DSEAMS_HAS_RGSAFEMATH=1 -DSEAMS_LANG_VERSION='"2.20.4"' -DSEAMS_HAS_OPENMP=1 -DSEAMS_HAS_READCON=1 -DSEAMS_HAS_CHEMFILES=1 -DSEAMS_CHEMFILES_PATCHED=1
 PKG_CXXFLAGS = $(SHLIB_OPENMP_CXXFLAGS)
 PKG_CPPFLAGS += -DLINKCELL_EH_STATIC
 PKG_LIBS = $(SHLIB_OPENMP_CXXFLAGS) $(READER_DEPS) -lsqlite3 -lws2_32 -luserenv -lbcrypt -lntdll -ldbghelp -lsynchronization -lpthread
@@ -42,9 +42,11 @@ SEAMS_OBJECTS = \
   seams/density.o \
   seams/diamond_cna.o \
   seams/eq9_cover.o \
+  seams/euclidean_mic.o \
   seams/exception_typeinfo.o \
   seams/franzblau.o \
   seams/generic.o \
+  seams/hydrogen_owner.o \
   seams/ira_sofi.o \
   seams/lc_threads.o \
   seams/local_symmetry.o \
@@ -54,8 +56,10 @@ SEAMS_OBJECTS = \
   seams/ozaki.o \
   seams/pntCorrespondence.o \
   seams/pore.o \
+  seams/radical_cells.o \
   seams/rdf.o \
   seams/rdf2d.o \
+  seams/real_harmonics.o \
   seams/ring.o \
   seams/ring_count_dense.o \
   seams/ring_count_fast.o \
@@ -81,6 +85,7 @@ SEAMS_OBJECTS = \
   seams/tum_offload.o \
   seams/voronoi_qlm.o \
   seams/water_select.o \
+  seams/xyz_text.o \
   seams/ylm_cartesian.o
 
 OBJECTS = cpp11.o dseams.o dseams_r_io.o seams_call.o $(SEAMS_OBJECTS) linkcell_error.o

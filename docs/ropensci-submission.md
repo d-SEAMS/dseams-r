@@ -46,8 +46,8 @@ Below, please enter values for (1) submitting author GitHub handle (replacing "@
 Package: dseams
 Type: Package
 Title: Ice Classification and Ring Statistics for Molecular Simulations
-Version: 2.20.1
-Date: 2026-12-23
+Version: 2.20.4
+Date: 2026-12-24
 Authors@R: c(
     person("Rohit", "Goswami", email = "rgoswami@ieee.org",
            role = c("aut", "cre", "cph"),
@@ -85,6 +85,8 @@ Authors@R: c(
     person("Alexander", "Huszagh", role = "cph",
            comment = "copyright holder named by the vendored sources"),
     person("Andrzej", "Krzemienski", role = "cph",
+           comment = "copyright holder named by the vendored sources"),
+    person("Arm Limited", role = "cph",
            comment = "copyright holder named by the vendored sources"),
     person("Arseny", "Kapoulkine", role = "cph",
            comment = "copyright holder named by the vendored sources"),
@@ -178,9 +180,13 @@ Authors@R: c(
            comment = "copyright holder named by the vendored sources"),
     person("The Rust Project Developers", role = "cph",
            comment = "copyright holder named by the vendored sources"),
+    person("Theochem @ Haskoli Islands", role = "cph",
+           comment = "copyright holder named by the vendored sources"),
     person("Toru", "Niina", role = "cph",
            comment = "copyright holder named by the vendored sources"),
     person("Twitter, Inc.", role = "cph",
+           comment = "copyright holder named by the vendored sources"),
+    person("Ulf", "Adams", role = "cph",
            comment = "copyright holder named by the vendored sources"),
     person("Ulrik", "Sverdrup", role = "cph",
            comment = "copyright holder named by the vendored sources"),
@@ -235,7 +241,7 @@ LinkingTo:
     RcppEigen (>= 0.3.4.0.0)
 VignetteBuilder: knitr
 SystemRequirements: C++20, GNU make, Cargo (Rust's package manager),
-    rustc (>= 1.89; on Windows with the x86_64-pc-windows-gnu target, or
+    rustc (>= 1.91.1; on Windows with the x86_64-pc-windows-gnu target, or
     aarch64-pc-windows-gnullvm on ARM64), cmake (>= 3.15), objcopy (GNU
     binutils or LLVM), SQLite3 (library and headers)
 NeedsCompilation: yes
