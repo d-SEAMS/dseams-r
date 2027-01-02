@@ -617,8 +617,8 @@ cmake_floor_problems <- function(text, where) {
 }
 
 is_cmake_file <- function(path) {
-  base <- basename(path)
-  base == "CMakeLists.txt" | endsWith(base, ".cmake")
+  # Bytes, because basename() translates a name to the encoding of the locale.
+  grepl("(^|/)CMakeLists\\.txt$|\\.cmake$", path, useBytes = TRUE)
 }
 
 # The regular files of a .tar.gz whose names pass keep(), as a named list
