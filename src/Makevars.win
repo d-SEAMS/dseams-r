@@ -18,6 +18,12 @@ CARGO ?= cargo
 CMAKE ?= cmake
 OBJCOPY ?= objcopy
 RUST_TARGET ?= x86_64-pc-windows-gnu
+# GCC aligns the stack to 16 bytes on Windows, and still stores vectors of 32
+# and 64 bytes there with instructions that need more (GCC bug 54412). That
+# ends R. The assembler writes these instructions in their unaligned form.
+ifneq (,$(findstring x86_64,$(RUST_TARGET)))
+PKG_CXXFLAGS += -Wa,-muse-unaligned-vector-move
+endif
 READCON_ARCHIVE = readcon-core/target/$(RUST_TARGET)/release/libreadcon_core.a
 READER_DEPS = $(READCON_ARCHIVE) chemfiles-install/lib/libchemfiles.a
 
