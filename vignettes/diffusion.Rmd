@@ -1,0 +1,78 @@
+---
+title: "Diffusion and reorientation"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Diffusion and reorientation}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+library(dseams)
+dseams_threads(1L)
+```
+
+Two short programs turn a trajectory into a diffusion coefficient and a
+reorientation time. Both make a trajectory whose answer is known.
+
+## A random walk with a known coefficient
+
+Every atom of this walk moves by up to 0.5 angstrom along x, y and z in every
+frame. The variance of such a step is 1/12 in each of them, so the diffusion
+coefficient is 1/24, about 0.0417 square angstrom for each frame.
+
+```{r}
+set.seed(1)
+steps <- array(runif(400 * 3 * 500, -0.5, 0.5), c(500, 3, 400))
+walk <- aperm(apply(steps, 1:2, cumsum), c(2, 3, 1))
+msd <- mean_squared_displacement(walk %% 20, cell = 20, max_lag = 50L)
+round(diffusion(msd, window = c(5, 50)), 2)
+```
+
+The positions are wrapped into the cell, and the function takes every step as the
+nearest image of the one before. No atom may move by more than half the cell
+between two saved frames.
+
+An `exponent` near one means that the displacement grows linearly and the
+coefficient has a meaning. Ballistic motion at short times has an exponent of two,
+and a caged atom has one below one. Move the `window` to where it is one.
+
+```{r msd-figure, fig.width=6, fig.height=4, fig.alt="Mean-squared displacement against the lag, on a straight line of slope one quarter"}
+plot(total ~ time, msd, type = "l", xlab = "lag (frames)",
+     ylab = "displacement (square angstrom)")
+abline(0, 6 / 24, lty = 2)
+```
+
+For a file, give its path. The frames are read one at a time, so a long
+trajectory needs little memory:
+
+```{r, eval=FALSE}
+mean_squared_displacement("run.lammpstrj", dt = 0.5, max_lag = 200L, type = 1L)
+```
+
+`along` splits the displacement into the part along a direction and the part
+across it, as for water in a channel.
+
+## Directions that turn at a known rate
+
+A direction that turns by a fixed angle has the correlation of a cosine. Here it
+turns by nine degrees in every frame, so the first correlation reaches minus one
+after twenty frames.
+
+```{r}
+angle <- (0:59) * pi / 20
+turn <- reorientation(array(rbind(cos(angle), sin(angle), 0), c(1, 3, 60)))
+turn[c(1, 6, 16, 21), c("time", "c1", "c2")]
+```
+
+`c1` is the mean cosine, and `c2` its second Legendre polynomial, which infrared
+and NMR experiments see. For water, name the direction with a function:
+
+```{r, eval=FALSE}
+turn <- reorientation("run.lammpstrj", dt = 0.5,
+                      vectors = function(frame) water_vectors(frame)$bisector)
+relaxation_times(turn)
+```
+
+`relaxation_times()` gives the integral of each curve up to where it first
+reaches zero, and the decay time of one exponential through it.

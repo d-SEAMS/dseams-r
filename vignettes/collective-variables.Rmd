@@ -1,0 +1,76 @@
+---
+title: "Smooth collective variables"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Smooth collective variables}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+library(dseams)
+dseams_threads(1L)
+```
+
+A bias or a path method needs a number that changes smoothly as a bond breaks, and
+its gradient. `primitive_rings()` counts whole rings, so it jumps.
+
+## Pull one molecule out of a hexagon
+
+Six oxygens form a hexagon with edges of 2.75 angstrom. The loop moves one of them
+outwards and records the number of hexagons and its derivative by the place of
+that molecule.
+
+```{r}
+hexagon <- function(pull) {
+  angle <- 2 * pi * (0:5) / 6
+  radius <- 2.75 + c(pull, 0, 0, 0, 0, 0)
+  cbind(15 + radius * cos(angle), 15 + radius * sin(angle), 15)
+}
+frame <- dseams_frame(hexagon(0), cell = 30)
+cv <- collective_variables()
+rows <- lapply(seq(0, 1.6, by = 0.1), function(pull) {
+  set_positions(frame, hexagon(pull))
+  if (cv_needs_rebuild(cv, frame)) cv_rebuild(cv, frame)
+  count <- cv_value(cv, frame, "ring_count", 6, gradient = TRUE)
+  data.frame(pull, count = as.numeric(count), slope = attr(count, "gradient")[1, "x"])
+})
+rows <- do.call(rbind, rows)
+rows[c(1, 9, 11, 13, 16), ]
+```
+
+```{r count-figure, fig.width=6, fig.height=4, fig.alt="The number of hexagons stays at one, then falls smoothly to zero as the molecule is pulled out by one and a half angstrom"}
+plot(count ~ pull, rows, type = "b", xlab = "pull (angstrom)", ylab = "hexagons")
+```
+
+The molecule keeps both of its bonds at first, and the count stays at one. It then
+falls to zero without a jump while the two bonds stretch.
+
+## Choose the weight of a bond
+
+`rational_switch()` makes the function that says how much of a bond two molecules
+have. It is one up to `d0`, falls over about `r0`, and is zero from `d_max` on. The
+default suits the oxygens of water.
+
+```{r}
+weight <- rational_switch()
+weight(c(2.8, 3.4, 4))
+```
+
+`cv_rebuild()` lists the bonds and candidate rings, with a margin of `skin`. Until
+an atom has moved by half of that margin, the values from the same lists are those
+of a fresh rebuild. `cv_needs_rebuild()` tells when that is over.
+
+## Variables and states
+
+`?collective_variables` lists the variables. A state is a product of smooth steps in
+them. It answers a question such as "does the frame have more than twenty hexagons
+in a compact cluster" with a number from zero to one.
+
+```{r}
+set_positions(frame, hexagon(0))
+cv_rebuild(cv, frame)
+ringed <- cv_add_state(cv, cv_above("ring_count", 0.5, 0.1, arg = 6),
+                       cv_below("gyration_rg2", 20, 2))
+round(cv_states(cv, frame)[ringed], 3)
+```

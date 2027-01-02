@@ -1,0 +1,64 @@
+---
+title: "Guests in a pore"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Guests in a pore}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+library(dseams)
+dseams_threads(1L)
+```
+
+This page finds the axis of a pore, the density around it, and the contacts of
+every guest with the wall. The example builds its own pore, so the numbers can be
+checked by hand.
+
+The wall is a tube of ten rings with twelve atoms each, 6 angstrom from the axis.
+Ten guests sit on the axis, 2 angstrom apart.
+
+```{r}
+angle <- 2 * pi * (0:11) / 12
+ring <- cbind(10 + 6 * cos(angle), 10 + 6 * sin(angle))
+wall <- do.call(rbind, lapply(0:9, function(layer) cbind(ring, 2 * layer)))
+guests <- cbind(10, 10, 2 * (0:9))
+tube <- dseams_frame(rbind(guests, wall), cell = 20, types = rep(1:2, c(10, 120)))
+
+pore_frame(tube, along = "z", framework_type = 2)$centre[1:2]
+```
+
+How many guests and wall atoms lie in each shell of 2.5 angstrom around the axis?
+
+```{r}
+shells <- function(type) {
+  radial <- pore_profiles(tube, type, bins = c(4, 1, 1), r_max = 10, along = "z",
+                          framework_type = 2)$radial
+  round(radial$number * radial$volume)
+}
+rbind(guests = shells(1), wall = shells(2))
+```
+
+Each guest has the twelve atoms of its own ring at 6 angstrom. The next ring on
+either side lies at 6.3 angstrom, inside the cutoff, which makes 36.
+
+```{r}
+found <- host_guest(tube, guest_type = 1, framework_type = 2, cutoff = 6.5)
+head(found$guests, 3)
+head(found$contacts, 3)
+```
+
+## Choose the pore
+
+`pore_frame()` takes the longest edge of the cell and the periodic centroid of
+`framework_type`. Name the type of the wall, so that the centre depends on the
+wall alone. Give `centre` in fractional coordinates when the cell has more than
+one pore.
+
+`pore_profiles()` has three profiles: against the distance from the axis, the
+angle about it and the place along it. The volume of a bin counts only the part
+inside the cell, so the density stays right up to its corners.
+
+For a slab or a layer, `density_profile()` gives the density along an edge of the
+cell or any other direction.
