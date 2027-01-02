@@ -16,7 +16,8 @@ seams_monolayer(sys, cutoff = 3.5, max_depth = 6L, sheet_area = 100)
 \item{sheet_area}{Sheet area in square angstrom.}
 }
 \value{
-An integer vector, class \code{dseams_monolayer}. \code{counts[k + 1]} is size \code{k}.
+An integer vector, class \code{dseams_monolayer}. \code{counts[k + 1]} is
+size \code{k}.
 }
 \description{
 Primitive-ring histogram of a monolayer.

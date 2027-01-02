@@ -4,7 +4,8 @@
 #' @rdname read_frame
 #' @export
 summary.dseams_frame <- function(object, ...) {
-  cat("dseams frame", object$frame, "from", object$path, "\n", sep = " ")
+  source <- if (is.null(object$path)) "R vectors" else object$path
+  cat("dseams frame", object$frame, "from", source, "\n", sep = " ")
   cat("atoms", nop_(object$ptr), "type filter", object$type, "\n", sep = " ")
   invisible(object)
 }

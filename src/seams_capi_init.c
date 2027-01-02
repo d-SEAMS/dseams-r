@@ -12,10 +12,6 @@
 
 #include "seams_capi_table.h"
 
-#define SEAMS_R_DECL(name, n) extern SEXP name(void);
-SEAMS_R_CALLS(SEAMS_R_DECL)
-#undef SEAMS_R_DECL
-
 attribute_visible void R_init_dseams_capi(DllInfo *dll) {
   static const R_CallMethodDef entries[] = {
 #define SEAMS_R_ROW(name, n) {#name, (DL_FUNC)&name, n},

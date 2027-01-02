@@ -52,6 +52,6 @@ summary(steinhardt(frame, order_l = 6L)$ql)
 }
 \references{
 Steinhardt, P. J., Nelson, D. R. and Ronchetti, M. (1983).
-Bond-orientational order in liquids and glasses. \emph{Physical Review B} 28, 784.
-\doi{10.1103/PhysRevB.28.784}
+Bond-orientational order in liquids and glasses. \emph{Physical Review B}
+28, 784. \doi{10.1103/PhysRevB.28.784}
 }

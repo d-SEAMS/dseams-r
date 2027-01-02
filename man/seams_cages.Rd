@@ -19,7 +19,8 @@ graphs as \code{"seeded"}, \code{"mutual"}, and \code{"cutoff"} in \code{\link[=
 \item{complete}{When true, run ring-adjacent completion.}
 }
 \value{
-An integer vector \code{c(n_hex, n_cubic, n_water, n_both)}, class \code{dseams_cage_counts}.
+An integer vector \code{c(n_hex, n_cubic, n_water, n_both)}, class
+\code{dseams_cage_counts}.
 }
 \description{
 Disjoint cage population counts.

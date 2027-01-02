@@ -12,7 +12,8 @@ seams_prisms(sys, cutoff = 3.5)
 \item{cutoff}{Neighbour cutoff in angstrom.}
 }
 \value{
-An integer vector of length 7, class \code{dseams_prisms}. Index 7 is size 6.
+An integer vector of length 7, class \code{dseams_prisms}. Index 7
+is size 6.
 }
 \description{
 Perfect prism counts by ring size.

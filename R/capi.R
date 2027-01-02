@@ -405,6 +405,9 @@ seams_hbond_lifetime_fit <- function(lifetime, t_start = 0, t_end = 0) {
 #' @param sys A `dseams_system` containing the selected sites and cell.
 #' @param seed_radius Initial neighbour search radius in angstrom; zero
 #'   estimates it from the site density. The search expands as needed.
+#' @param radii `NULL`, or one radius for each site in angstrom. The cells
+#'   are then radical: a point belongs to the site for which the squared
+#'   distance less the squared radius is least.
 #' @return A list of `volumes` (cubic angstrom) and `surface_areas`
 #'   (square angstrom), zero-based `site_offsets` delimiting face rows,
 #'   `face_areas`, one-based frame indices `neighbours`, an integer
@@ -418,9 +421,10 @@ seams_hbond_lifetime_fit <- function(lifetime, t_start = 0, t_end = 0) {
 #' length(cells$volumes)
 #' sum(cells$volumes)
 #' @export
-seams_voronoi <- function(sys, seed_radius = 0) {
+seams_voronoi <- function(sys, seed_radius = 0, radii = NULL) {
   stopifnot(inherits(sys, "dseams_system"), length(seed_radius) == 1L)
-  cells <- .Call(.capi[["seams_r_voronoi"]], sys, seed_radius)
+  cells <- .Call(.capi[["seams_r_voronoi"]], sys, seed_radius,
+                 if (!is.null(radii)) as.double(radii))
   names(cells) <- c("volumes", "surface_areas", "site_offsets", "face_areas",
                     "neighbours", "shifts", "face_offsets", "vertex_offsets")
   cells
@@ -732,6 +736,57 @@ seams_system_types <- function(sys) {
 #' @export
 seams_system_ids <- function(sys) {
   .Call(.capi[["seams_r_ids"]], sys)
+}
+
+#' Molecules of the atoms stored on a system.
+#'
+#' @param sys A `dseams_system`.
+#' @param molecules Integer vector with one molecule number for each atom.
+#' @return `seams_system_molecules()` returns an integer vector.
+#'   `seams_system_set_molecules()` returns the system, invisibly.
+#' @examples
+#' sys <- seams_system_new()
+#' seams_system_read(sys, dseams_example("ice1h.lammpstrj"))
+#' seams_system_set_molecules(sys, seq_len(128L))
+#' head(seams_system_molecules(sys))
+#' @export
+seams_system_molecules <- function(sys) {
+  .Call(.capi[["seams_r_mols"]], sys)
+}
+
+#' @rdname seams_system_molecules
+#' @export
+seams_system_set_molecules <- function(sys, molecules) {
+  invisible(.Call(.capi[["seams_r_set_mols"]], sys, as.integer(molecules)))
+}
+
+#' Move the atoms stored on a system.
+#'
+#' Types and ids stay. A failed call leaves the system as it was.
+#'
+#' @param sys A `dseams_system`.
+#' @param xyz Numeric matrix with one row for each atom, in angstrom.
+#' @param box `NULL` to keep the cell, or its nine numbers as for
+#'   [seams_system_set_atoms()].
+#' @param enable `TRUE` keeps a second copy of the atoms, about 72 bytes for
+#'   each, so that `seams_system_set_positions()` reads its input once.
+#' @return The system, invisibly.
+#' @examples
+#' sys <- seams_system_new()
+#' seams_system_read(sys, dseams_example("ice1h.lammpstrj"))
+#' seams_system_set_positions(sys, seams_system_positions(sys) + 0.1)
+#' @export
+seams_system_set_positions <- function(sys, xyz, box = NULL) {
+  xyz <- unname(as.matrix(xyz))
+  storage.mode(xyz) <- "double"
+  invisible(.Call(.capi[["seams_r_set_positions"]], sys, xyz,
+                  if (!is.null(box)) as.double(box)))
+}
+
+#' @rdname seams_system_set_positions
+#' @export
+seams_system_stage_positions <- function(sys, enable = TRUE) {
+  invisible(.Call(.capi[["seams_r_stage_positions"]], sys, isTRUE(enable)))
 }
 
 #' Shell symmetry labels on a system.

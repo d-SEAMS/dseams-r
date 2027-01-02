@@ -12,7 +12,8 @@ seams_contact_pairs(sys, spec)
 \item{spec}{Site-table text such as \code{"1=cationHead"}.}
 }
 \value{
-An integer vector \code{c(n_pairs, n_cation, n_anion)}, class \code{dseams_contacts}.
+An integer vector \code{c(n_pairs, n_cation, n_anion)}, class
+\code{dseams_contacts}.
 }
 \description{
 \code{spec} names each LAMMPS type. The ice Ih cell is one species, so the

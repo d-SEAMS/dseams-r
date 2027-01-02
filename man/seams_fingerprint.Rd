@@ -14,7 +14,8 @@ seams_fingerprint(sys, cutoff = 3.5, hops = 2L)
 \item{hops}{Neighbourhood depth.}
 }
 \value{
-An integer vector \code{c(key_length, ring_sum)}, class \code{dseams_fingerprint}.
+An integer vector \code{c(key_length, ring_sum)}, class
+\code{dseams_fingerprint}.
 }
 \description{
 Topological fingerprint summary.

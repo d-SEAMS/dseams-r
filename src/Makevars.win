@@ -88,7 +88,7 @@ SEAMS_OBJECTS = \
   seams/xyz_text.o \
   seams/ylm_cartesian.o
 
-OBJECTS = cpp11.o dseams.o dseams_r_io.o seams_call.o $(SEAMS_OBJECTS) linkcell_error.o
+OBJECTS = cpp11.o dseams.o dseams_r_io.o seams_call.o seams_analyses.o $(SEAMS_OBJECTS) linkcell_error.o
 
 # This target is first so it stays the default goal. A target earlier
 # than `all` would be what `make` builds, and the shared library would

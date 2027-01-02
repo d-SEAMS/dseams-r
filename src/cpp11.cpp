@@ -13,6 +13,21 @@ extern "C" SEXP _dseams_read_frame_(SEXP path, SEXP frame, SEXP type_filter) {
   END_CPP11
 }
 // dseams.cpp
+cpp11::sexp frame_from_arrays_(cpp11::doubles_matrix<> xyz, cpp11::doubles box, SEXP types, SEXP ids, SEXP molecules);
+extern "C" SEXP _dseams_frame_from_arrays_(SEXP xyz, SEXP box, SEXP types, SEXP ids, SEXP molecules) {
+  BEGIN_CPP11
+    return cpp11::as_sexp(frame_from_arrays_(cpp11::as_cpp<cpp11::decay_t<cpp11::doubles_matrix<>>>(xyz), cpp11::as_cpp<cpp11::decay_t<cpp11::doubles>>(box), cpp11::as_cpp<cpp11::decay_t<SEXP>>(types), cpp11::as_cpp<cpp11::decay_t<SEXP>>(ids), cpp11::as_cpp<cpp11::decay_t<SEXP>>(molecules)));
+  END_CPP11
+}
+// dseams.cpp
+void frame_set_positions_(SEXP ptr, cpp11::doubles_matrix<> xyz, cpp11::doubles box);
+extern "C" SEXP _dseams_frame_set_positions_(SEXP ptr, SEXP xyz, SEXP box) {
+  BEGIN_CPP11
+    frame_set_positions_(cpp11::as_cpp<cpp11::decay_t<SEXP>>(ptr), cpp11::as_cpp<cpp11::decay_t<cpp11::doubles_matrix<>>>(xyz), cpp11::as_cpp<cpp11::decay_t<cpp11::doubles>>(box));
+    return R_NilValue;
+  END_CPP11
+}
+// dseams.cpp
 int nframes_(std::string path);
 extern "C" SEXP _dseams_nframes_(SEXP path) {
   BEGIN_CPP11
@@ -142,25 +157,27 @@ extern "C" SEXP _dseams_sprintf_result_(SEXP size, SEXP capacity) {
 
 extern "C" {
 static const R_CallMethodDef CallEntries[] = {
-    {"_dseams_cages_",            (DL_FUNC) &_dseams_cages_,            5},
-    {"_dseams_chill_plus_",       (DL_FUNC) &_dseams_chill_plus_,       5},
-    {"_dseams_get_threads_",      (DL_FUNC) &_dseams_get_threads_,      0},
-    {"_dseams_jump_tau90_",       (DL_FUNC) &_dseams_jump_tau90_,       5},
-    {"_dseams_lang_version_",     (DL_FUNC) &_dseams_lang_version_,     0},
-    {"_dseams_nframes_",          (DL_FUNC) &_dseams_nframes_,          1},
-    {"_dseams_nop_",              (DL_FUNC) &_dseams_nop_,              1},
-    {"_dseams_positions_",        (DL_FUNC) &_dseams_positions_,        1},
-    {"_dseams_q4_q6_",            (DL_FUNC) &_dseams_q4_q6_,            3},
-    {"_dseams_read_frame_",       (DL_FUNC) &_dseams_read_frame_,       3},
-    {"_dseams_readers_",          (DL_FUNC) &_dseams_readers_,          0},
-    {"_dseams_rings_",            (DL_FUNC) &_dseams_rings_,            5},
-    {"_dseams_set_threads_",      (DL_FUNC) &_dseams_set_threads_,      1},
-    {"_dseams_signature_cages_",  (DL_FUNC) &_dseams_signature_cages_,  5},
-    {"_dseams_sprintf_capacity_", (DL_FUNC) &_dseams_sprintf_capacity_, 1},
-    {"_dseams_sprintf_chk_",      (DL_FUNC) &_dseams_sprintf_chk_,      2},
-    {"_dseams_sprintf_result_",   (DL_FUNC) &_dseams_sprintf_result_,   2},
-    {"_dseams_steinhardt_",       (DL_FUNC) &_dseams_steinhardt_,       5},
-    {"_dseams_symmetry_",         (DL_FUNC) &_dseams_symmetry_,         2},
+    {"_dseams_cages_",               (DL_FUNC) &_dseams_cages_,               5},
+    {"_dseams_chill_plus_",          (DL_FUNC) &_dseams_chill_plus_,          5},
+    {"_dseams_frame_from_arrays_",   (DL_FUNC) &_dseams_frame_from_arrays_,   5},
+    {"_dseams_frame_set_positions_", (DL_FUNC) &_dseams_frame_set_positions_, 3},
+    {"_dseams_get_threads_",         (DL_FUNC) &_dseams_get_threads_,         0},
+    {"_dseams_jump_tau90_",          (DL_FUNC) &_dseams_jump_tau90_,          5},
+    {"_dseams_lang_version_",        (DL_FUNC) &_dseams_lang_version_,        0},
+    {"_dseams_nframes_",             (DL_FUNC) &_dseams_nframes_,             1},
+    {"_dseams_nop_",                 (DL_FUNC) &_dseams_nop_,                 1},
+    {"_dseams_positions_",           (DL_FUNC) &_dseams_positions_,           1},
+    {"_dseams_q4_q6_",               (DL_FUNC) &_dseams_q4_q6_,               3},
+    {"_dseams_read_frame_",          (DL_FUNC) &_dseams_read_frame_,          3},
+    {"_dseams_readers_",             (DL_FUNC) &_dseams_readers_,             0},
+    {"_dseams_rings_",               (DL_FUNC) &_dseams_rings_,               5},
+    {"_dseams_set_threads_",         (DL_FUNC) &_dseams_set_threads_,         1},
+    {"_dseams_signature_cages_",     (DL_FUNC) &_dseams_signature_cages_,     5},
+    {"_dseams_sprintf_capacity_",    (DL_FUNC) &_dseams_sprintf_capacity_,    1},
+    {"_dseams_sprintf_chk_",         (DL_FUNC) &_dseams_sprintf_chk_,         2},
+    {"_dseams_sprintf_result_",      (DL_FUNC) &_dseams_sprintf_result_,      2},
+    {"_dseams_steinhardt_",          (DL_FUNC) &_dseams_steinhardt_,          5},
+    {"_dseams_symmetry_",            (DL_FUNC) &_dseams_symmetry_,            2},
     {NULL, NULL, 0}
 };
 }

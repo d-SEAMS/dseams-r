@@ -79,15 +79,7 @@ read_frame <- function(path, frame = 1L, type = 0L) {
   if (nop_(ptr) == 0L && isTRUE(file.size(path) == 0)) {
     stop(sprintf("the file at '%s' is empty", path), call. = FALSE)
   }
-  structure(
-    list(
-      ptr = ptr,
-      path = path,
-      frame = as.integer(frame),
-      type = as.integer(type)
-    ),
-    class = "dseams_frame"
-  )
+  .frame(ptr, path, as.integer(frame), as.integer(type))
 }
 
 #' @rdname read_frame

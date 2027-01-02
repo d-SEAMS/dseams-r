@@ -14,13 +14,16 @@ and Steinhardt bond-orientational order parameters.
 }
 \details{
 \code{\link[=dseams_example]{dseams_example()}} names the dumps shipped with the package.
-\code{\link[=read_frame]{read_frame()}} loads one frame. \code{\link[=dseams_features]{dseams_features()}} reports which
-readers this build compiled. \code{\link[=chill_plus]{chill_plus()}}, \code{\link[=primitive_rings]{primitive_rings()}},
-\code{\link[=cages]{cages()}}, \code{\link[=signature_cages]{signature_cages()}}, \code{\link[=symmetry]{symmetry()}}, \code{\link[=steinhardt]{steinhardt()}},
-\code{\link[=q4_q6]{q4_q6()}}, and \code{\link[=jump_tau90]{jump_tau90()}} analyse that frame. The \code{seams_*}
-functions are the same analyses on a system handle, plus hydrogen
-bonds, radial distribution, coordination, density, prisms, domains,
-monolayers, and fingerprints.
+\code{\link[=read_frame]{read_frame()}} loads one frame, and \code{\link[=dseams_frame]{dseams_frame()}} makes one from a
+matrix. \code{\link[=dseams_features]{dseams_features()}} reports which readers this build compiled.
+Every analysis takes such a frame: \code{\link[=chill_plus]{chill_plus()}}, \code{\link[=primitive_rings]{primitive_rings()}},
+\code{\link[=cages]{cages()}} and \code{\link[=symmetry]{symmetry()}} name ice, \code{\link[=tetrahedral_order]{tetrahedral_order()}},
+\code{\link[=steinhardt]{steinhardt()}} and \code{\link[=voronoi_cells]{voronoi_cells()}} measure local order,
+\code{\link[=mean_squared_displacement]{mean_squared_displacement()}} and \code{\link[=reorientation]{reorientation()}} follow molecules over
+many frames, \code{\link[=pore_profiles]{pore_profiles()}} and \code{\link[=host_guest]{host_guest()}} describe a pore, and
+\code{\link[=collective_variables]{collective_variables()}} gives smooth counts with gradients. The \verb{seams_*}
+functions are the C API one call at a time on a system handle, with radial
+distribution, coordination, prisms, domains, monolayers and fingerprints.
 
 Cite Goswami, Goswami and Singh (2020), Journal of Chemical Information
 and Modeling. \code{citation("dseams")} prints the record.
@@ -64,17 +67,18 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Rohit Goswami \email{rgoswami@ieee.org} (\href{https://orcid.org/0000-0002-2393-8056}{ORCID})
+\strong{Maintainer}: Rohit Goswami \email{rgoswami@ieee.org} (\href{https://orcid.org/0000-0002-2393-8056}{ORCID}) [copyright holder]
 
 Authors:
 \itemize{
-  \item Rohit Goswami \email{rgoswami@ieee.org} (\href{https://orcid.org/0000-0002-2393-8056}{ORCID})
+  \item Rohit Goswami \email{rgoswami@ieee.org} (\href{https://orcid.org/0000-0002-2393-8056}{ORCID}) [copyright holder]
   \item Amrita Goswami (\href{https://orcid.org/0000-0001-8706-2383}{ORCID})
 }
 
 Other contributors:
 \itemize{
   \item Ruhila Goswami (\href{https://orcid.org/0000-0002-5443-9356}{ORCID}) [contributor]
+  \item rgdesc developers (rgsafemath crates and headers in src/readcon-core) [copyright holder]
   \item d-SEAMS core team (seams-core engine sources bundled in src/seams) [copyright holder]
   \item The Board of Trustees of the University of Illinois (VMD molfile plugins bundled with chemfiles) [copyright holder]
   \item Rob Lahaye (abinitplugin.c in the bundled VMD molfile plugins) [contributor, copyright holder]
@@ -98,6 +102,7 @@ Other contributors:
   \item Continuum Analytics, Inc. (copyright holder named by the vendored sources) [copyright holder]
   \item Dan Burkert (copyright holder named by the vendored sources) [copyright holder]
   \item Daniel Frey (copyright holder named by the vendored sources) [copyright holder]
+  \item David Renshaw (copyright holder named by the vendored sources) [copyright holder]
   \item David van der Spoel (copyright holder named by the vendored sources) [copyright holder]
   \item DutchGhost (copyright holder named by the vendored sources) [copyright holder]
   \item Edward Diener (copyright holder named by the vendored sources) [copyright holder]
@@ -128,6 +133,7 @@ Other contributors:
   \item Peter Bell (copyright holder named by the vendored sources) [copyright holder]
   \item Remotion (Igor Schulz) (copyright holder named by the vendored sources) [copyright holder]
   \item Rene Rivera (copyright holder named by the vendored sources) [copyright holder]
+  \item Sandstorm Development Group, Inc. (copyright holder named by the vendored sources) [copyright holder]
   \item SciPy Developers (copyright holder named by the vendored sources) [copyright holder]
   \item Sean Barrett (copyright holder named by the vendored sources) [copyright holder]
   \item Sphinx team, see AUTHORS (copyright holder named by the vendored sources) [copyright holder]

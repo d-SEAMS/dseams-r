@@ -40,7 +40,7 @@ compiles the engine, readcon-core, and chemfiles as it installs.
 
 ## Arithmetic
 
-The bundled build includes rgsafemath 0.26.0. The engine uses FP64 products
+The bundled build includes rgsafemath 0.28.1. The engine uses FP64 products
 and left-to-right sums by default. Run an R script in a separate process
 for each mode. For example, save the classification example from the
 README as `ice.R` and run

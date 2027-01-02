@@ -116,13 +116,14 @@ redirects:
   - ["reference/summary.dseams_frame.html", "reference/read_frame.html"]
 
 reference:
-  - title: Read a frame
+  - title: Get a frame
     desc: One configuration. LAMMPS and XYZ on every build; chemfiles and readcon formats when those readers are compiled in.
     contents:
       - dseams
       - dseams_example
       - read_frame
       - nframes
+      - dseams_frame
       - positions
   - title: Ice, rings, cages, and order
     desc: Data frames and vectors. print() counts labels. The rows stay in the data frame.
@@ -134,9 +135,37 @@ reference:
       - symmetry
       - steinhardt
       - q4_q6
+      - tetrahedral_order
+      - local_structure_index
+      - voronoi_cells
+      - hydrogen_bonds
+      - ring_coverage
+      - ring_winding
+      - quenched_census
       - jump_tau90
+  - title: Molecules and their motion
+    desc: Centres, dipoles and directions in one frame, and displacement and reorientation over many.
+    contents:
+      - molecule_centres
+      - water_vectors
+      - orientation_order
+      - mean_squared_displacement
+      - reorientation
+      - unwrap_positions
+  - title: Densities and pores
+    desc: Profiles along a line or around an axis, and the contacts of guests with a wall.
+    contents:
+      - density_profile
+      - pore_frame
+      - pore_profiles
+      - host_guest
+  - title: Smooth collective variables
+    desc: Counts that change smoothly as a bond breaks, with their gradients.
+    contents:
+      - collective_variables
+      - rational_switch
   - title: System handle
-    desc: One handle from seams_system_new(), then an analysis of the frame loaded into it.
+    desc: The C API one call at a time, on a handle from seams_system_new().
     contents:
       - starts_with("seams_")
   - title: Threads and version

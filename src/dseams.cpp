@@ -119,6 +119,53 @@ cpp11::sexp read_frame_(std::string path, int frame, int type_filter) {
   return cpp11::sexp(static_cast<SEXP>(frame_ptr(held)));
 }
 
+// n rows of x, y and z as n triples, with nine numbers for the cell.
+static std::vector<double> triples_of(cpp11::doubles_matrix<> xyz, cpp11::doubles box) {
+  if (xyz.ncol() != 3 || box.size() != 9) {
+    cpp11::stop("a frame needs three coordinates for each atom and nine numbers for the cell");
+  }
+  const std::size_t n = static_cast<std::size_t>(xyz.nrow());
+  std::vector<double> out(3 * n);
+  for (std::size_t i = 0; i < n; ++i) {
+    for (std::size_t k = 0; k < 3; ++k) {
+      out[3 * i + k] = xyz(static_cast<int>(i), static_cast<int>(k));
+    }
+  }
+  return out;
+}
+
+static const int *ints_or_null(SEXP values, int n) {
+  if (Rf_isNull(values)) {
+    return nullptr;
+  }
+  if (TYPEOF(values) != INTSXP || Rf_xlength(values) != n) {
+    cpp11::stop("expected one integer for each atom");
+  }
+  return INTEGER(values);
+}
+
+[[cpp11::register]]
+cpp11::sexp frame_from_arrays_(cpp11::doubles_matrix<> xyz, cpp11::doubles box, SEXP types,
+                               SEXP ids, SEXP molecules) {
+  const std::vector<double> places = triples_of(xyz, box);
+  const int n = xyz.nrow();
+  seams_frame *held =
+      seams_frame_from_species(places.data(), n, REAL(box.data()), ints_or_null(types, n),
+                               ints_or_null(ids, n), ints_or_null(molecules, n));
+  if (held == nullptr) {
+    cpp11::stop("%s", seams_lang_last_error());
+  }
+  return cpp11::sexp(static_cast<SEXP>(frame_ptr(held)));
+}
+
+[[cpp11::register]]
+void frame_set_positions_(SEXP ptr, cpp11::doubles_matrix<> xyz, cpp11::doubles box) {
+  const std::vector<double> places = triples_of(xyz, box);
+  if (seams_frame_set_positions(need(ptr), places.data(), xyz.nrow(), REAL(box.data())) != 0) {
+    cpp11::stop("%s", seams_lang_last_error());
+  }
+}
+
 // CON and convel use the readcon-core frame counter from seams_call.c.
 extern "C" int dseams_readcon_nframes(const char *path, const char **message);
 

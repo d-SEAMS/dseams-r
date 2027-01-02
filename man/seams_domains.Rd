@@ -16,7 +16,8 @@ seams_domains(sys, spec, cutoff = 3.5, subset = 0L)
 \item{subset}{\code{0} apolar, \code{1} polar.}
 }
 \value{
-A numeric vector \code{c(n_subset, largest, percolation)}, class \code{dseams_domains}.
+A numeric vector \code{c(n_subset, largest, percolation)}, class
+\code{dseams_domains}.
 }
 \description{
 \code{subset = 0} is apolar and \code{subset = 1} is polar. On the ice Ih cell

@@ -4,6 +4,14 @@ read_frame_ <- function(path, frame, type_filter) {
   .Call(`_dseams_read_frame_`, path, frame, type_filter)
 }
 
+frame_from_arrays_ <- function(xyz, box, types, ids, molecules) {
+  .Call(`_dseams_frame_from_arrays_`, xyz, box, types, ids, molecules)
+}
+
+frame_set_positions_ <- function(ptr, xyz, box) {
+  invisible(.Call(`_dseams_frame_set_positions_`, ptr, xyz, box))
+}
+
 nframes_ <- function(path) {
   .Call(`_dseams_nframes_`, path)
 }

@@ -13,9 +13,10 @@
 
 #include "seams.h"
 #include "seams_capi_table.h"
+#include "seams_r.h"
 #include "readcon-core.h"
 
-static seams_system *sys_of(SEXP ext) {
+seams_system *dseams_sys_of(SEXP ext) {
   if (TYPEOF(ext) != EXTPTRSXP) {
     error("system handle");
   }
@@ -34,8 +35,8 @@ static void sys_fin(SEXP ext) {
   R_ClearExternalPtr(ext);
 }
 
-static void die(const void *handle) {
-  const char *text = seams_handle_error(handle);
+void dseams_die(const void *handle) {
+  const char *text = handle == NULL ? seams_last_error_message() : seams_handle_error(handle);
   error("%s", text == NULL ? "" : text);
 }
 
@@ -136,15 +137,15 @@ SEXP seams_r_system(void) {
 }
 
 SEXP seams_r_read(SEXP ext, SEXP path, SEXP frame, SEXP type) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   const char *text = Rf_translateCharUTF8(STRING_ELT(path, 0));
   if (seams_system_read(sys, text, Rf_asInteger(frame), Rf_asInteger(type)) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   return ScalarInteger(seams_system_count(sys));
 }
 
-SEXP seams_r_count(SEXP ext) { return ScalarInteger(seams_system_count(sys_of(ext))); }
+SEXP seams_r_count(SEXP ext) { return ScalarInteger(seams_system_count(dseams_sys_of(ext))); }
 
 /* CON and convel share the reader's public frame-count ABI. */
 int dseams_readcon_nframes(const char *path, const char **message) {
@@ -177,26 +178,26 @@ SEXP seams_r_threads(SEXP n) {
 }
 
 SEXP seams_r_chill(SEXP ext, SEXP cutoff, SEXP type, SEXP graph, SEXP rule) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   const int n = seams_system_count(sys);
   SEXP labels = PROTECT(allocVector(INTSXP, n));
   SEXP counts = PROTECT(allocVector(INTSXP, 9));
   if (seams_chill(sys, Rf_asReal(cutoff), Rf_asInteger(type), Rf_asInteger(graph), Rf_asInteger(rule),
                   INTEGER(labels), (size_t)n, INTEGER(counts)) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   UNPROTECT(2);
   return counts;
 }
 
 SEXP seams_r_steinhardt(SEXP ext, SEXP cutoff, SEXP order, SEXP average) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   const int n = seams_system_count(sys);
   SEXP ql = PROTECT(real_n(n));
   SEXP bar = PROTECT(real_n(Rf_asInteger(average) ? n : 0));
   if (seams_steinhardt(sys, Rf_asReal(cutoff), 0, Rf_asInteger(order), REAL(ql), (size_t)n,
                        Rf_asInteger(average) ? REAL(bar) : NULL, (size_t)n) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   SEXP out = PROTECT(allocVector(VECSXP, 2));
   SET_VECTOR_ELT(out, 0, ql);
@@ -206,11 +207,11 @@ SEXP seams_r_steinhardt(SEXP ext, SEXP cutoff, SEXP order, SEXP average) {
 }
 
 SEXP seams_r_cages(SEXP ext, SEXP cutoff, SEXP graph, SEXP k, SEXP complete) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   seams_cage_set *cages = NULL;
   if (seams_cages(sys, Rf_asReal(cutoff), 0, Rf_asInteger(graph), Rf_asInteger(k),
                   Rf_asInteger(complete), &cages) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   int n_hex = 0, n_cubic = 0, n_water = 0, n_both = 0;
   const int code = seams_cages_counts(cages, &n_hex, &n_cubic, &n_water, &n_both);
@@ -232,11 +233,11 @@ SEXP seams_r_cages(SEXP ext, SEXP cutoff, SEXP graph, SEXP k, SEXP complete) {
 }
 
 SEXP seams_r_signature(SEXP ext, SEXP cutoff, SEXP graph, SEXP spec) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   size_t n_cages = 0, n_atoms = 0;
   if (seams_signature_cages(sys, Rf_asReal(cutoff), 0, Rf_asInteger(graph),
                             Rf_translateCharUTF8(STRING_ELT(spec, 0)), &n_cages, &n_atoms) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   SEXP out = PROTECT(allocVector(INTSXP, 2));
   INTEGER(out)[0] = (int)n_cages;
@@ -246,11 +247,11 @@ SEXP seams_r_signature(SEXP ext, SEXP cutoff, SEXP graph, SEXP spec) {
 }
 
 SEXP seams_r_knn(SEXP ext, SEXP k, SEXP cutoff, SEXP mutual) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   seams_neighbours *nb = NULL;
   if (seams_neighbours_knn(sys, Rf_asInteger(k), Rf_asReal(cutoff), 0, Rf_asInteger(mutual), &nb) !=
       SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   size_t n_offsets = 0, nnz = 0;
   const int code = seams_neighbours_copy(nb, NULL, 0, &n_offsets, NULL, 0, &nnz);
@@ -266,7 +267,7 @@ SEXP seams_r_knn(SEXP ext, SEXP k, SEXP cutoff, SEXP mutual) {
 }
 
 SEXP seams_r_rdf(SEXP ext, SEXP rmax, SEXP bins) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   const double rmax_v = Rf_asReal(rmax);
   const int bins_v = Rf_asInteger(bins);
   size_t n_out = 0;
@@ -277,7 +278,7 @@ SEXP seams_r_rdf(SEXP ext, SEXP rmax, SEXP bins) {
     SEXP g = PROTECT(real_n((R_xlen_t)cap));
     if (seams_rdf(sys, rmax_v, bins_v, 0, 0, REAL(radius), REAL(g), NULL, cap, &n_out, &volume) !=
         SEAMS_OK) {
-      die(sys);
+      dseams_die(sys);
     }
     if (n_out != cap) {
       radius = PROTECT(Rf_lengthgets(radius, (R_xlen_t)n_out));
@@ -299,13 +300,13 @@ SEXP seams_r_rdf(SEXP ext, SEXP rmax, SEXP bins) {
     return out;
   }
   if (seams_rdf(sys, rmax_v, bins_v, 0, 0, NULL, NULL, NULL, 0, &n_out, &volume) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   SEXP radius = PROTECT(real_n((R_xlen_t)n_out));
   SEXP g = PROTECT(real_n((R_xlen_t)n_out));
   if (seams_rdf(sys, rmax_v, bins_v, 0, 0, REAL(radius), REAL(g), NULL, n_out, &n_out, NULL) !=
       SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   SEXP vol = PROTECT(ScalarReal(volume));
   SEXP out = PROTECT(allocVector(VECSXP, 3));
@@ -317,7 +318,7 @@ SEXP seams_r_rdf(SEXP ext, SEXP rmax, SEXP bins) {
 }
 
 SEXP seams_r_running_cn(SEXP ext, SEXP rmax, SEXP bins) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   const double rmax_v = Rf_asReal(rmax);
   const int bins_v = Rf_asInteger(bins);
   size_t n_out = 0;
@@ -327,7 +328,7 @@ SEXP seams_r_running_cn(SEXP ext, SEXP rmax, SEXP bins) {
     SEXP cn = PROTECT(real_n((R_xlen_t)cap));
     if (seams_running_cn(sys, rmax_v, bins_v, 0, 0, REAL(radius), REAL(cn), cap, &n_out) !=
         SEAMS_OK) {
-      die(sys);
+      dseams_die(sys);
     }
     if (n_out != cap) {
       cn = PROTECT(Rf_lengthgets(cn, (R_xlen_t)n_out));
@@ -338,40 +339,40 @@ SEXP seams_r_running_cn(SEXP ext, SEXP rmax, SEXP bins) {
     return cn;
   }
   if (seams_running_cn(sys, rmax_v, bins_v, 0, 0, NULL, NULL, 0, &n_out) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   SEXP radius = PROTECT(real_n((R_xlen_t)n_out));
   SEXP cn = PROTECT(real_n((R_xlen_t)n_out));
   if (seams_running_cn(sys, rmax_v, bins_v, 0, 0, REAL(radius), REAL(cn), n_out, &n_out) !=
       SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   UNPROTECT(2);
   return cn;
 }
 
 SEXP seams_r_coordination(SEXP ext, SEXP rmax, SEXP bins) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   double cn = 0.0;
   if (seams_coordination(sys, Rf_asReal(rmax), Rf_asInteger(bins), 0, 0, &cn) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   return ScalarReal(cn);
 }
 
 SEXP seams_r_hbonds(SEXP ext, SEXP cutoff, SEXP oxygen, SEXP hydrogen, SEXP dist, SEXP angle) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   int n_bonds = 0;
   if (seams_hbonds(sys, Rf_asReal(cutoff), Rf_asInteger(oxygen), Rf_asInteger(hydrogen),
                    Rf_asReal(dist), Rf_asReal(angle), &n_bonds) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   return ScalarInteger(n_bonds);
 }
 
 SEXP seams_r_directed_hbonds(SEXP ext, SEXP donors, SEXP acceptors, SEXP hydrogen,
                             SEXP cutoff, SEXP dist, SEXP angle, SEXP exclude_same_mol) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   const double pair = Rf_asReal(cutoff), ah = Rf_asReal(dist), deg = Rf_asReal(angle);
   const int h = Rf_asInteger(hydrogen), exclude = Rf_asLogical(exclude_same_mol);
   const size_t nd = (size_t)XLENGTH(donors), na = (size_t)XLENGTH(acceptors);
@@ -380,7 +381,7 @@ SEXP seams_r_directed_hbonds(SEXP ext, SEXP donors, SEXP acceptors, SEXP hydroge
   if (seams_directed_hbonds(sys, pair, ah, deg, d, nd, a, na, h, exclude, NULL,
                             0, &n) != SEAMS_OK ||
       seams_system_natoms(sys, &natoms) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   if (n > INT_MAX || natoms > INT_MAX) {
     error("directed hydrogen bonds exceed the R row limit");
@@ -394,7 +395,7 @@ SEXP seams_r_directed_hbonds(SEXP ext, SEXP donors, SEXP acceptors, SEXP hydroge
   if (n && (seams_directed_hbonds(sys, pair, ah, deg, d, nd, a, na, h, exclude,
                                  edges, n, &n) != SEAMS_OK ||
             seams_system_ids(sys, ids, natoms) != SEAMS_OK)) {
-    die(sys);
+    dseams_die(sys);
   }
   SEXP out = PROTECT(allocVector(VECSXP, 6));
   for (int j = 0; j < 6; ++j) {
@@ -447,7 +448,7 @@ SEXP seams_r_hbond_tcf_new(SEXP max_lag, SEXP stride, SEXP dt, SEXP directed) {
       seams_hbond_tcf_create((size_t)lag, (size_t)step, Rf_asReal(dt), direction, &tcf);
   R_SetExternalPtrAddr(ext, tcf);
   if (status != SEAMS_OK) {
-    die(tcf);
+    dseams_die(tcf);
   }
   UNPROTECT(1);
   return ext;
@@ -461,7 +462,7 @@ SEXP seams_r_hbond_tcf_push(SEXP ext, SEXP donors, SEXP acceptors) {
   }
   if (seams_hbond_tcf_push(tcf, INTEGER(donors), INTEGER(acceptors),
                            (size_t)XLENGTH(donors)) != SEAMS_OK) {
-    die(tcf);
+    dseams_die(tcf);
   }
   return R_NilValue;
 }
@@ -470,7 +471,7 @@ SEXP seams_r_hbond_tcf_curve(SEXP ext) {
   seams_hbond_tcf *tcf = tcf_of(ext);
   size_t n = 0;
   if (seams_hbond_tcf_curve(tcf, NULL, NULL, NULL, NULL, 0, &n) != SEAMS_OK) {
-    die(tcf);
+    dseams_die(tcf);
   }
   if (n > INT_MAX) {
     error("hydrogen-bond curve exceeds the R row limit");
@@ -482,7 +483,7 @@ SEXP seams_r_hbond_tcf_curve(SEXP ext) {
   }
   if (seams_hbond_tcf_curve(tcf, REAL(VECTOR_ELT(out, 0)), REAL(VECTOR_ELT(out, 1)),
                            REAL(VECTOR_ELT(out, 2)), origins, n, &n) != SEAMS_OK) {
-    die(tcf);
+    dseams_die(tcf);
   }
   double *counts = REAL(VECTOR_ELT(out, 3));
   for (size_t i = 0; i < n; ++i) {
@@ -497,7 +498,7 @@ SEXP seams_r_hbond_tcf_fit(SEXP ext, SEXP t_start, SEXP t_end) {
   double tau_c_int = 0.0, tau_c_exp = 0.0, tau_s_int = 0.0, tau_s_exp = 0.0;
   if (seams_hbond_tcf_fit(tcf, Rf_asReal(t_start), Rf_asReal(t_end),
                           &tau_c_int, &tau_c_exp, &tau_s_int, &tau_s_exp) != SEAMS_OK) {
-    die(tcf);
+    dseams_die(tcf);
   }
   SEXP out = PROTECT(real_n(4));
   REAL(out)[0] = tau_c_int;
@@ -513,19 +514,26 @@ static void voronoi_fin(SEXP ext) {
   R_ClearExternalPtr(ext);
 }
 
-SEXP seams_r_voronoi(SEXP ext, SEXP seed) {
-  seams_system *sys = sys_of(ext);
+/* Radii give the radical cells, and NULL the ordinary ones. */
+SEXP seams_r_voronoi(SEXP ext, SEXP seed, SEXP radii) {
+  seams_system *sys = dseams_sys_of(ext);
+  if (!isNull(radii) && TYPEOF(radii) != REALSXP) {
+    error("radii must be numeric");
+  }
   SEXP held = PROTECT(R_MakeExternalPtr(NULL, R_NilValue, R_NilValue));
   R_RegisterCFinalizerEx(held, voronoi_fin, TRUE);
   seams_voronoi *cells = NULL;
-  const seams_status status = seams_voronoi_find(sys, Rf_asReal(seed), &cells);
+  const seams_status status =
+      isNull(radii) ? seams_voronoi_find(sys, Rf_asReal(seed), &cells)
+                    : seams_voronoi_find_radical(sys, REAL(radii), (size_t)XLENGTH(radii),
+                                                 Rf_asReal(seed), &cells);
   R_SetExternalPtrAddr(held, cells);
   if (status != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   seams_voronoi_view view;
   if (seams_voronoi_get_view(cells, &view) != SEAMS_OK) {
-    die(cells);
+    dseams_die(cells);
   }
   if (view.n_sites >= INT_MAX || view.n_faces >= INT_MAX ||
       view.n_vertices > INT_MAX) {
@@ -575,7 +583,7 @@ SEXP seams_r_voronoi(SEXP ext, SEXP seed) {
 }
 
 SEXP seams_r_soap(SEXP ext, SEXP n_max, SEXP l_max, SEXP cutoff, SEXP sigma, SEXP route) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   const int n = Rf_asInteger(n_max);
   const int l = Rf_asInteger(l_max);
   const double reach = Rf_asReal(cutoff);
@@ -585,7 +593,7 @@ SEXP seams_r_soap(SEXP ext, SEXP n_max, SEXP l_max, SEXP cutoff, SEXP sigma, SEX
   /* Without an array the call returns only the entries of one atom. */
   if (seams_soap_spectrum_route(sys, n, l, reach, width, path, NULL, 0, NULL, 0, &entries) !=
       SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   if (entries > INT_MAX) {
     error("SOAP spectra exceed the R row limit");
@@ -594,14 +602,14 @@ SEXP seams_r_soap(SEXP ext, SEXP n_max, SEXP l_max, SEXP cutoff, SEXP sigma, SEX
   SEXP out = PROTECT(allocMatrix(REALSXP, (int)entries, atoms));
   if (seams_soap_spectrum_route(sys, n, l, reach, width, path, REAL(out),
                                 entries * (size_t)atoms, NULL, 0, &entries) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   UNPROTECT(1);
   return out;
 }
 
 SEXP seams_r_density(SEXP ext, SEXP type, SEXP bins, SEXP axis) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   const int type_v = Rf_asInteger(type);
   const int bins_v = Rf_asInteger(bins);
   const int axis_v = Rf_asInteger(axis);
@@ -612,7 +620,7 @@ SEXP seams_r_density(SEXP ext, SEXP type, SEXP bins, SEXP axis) {
     SEXP rho = PROTECT(real_n((R_xlen_t)cap));
     if (seams_density_axis(sys, type_v, bins_v, axis_v, REAL(z), REAL(rho), cap, &n_out) !=
         SEAMS_OK) {
-      die(sys);
+      dseams_die(sys);
     }
     if (n_out != cap) {
       rho = PROTECT(Rf_lengthgets(rho, (R_xlen_t)n_out));
@@ -623,24 +631,24 @@ SEXP seams_r_density(SEXP ext, SEXP type, SEXP bins, SEXP axis) {
     return rho;
   }
   if (seams_density_axis(sys, type_v, bins_v, axis_v, NULL, NULL, 0, &n_out) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   SEXP z = PROTECT(real_n((R_xlen_t)n_out));
   SEXP rho = PROTECT(real_n((R_xlen_t)n_out));
   if (seams_density_axis(sys, type_v, bins_v, axis_v, REAL(z), REAL(rho), n_out, &n_out) !=
       SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   UNPROTECT(2);
   return rho;
 }
 
 SEXP seams_r_fingerprint(SEXP ext, SEXP cutoff, SEXP hops) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   seams_topo *fp = NULL;
   if (seams_fingerprint(sys, Rf_asReal(cutoff), 0, 4, SEAMS_GRAPH_CUTOFF, Rf_asInteger(hops), 0,
                         &fp) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   size_t n_out = 0;
   int counts[13] = {0};
@@ -668,12 +676,12 @@ SEXP seams_r_fingerprint(SEXP ext, SEXP cutoff, SEXP hops) {
 }
 
 SEXP seams_r_pairs(SEXP ext, SEXP spec) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   size_t n_pairs = 0;
   int n_cation = 0, n_anion = 0;
   if (seams_contact_pairs(sys, Rf_translateCharUTF8(STRING_ELT(spec, 0)), &n_pairs, &n_cation,
                           &n_anion) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   SEXP out = PROTECT(allocVector(INTSXP, 3));
   INTEGER(out)[0] = (int)n_pairs;
@@ -684,12 +692,12 @@ SEXP seams_r_pairs(SEXP ext, SEXP spec) {
 }
 
 SEXP seams_r_domains(SEXP ext, SEXP cutoff, SEXP spec, SEXP subset) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   int n_subset = 0, largest = 0;
   double percolation = 0.0;
   if (seams_domains(sys, Rf_asReal(cutoff), Rf_translateCharUTF8(STRING_ELT(spec, 0)),
                     Rf_asInteger(subset), &n_subset, &largest, &percolation) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   SEXP out = PROTECT(real_n(3));
   REAL(out)[0] = n_subset;
@@ -700,18 +708,18 @@ SEXP seams_r_domains(SEXP ext, SEXP cutoff, SEXP spec, SEXP subset) {
 }
 
 SEXP seams_r_prisms(SEXP ext, SEXP cutoff) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   SEXP perfect = PROTECT(allocVector(INTSXP, 7));
   SEXP imperfect = PROTECT(allocVector(INTSXP, 7));
   if (seams_prisms(sys, Rf_asReal(cutoff), 0, INTEGER(perfect), INTEGER(imperfect), 7) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   UNPROTECT(2);
   return perfect;
 }
 
 SEXP seams_r_monolayer(SEXP ext, SEXP cutoff, SEXP depth, SEXP area) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   const int max_depth = Rf_asInteger(depth);
   if (max_depth < 0 || max_depth == INT_MAX) {
     error("depth must be non-negative and less than INT_MAX");
@@ -719,18 +727,18 @@ SEXP seams_r_monolayer(SEXP ext, SEXP cutoff, SEXP depth, SEXP area) {
   SEXP counts = PROTECT(allocVector(INTSXP, max_depth + 1));
   if (seams_monolayer(sys, Rf_asReal(cutoff), 0, max_depth, Rf_asReal(area), INTEGER(counts),
                       (size_t)(max_depth + 1)) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   UNPROTECT(1);
   return counts;
 }
 
 SEXP seams_r_vertices(SEXP ext, SEXP cutoff, SEXP depth, SEXP index) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   seams_rings *rings = NULL;
   if (seams_rings_find(sys, Rf_asReal(cutoff), 0, SEAMS_GRAPH_CUTOFF, Rf_asInteger(depth), &rings) !=
       SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   size_t n_out = 0;
   int code = seams_rings_vertices(rings, Rf_asInteger(index), NULL, 0, &n_out);
@@ -751,12 +759,12 @@ SEXP seams_r_vertices(SEXP ext, SEXP cutoff, SEXP depth, SEXP index) {
 }
 
 SEXP seams_r_site(SEXP ext, SEXP spec) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   const int n = seams_system_count(sys);
   SEXP kinds = PROTECT(allocVector(INTSXP, n));
   if (seams_site_table(sys, Rf_translateCharUTF8(STRING_ELT(spec, 0)), INTEGER(kinds), (size_t)n) !=
       SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   UNPROTECT(1);
   return kinds;
@@ -783,7 +791,7 @@ SEXP seams_r_ring_symmetry_name(SEXP sym) {
 }
 
 SEXP seams_r_set_atoms(SEXP ext, SEXP xyz, SEXP box, SEXP types, SEXP ids) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   SEXP dim = getAttrib(xyz, R_DimSymbol);
   if (TYPEOF(dim) != INTSXP || LENGTH(dim) != 2 || INTEGER(dim)[1] != 3) {
     error("xyz must be an n x 3 numeric matrix");
@@ -831,26 +839,26 @@ SEXP seams_r_set_atoms(SEXP ext, SEXP xyz, SEXP box, SEXP types, SEXP ids) {
                                           (size_t)XLENGTH(box), types_ptr, ids_ptr);
   free(packed);
   if (code != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   return ScalarInteger((int)n);
 }
 
 SEXP seams_r_box(SEXP ext) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   SEXP out = PROTECT(real_n(9));
   if (seams_system_box(sys, REAL(out), 9) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   UNPROTECT(1);
   return out;
 }
 
 SEXP seams_r_positions(SEXP ext) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   size_t n = 0;
   if (seams_system_natoms(sys, &n) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   if (n > (size_t)INT_MAX) {
     error("atom count does not fit an R matrix");
@@ -858,7 +866,7 @@ SEXP seams_r_positions(SEXP ext) {
   /* R_alloc storage is released if allocMatrix longjmps. */
   double *buf = (double *)R_alloc(n > 0 ? n * 3 : 1, (int)sizeof(double));
   if (n > 0 && seams_system_positions(sys, buf, n * 3) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   SEXP mat = PROTECT(allocMatrix(REALSXP, (int)n, 3));
   double *dst = REAL(mat);
@@ -872,58 +880,58 @@ SEXP seams_r_positions(SEXP ext) {
 }
 
 SEXP seams_r_types(SEXP ext) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   size_t n = 0;
   if (seams_system_natoms(sys, &n) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   SEXP out = PROTECT(allocVector(INTSXP, (R_xlen_t)n));
   if (n > 0 && seams_system_types(sys, INTEGER(out), n) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   UNPROTECT(1);
   return out;
 }
 
 SEXP seams_r_ids(SEXP ext) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   size_t n = 0;
   if (seams_system_natoms(sys, &n) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   SEXP out = PROTECT(allocVector(INTSXP, (R_xlen_t)n));
   if (n > 0 && seams_system_ids(sys, INTEGER(out), n) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   UNPROTECT(1);
   return out;
 }
 
 SEXP seams_r_system_symmetry(SEXP ext, SEXP shell_rmsd) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   size_t n = 0;
   if (seams_system_natoms(sys, &n) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   SEXP out = PROTECT(allocVector(INTSXP, (R_xlen_t)n));
   if (seams_system_symmetry(sys, Rf_asReal(shell_rmsd), INTEGER(out), n) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   UNPROTECT(1);
   return out;
 }
 
 SEXP seams_r_q4q6(SEXP ext, SEXP cutoff, SEXP type) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   size_t n = 0;
   if (seams_system_natoms(sys, &n) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   SEXP q4 = PROTECT(real_n((R_xlen_t)n));
   SEXP q6 = PROTECT(real_n((R_xlen_t)n));
   if (seams_q4q6_n(sys, Rf_asReal(cutoff), Rf_asInteger(type),
                    REAL(q4), n, REAL(q6), n) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   SEXP out = PROTECT(allocVector(VECSXP, 2));
   SET_VECTOR_ELT(out, 0, q4);
@@ -933,17 +941,17 @@ SEXP seams_r_q4q6(SEXP ext, SEXP cutoff, SEXP type) {
 }
 
 SEXP seams_r_q6bar(SEXP ext, SEXP cutoff, SEXP type, SEXP ice_cut) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   size_t n = 0;
   if (seams_system_natoms(sys, &n) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   SEXP q6bar = PROTECT(real_n((R_xlen_t)n));
   double mean = 0.0, median = 0.0;
   int n_ice = 0;
   if (seams_q6bar(sys, Rf_asReal(cutoff), Rf_asInteger(type), Rf_asReal(ice_cut),
                   REAL(q6bar), n, &mean, &median, &n_ice) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   SEXP out = PROTECT(allocVector(VECSXP, 4));
   SET_VECTOR_ELT(out, 0, q6bar);
@@ -955,16 +963,16 @@ SEXP seams_r_q6bar(SEXP ext, SEXP cutoff, SEXP type, SEXP ice_cut) {
 }
 
 SEXP seams_r_ql(SEXP ext, SEXP cutoff, SEXP type, SEXP order, SEXP graph) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   size_t n = 0;
   if (seams_system_natoms(sys, &n) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   SEXP ql = PROTECT(real_n((R_xlen_t)n));
   SEXP qlbar = PROTECT(real_n((R_xlen_t)n));
   if (seams_ql(sys, Rf_asReal(cutoff), Rf_asInteger(type), Rf_asInteger(order),
                Rf_asInteger(graph), REAL(ql), n, REAL(qlbar), n) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   SEXP out = PROTECT(allocVector(VECSXP, 2));
   SET_VECTOR_ELT(out, 0, ql);
@@ -1006,17 +1014,17 @@ static SEXP cages_alloc(void *data) {
 }
 
 SEXP seams_r_cages_labels(SEXP ext, SEXP cutoff, SEXP type, SEXP graph, SEXP k, SEXP complete) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   size_t n = 0;
   if (seams_system_natoms(sys, &n) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   SEXP cont = PROTECT(R_MakeUnwindCont());
   seams_cage_set *cages = NULL;
   if (seams_cages(sys, Rf_asReal(cutoff), Rf_asInteger(type), Rf_asInteger(graph),
                   Rf_asInteger(k), Rf_asInteger(complete), &cages) != SEAMS_OK) {
     UNPROTECT(1);
-    die(sys);
+    dseams_die(sys);
   }
   cages_work work = {0};
   work.slot.kind = NATIVE_CAGES;
@@ -1026,13 +1034,13 @@ SEXP seams_r_cages_labels(SEXP ext, SEXP cutoff, SEXP type, SEXP graph, SEXP k, 
 }
 
 SEXP seams_r_signature_edge(SEXP ext, SEXP cutoff, SEXP type, SEXP graph, SEXP spec, SEXP edge) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   size_t n_cages = 0, n_atoms = 0;
   if (seams_signature_cages_edge(sys, Rf_asReal(cutoff), Rf_asInteger(type), Rf_asInteger(graph),
                                  Rf_translateCharUTF8(STRING_ELT(spec, 0)),
                                  Rf_translateCharUTF8(STRING_ELT(edge, 0)),
                                  &n_cages, &n_atoms) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   SEXP out = PROTECT(allocVector(INTSXP, 2));
   INTEGER(out)[0] = (int)n_cages;
@@ -1075,13 +1083,13 @@ static SEXP neighbours_alloc(void *data) {
 }
 
 SEXP seams_r_neighbours(SEXP ext, SEXP cutoff, SEXP type, SEXP graph) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   SEXP cont = PROTECT(R_MakeUnwindCont());
   seams_neighbours *nb = NULL;
   if (seams_neighbours_build(sys, Rf_asReal(cutoff), Rf_asInteger(type),
                              Rf_asInteger(graph), &nb) != SEAMS_OK) {
     UNPROTECT(1);
-    die(sys);
+    dseams_die(sys);
   }
   neighbours_work work = {0};
   work.slot.kind = NATIVE_NEIGHBOURS;
@@ -1129,7 +1137,7 @@ static SEXP rings_alloc(void *data) {
 }
 
 SEXP seams_r_rings(SEXP ext, SEXP cutoff, SEXP type, SEXP graph, SEXP max_depth) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   const int depth = Rf_asInteger(max_depth);
   if (depth < 0 || depth == INT_MAX) {
     error("max_depth must be non-negative and less than INT_MAX");
@@ -1139,7 +1147,7 @@ SEXP seams_r_rings(SEXP ext, SEXP cutoff, SEXP type, SEXP graph, SEXP max_depth)
   if (seams_rings_find(sys, Rf_asReal(cutoff), Rf_asInteger(type),
                        Rf_asInteger(graph), depth, &rings) != SEAMS_OK) {
     UNPROTECT(1);
-    die(sys);
+    dseams_die(sys);
   }
   rings_work work = {0};
   work.slot.kind = NATIVE_RINGS;
@@ -1198,14 +1206,14 @@ static SEXP chordless_alloc(void *data) {
 }
 
 SEXP seams_r_rings_chordless(SEXP ext, SEXP cutoff, SEXP type, SEXP graph, SEXP size) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   const int rsize = Rf_asInteger(size);
   SEXP cont = PROTECT(R_MakeUnwindCont());
   seams_neighbours *nb = NULL;
   if (seams_neighbours_build(sys, Rf_asReal(cutoff), Rf_asInteger(type),
                              Rf_asInteger(graph), &nb) != SEAMS_OK) {
     UNPROTECT(1);
-    die(sys);
+    dseams_die(sys);
   }
   chordless_work work = {0};
   work.slot.kind = NATIVE_NEIGHBOURS;
@@ -1266,10 +1274,10 @@ static SEXP fingerprint_alloc(void *data) {
 
 SEXP seams_r_fingerprint_atoms(SEXP ext, SEXP cutoff, SEXP type, SEXP k,
                                SEXP graph, SEXP hops, SEXP color_types) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   size_t n = 0;
   if (seams_system_natoms(sys, &n) != SEAMS_OK) {
-    die(sys);
+    dseams_die(sys);
   }
   SEXP cont = PROTECT(R_MakeUnwindCont());
   seams_topo *fp = NULL;
@@ -1277,7 +1285,7 @@ SEXP seams_r_fingerprint_atoms(SEXP ext, SEXP cutoff, SEXP type, SEXP k,
                         Rf_asInteger(graph), Rf_asInteger(hops),
                         Rf_asInteger(color_types), &fp) != SEAMS_OK) {
     UNPROTECT(1);
-    die(sys);
+    dseams_die(sys);
   }
   fingerprint_work work = {0};
   work.slot.kind = NATIVE_FINGERPRINT;
@@ -1350,7 +1358,7 @@ static SEXP brine_alloc(void *data) {
 
 SEXP seams_r_brine(SEXP ext, SEXP ice, SEXP water_type, SEXP ion_type,
                    SEXP n_bins, SEXP axis) {
-  seams_system *sys = sys_of(ext);
+  seams_system *sys = dseams_sys_of(ext);
   if (TYPEOF(ice) != INTSXP) {
     error("ice must be an integer vector");
   }
@@ -1360,7 +1368,7 @@ SEXP seams_r_brine(SEXP ext, SEXP ice, SEXP water_type, SEXP ion_type,
                           Rf_asInteger(water_type), Rf_asInteger(ion_type),
                           Rf_asInteger(n_bins), Rf_asInteger(axis), &front) != SEAMS_OK) {
     UNPROTECT(1);
-    die(sys);
+    dseams_die(sys);
   }
   brine_work work = {0};
   work.slot.kind = NATIVE_BRINE;

@@ -4,13 +4,17 @@
 \alias{seams_voronoi}
 \title{Ordinary periodic Voronoi cell geometry}
 \usage{
-seams_voronoi(sys, seed_radius = 0)
+seams_voronoi(sys, seed_radius = 0, radii = NULL)
 }
 \arguments{
 \item{sys}{A \code{dseams_system} containing the selected sites and cell.}
 
 \item{seed_radius}{Initial neighbour search radius in angstrom; zero
 estimates it from the site density. The search expands as needed.}
+
+\item{radii}{\code{NULL}, or one radius for each site in angstrom. The cells
+are then radical: a point belongs to the site for which the squared
+distance less the squared radius is least.}
 }
 \value{
 A list of \code{volumes} (cubic angstrom) and \code{surface_areas}

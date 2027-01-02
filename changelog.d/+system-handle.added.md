@@ -1,0 +1,1 @@
+`seams_system_molecules()`, `seams_system_set_molecules()`, `seams_system_set_positions()` and `seams_system_stage_positions()` read and change a system handle, and `seams_voronoi()` takes `radii` for radical cells.

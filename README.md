@@ -1,11 +1,9 @@
 # dseams
 
-Ice classification and ring statistics for molecular simulations. `dseams`
-reads one frame of a LAMMPS dump, an XYZ file, a CON file, or a
-chemfiles trajectory and returns data frames:
-CHILL+ labels, primitive rings, hexagonal and double-diamond cages, and
-Steinhardt order parameters. The calculations are the
-[d-SEAMS](https://dseams.info) engine.
+Ice classification, ring statistics, local order, diffusion and pores for
+molecular simulations. `dseams` takes a frame from a LAMMPS dump, an XYZ file, a
+CON file, a chemfiles trajectory or a matrix, and returns data frames. The
+calculations are the [d-SEAMS](https://dseams.info) engine.
 
 ## Documentation
 
@@ -60,6 +58,22 @@ from `SEAMS_CORE_SRC` or downloads the revision in `tools/seams-core.ref`;
 set `DSEAMS_NO_DOWNLOAD=1` to require a local source tree. The
 [R API guide](https://github.com/d-SEAMS/dseams-r/blob/main/docs/api/r.md#installing-from-source) also shows how to link
 an existing seams-core installation or build tree.
+
+## Analyse your own coordinates
+
+Every analysis takes a frame from a file or one made from a matrix.
+
+```r
+library(dseams)
+xyz <- matrix(runif(1500, 0, 20), ncol = 3)   # one atom in each row, in angstrom
+frame <- dseams_frame(xyz, cell = 20)
+mean(tetrahedral_order(frame))
+voronoi_cells(frame)$cells |> head(3)
+```
+
+The vignettes work through [diffusion](https://r.dseams.info/articles/diffusion.html),
+[guests in a pore](https://r.dseams.info/articles/pores.html) and
+[smooth collective variables](https://r.dseams.info/articles/collective-variables.html).
 
 ## Classify one frame
 
