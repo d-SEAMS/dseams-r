@@ -232,6 +232,9 @@ find "$dest/vendor" -depth \( \
   -o -name 'changelog.d' \
   -o -name 'CITATION' -o -name 'CITATION.*' -o -name '.zenodo.json' \
   \) -exec rm -rf {} +
+# The manuals and websites of two crates are no part of a build. They bring hidden
+# directories and fonts with licences of their own.
+rm -rf "$dest/vendor/linkcell/docs" "$dest/vendor/minimage/docs" "$dest/vendor/minimage/website"
 # R CMD build hides dotted paths and drops every path under src/ that ends
 # in .d (its exclude pattern ^src/.*\.d$). A vendored path of either kind
 # left here is missing from the tarball while the checksums still list it.

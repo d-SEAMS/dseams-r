@@ -27,10 +27,10 @@ the source package.
 
 3. Rust crates vendored in src/readcon-core/vendor
 
-rgsafemath-algo 0.26.0
-rgsafemath-capi 0.26.0
-rgsafemath-core 0.25.0
-rgsafemath-core 0.26.0
+rgsafemath-algo 0.28.1
+rgsafemath-capi 0.28.1
+rgsafemath-core 0.27.1
+rgsafemath-core 0.28.1
   Copyright: Rohit Goswami and rgdesc developers
   rgsafemath-algo/src/assignment: anneal core developers (2023) and
     Theochem @ Haskoli Islands (2022)
@@ -38,8 +38,8 @@ rgsafemath-core 0.26.0
     (1999-2026)
   Source: https://github.com/OmniPotentRPC/rgsafemath
 
-linkcell 0.11.0
-minimage 0.5.0
+linkcell 0.12.0
+minimage 0.6.1
   Copyright: Rohit Goswami
   Sources: https://github.com/d-SEAMS/linkcell and https://github.com/lode-org/minimage
 

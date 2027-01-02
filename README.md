@@ -52,7 +52,7 @@ remotes::install_github("d-SEAMS/dseams-r")
 ```
 
 An `R CMD build` source tarball carries the engine, vendored Rust
-dependencies for readcon-core, LinkCell and rgsafemath 0.26.0, and patched
+dependencies for readcon-core, LinkCell and rgsafemath 0.28.1, and patched
 chemfiles. It
 installs without a separate seams-core checkout or a network connection.
 A git checkout copies the engine

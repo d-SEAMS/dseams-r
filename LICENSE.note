@@ -74,14 +74,14 @@ readcon-core 0.27.4 (src/readcon-core)
 Rust crates in src/readcon-core/vendor (paths relative to
 src/readcon-core), pinned by tools/readcon-Cargo.lock:
 
-rgsafemath-algo 0.26.0
-rgsafemath-capi 0.26.0
-rgsafemath-core 0.25.0
-rgsafemath-core 0.26.0
+rgsafemath-algo 0.28.1
+rgsafemath-capi 0.28.1
+rgsafemath-core 0.27.1
+rgsafemath-core 0.28.1
   Copyright (c) 2026 Rohit Goswami and rgdesc developers
   Licence: MIT (including the C and C++ headers under include/)
   Text: vendor/rgsafemath-capi/LICENSE, vendor/rgsafemath-core/LICENSE and
-    vendor/rgsafemath-core-0.25.0/LICENSE
+    vendor/rgsafemath-core-0.27.1/LICENSE
   rgsafemath-algo/src/assignment: Copyright (c) 2023 anneal core
     developers, MIT; text in vendor/rgsafemath-algo/LICENSE-ANNEAL.txt
     Portions Copyright (c) 2022 Theochem @ Haskoli Islands (source
@@ -89,8 +89,8 @@ rgsafemath-core 0.26.0
   include/rgsafemath_log.hpp and include/rgsafemath_scalar.hpp: adapted
     from Arm Optimized Routines, Copyright (c) 1999-2026 Arm Limited, MIT
 
-linkcell 0.11.0
-minimage 0.5.0
+linkcell 0.12.0
+minimage 0.6.1
   Licence: MIT
   Text: vendor/linkcell/LICENSE and vendor/minimage/LICENSE
 

@@ -14,11 +14,11 @@ import urllib.request
 
 # The crates carry VERSION. The headers come from REVISION, the commit that
 # the seams-core wrap names.
-VERSION = "0.26.0"
-REVISION = "99e4c793697835f75111b99f21e2fa6aa2c699bf"
+VERSION = "0.28.1"
+REVISION = "926a1abea36df83446d2b162b9cf78dd900c5253"
 HEADERS = {
-    "rgsafemath.h": "71159c1fb877b476e2c83d9c789cff98c051740dae6ea379a96b53f47add4ba2",
-    "rgsafemath.hpp": "5545fddefe71a10cd45ce6a4afb6611ade0ff01805d0c9df5b210f1f4eace06e",
+    "rgsafemath.h": "0f6df0ad80ccc77d8776f8285c102af09804b753e02bd388d8981d92266c6ffd",
+    "rgsafemath.hpp": "f2dc4e05cb27f29e56c6a82c05b804a1ccd297fefcd7ad389004133d67040958",
     "rgsafemath_exact.hpp": "c6f3a2cd99455d3691cdfa80ed405ffd99e039c69a877c7eb3db161d2833ba02",
     "rgsafemath_geometry.hpp": "4887c68458bbabf9bfc28eebb87b2a63c683725f77c567561f2e96f21aa87e2b",
     "rgsafemath_lanes.hpp": "80bd79a094ca02c97c9023615ed8d90026c87f4c4ee1f9435f45800c65a167d5",
@@ -26,7 +26,7 @@ HEADERS = {
     "rgsafemath_lanes_each.hpp": "3abc3bc705706a306d040245e98c1912eab5e38130d3c12e8a652708f21d9e3a",
     "rgsafemath_log.hpp": "80e6c3f79f1b410bbb56f99f0ca9a56e41c08861c7ec3fe492cd7f1523f98338",
     "rgsafemath_scalar.hpp": "eeabff4dfa34483e99513762677121e4c59251b70206b7afec6da28a4f90b62d",
-    "rgsafemath_version.h": "f94a74d3e1093b88c4ac33d168e1c9e4e44d38087e995f0d5b9651368a91dd90",
+    "rgsafemath_version.h": "95b5f9e22b6c06c6be87c9fd6168de1cc8a54d2b056807535ff55dd9b2541e5d",
 }
 
 
